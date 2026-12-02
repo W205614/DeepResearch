@@ -56,6 +56,11 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
                     and inventories[target] == backend['previous_inventory_sha256'],
                     'The Backend POM or preceding exact inventory differs')
     inventories[target] = backend['inventory_sha256']
+    # The complete Trivy UV inventories include dev dependencies. Only FastAPI changed.
+    current.require(current.digest(prior_build.checked(root, 'uv.lock')) == '88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb'
+                    and inventories['uv.lock'] == '283c667e69da74e1743fc3b8e6c87be79a3da48c5a6d3559d6f7ec48ab80a75b',
+                    'The reviewed FastAPI lock or preceding UV inventory differs')
+    inventories['uv.lock'] = '67e4c98c77914f59ecbb587abef0940698a82524911ccade81f90727a43bba91'
     expected = {**review, 'target_inventory_sha256': inventories,
                 'findings': [row for row in review['findings']
                              if prior_build.finding_key(row) not in SOURCE_ONLY_FINDINGS]}

@@ -113,8 +113,10 @@ def test_additional_or_missing_legal_source_content_is_rejected(contract):
 
 def test_backend_build_uses_explicit_sources_and_never_runs_adversarial_regression():
     recipe = (gate.ROOT / 'business-backend/Dockerfile').read_text()
-    assert 'COPY deployment/vendors/grafana-20261110/busybox/ /recipe/' in recipe
-    assert 'RUN sh /recipe/build.sh' in recipe
+    assert ('FROM ghcr.io/w205614/deepresearch-backend@sha256:'
+            'fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-busybox') in recipe
+    assert 'COPY --from=retained-busybox /usr/share/deepresearch/backend-busybox/ /out/' in recipe
+    assert '68dba7ae251db2ecca77e6ef405bf781111dc41f87c93c30205745fdbe2c697e  /out/busybox' in recipe
     assert 'RUN --network=none python3 /backend_busybox_benign.py' in recipe
     assert 'RUN --network=none python3 /recipe/regression.py' not in recipe
     assert not any(line.startswith(('COPY . ', 'ADD ')) for line in recipe.splitlines())

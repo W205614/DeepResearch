@@ -4,13 +4,13 @@
 
 ## 固定镜像与安全判定
 
-新安装按 [v0.1.8 快速上手](../README.md#v018-快速上手)操作。三个应用镜像的固定摘要和发布检查见 [v0.1.8 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.8)。完整观测栈的依赖准备见[源码启动说明](source-release.md#运行依赖如何获取)。
+新安装按 [v0.1.9 快速上手](../README.md#v019-快速上手)操作。三个应用镜像的固定摘要和发布检查见 [v0.1.9 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.9)。完整观测栈的依赖准备见[源码启动说明](source-release.md#运行依赖如何获取)。
 
 ### 历史镜像基线
 
 历史基线 `b8153f5` 的[CI](https://github.com/W205614/DeepResearch/actions/runs/42370035398)、[Security 22个作业](https://github.com/W205614/DeepResearch/actions/runs/42370035403)及[告警规则检查](https://github.com/W205614/DeepResearch/actions/runs/42370035381)均通过。运行镜像分别验证OS、应用依赖、解释器／JVM和原生组件。
 
-Python采用签名CPython 3.11.18源码构建与锁定的SQLite、zlib运行库；Java采用经签名与实际文件核对的Temurin 21.0.13+9；前端构建使用固定摘要的Node.js 22.23.4。运行时信任数据、JVM和Milvus的维护说明分别见[运行层打包](runtime-trust-packaging.md)、[JVM门禁](native-jvm-security-gate.md)与[Milvus打包](milvus-image-packaging.md)。
+Python采用签名CPython 3.11.18源码构建与锁定的SQLite、zlib运行库；Java 后端采用经签名与实际文件核对的 Temurin 21.0.13.1+2；前端构建使用固定摘要的Node.js 22.23.4。运行时信任数据、JVM和Milvus的维护说明分别见[运行层打包](runtime-trust-packaging.md)、[JVM门禁](native-jvm-security-gate.md)与[Milvus打包](milvus-image-packaging.md)。
 
 该历史基线使用以下归档加载命令。
 

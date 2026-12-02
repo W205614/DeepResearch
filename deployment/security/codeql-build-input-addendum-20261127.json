@@ -67,7 +67,7 @@
     },
     "business-backend/Dockerfile": {
       "before": "4af1746eb0f8f116dbdc5631dc132294f6fb0421d68240d93c834c59ab55f336",
-      "after": "16b56be2c09bca67e2832d7dbc5dd6358ac7332db26829aa6dcc72692b21d608"
+      "after": "e4b0ae9e29064a1cf51ec8e45d4f7e9fa7a71d46b22c7f1761baa4b34740d208"
     },
     "deployment/compose/compose.cloud.yaml": {
       "before": "b00d271dc87df0691c78affc43ba5b74600c385ba4e09ec7afc6caec210a6601",
@@ -75,7 +75,7 @@
     },
     "scripts/check_agent_full_scope.py": {
       "before": "c6d2947f1e14261d05796a277acf272025dcf9b98a8e91676ea5d530532cbdc7",
-      "after": "a8e5e4a9e4f78f2f39ce531031acfa55a559361185d166e3ba50b9f3208e247c"
+      "after": "f28da2ee5534bc4e9d1006d1b1865fcc01f7368d83d584d450e9196635af110e"
     },
     "deployment/docker/Dockerfile.keycloak": {
       "before": "b629c09dd2eac1ed3aba455b49226ff3768f999d1d3bf39a72f4180299112337",
@@ -91,11 +91,27 @@
     },
     "compose.yaml": {
       "before": "4af73b6c123cbb1086ae42546bd45e8324b42ca20211e6e851d13fa8b553251f",
-      "after": "e6c94831f913c6be702a58018c3dc5571729dfd1c119c4e233a4941d48283e8c"
+      "after": "749cd1cc9d6b8a27ae9a5a4d5dcd273dd305f78ec4a22b0ee65a2b05582271de"
     },
     ".env.example": {
       "before": "874db78191e79713768fe12a8530589f612c801410ee6fa2b88fc07216eedb82",
       "after": "10c36b88924dd6fe2b092ec3810e0d95a11cd6f41ebc3542e07436514032f42a"
+    },
+    "deployment/compose/compose.verify.yaml": {
+      "before": "2c2110b5ad31677232deebd5fa9aebdca04745fae36015a0ac04cba366c7c532",
+      "after": "00a55b042d24548e9d199f933c65ec890acefcb758c98ff02dc507c411f3a880"
+    },
+    "scripts/check_grafana_source_scan_20261121.py": {
+      "before": "6236f1c83ce50426791963a2da979a2bf60bf0af923a418da49dd671dd0ec9dd",
+      "after": "aed42ac99262c786773a209da76d58314d2fd58007c6103b1bb1a41e0c6128ac"
+    },
+    "scripts/check_keycloak_zlib_20261113.py": {
+      "before": "5963cc9ab15f11b3dfb1b96d42d1cb22dd6eef10d8dbc91b7ec1cffde3ff0b6b",
+      "after": "77667b8235a61e782e7a1a4fa7106a8b1925233445792c2b2a715148c6f91933"
+    },
+    "uv.lock": {
+      "before": "5320e9772d9c50008ec152c23fdd406fa9a739cdb5feca42e68649a898b53bc1",
+      "after": "88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb"
     }
   },
   "supporting_evidence": {
@@ -104,7 +120,7 @@
     "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
     "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
     "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9",
-    "deployment/security/agent-native-backports-20261122-evidence.json": "37d2b7d2b2e5b9a1a1d416f1b5842c11e5127d382558cf0394faa6b4878cd7b1"
+    "deployment/security/agent-native-backports-20261122-evidence.json": "c5f5112be083055f9f85370e194337f1a3b2625da78ce74420f536f8d1b31aed"
   },
   "technical_review": [
     "The reviewed Java request and authorization handlers, their tests, and the archived SQLite advisory HTML retain their exact source identities.",
@@ -138,7 +154,11 @@
     "exact_source_inventory_proof": "deployment/security/backend-jetty-source-inventory-20261127.json",
     "source_inventory_checker": {
       "path": "scripts/check_grafana_source_scan_20261121.py",
-      "sha256": "6236f1c83ce50426791963a2da979a2bf60bf0af923a418da49dd671dd0ec9dd"
+      "sha256": "aed42ac99262c786773a209da76d58314d2fd58007c6103b1bb1a41e0c6128ac"
     }
+  },
+  "runtime_update_20261201": {
+    "preceding_commit": "ae401219f2b198f7684fcc53daf75ac22b877403",
+    "review": "The Java HTTP handlers, authorization configuration and archived advisory HTML have no source changes. PostgreSQL image selections still point both database services to the custom build. The Backend replaces the signed Temurin release in its existing JRE location. The Backend reuses the exact reviewed BusyBox and its source from the pinned v0.1.8 image. Trivy 0.75.0 reported 113 UV package identities including development dependencies in both locks; only fastapi 0.141.1 changed to 0.163.2. These packaging changes do not add a route serving the archived HTML. Full image and source scans retain their independent checks."
   }
 }

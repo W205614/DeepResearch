@@ -120,7 +120,7 @@ def check(args):
             report = json.loads(report_path.read_bytes())
             result[mode] = {'raw_counts': native.validate_scan(report, sbom), 'report_sha256': native.digest(report_path)}
             if mode == 'native':
-                result['JVM'] = native.validate_jvm(sbom, profile, lock['expected_jvm'])
+                result['JVM'] = native.validate_jvm(sbom, profile, profile['expected_jvm'])
             else:
                 result['runtime'] = verify_full_inventory(container, report, sbom, profile, args.output_dir)
     finally:

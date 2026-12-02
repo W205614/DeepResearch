@@ -10,35 +10,44 @@ RUN --mount=type=cache,target=/root/.m2 \
       sleep $((attempt * 3)); \
     done; exit 1
 
+# Reuse the reviewed BusyBox build and its exact source from the published v0.1.8 image.
+FROM ghcr.io/w205614/deepresearch-backend@sha256:fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-busybox
+
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS backend-busybox-fix
-COPY deployment/vendors/grafana-20261110/busybox/ /recipe/
-COPY deployment/vendors/busybox-20261127/ /recipe/
+COPY --from=retained-busybox /bin/busybox /out/busybox
+COPY --from=retained-busybox /usr/share/deepresearch/backend-busybox/ /out/
+RUN echo '68dba7ae251db2ecca77e6ef405bf781111dc41f87c93c30205745fdbe2c697e  /out/busybox' | sha256sum -c - \
+    && apk add --no-cache python3
 COPY business-backend/runtime/backend_busybox_benign.py /backend_busybox_benign.py
-RUN sh /recipe/build.sh
 RUN --network=none python3 /backend_busybox_benign.py > /out/metadata/backend-benign-regression.json
 COPY business-backend/Dockerfile /out/corresponding-source/backend-integration/Dockerfile
 COPY business-backend/runtime/backend_busybox_benign.py /out/corresponding-source/backend-integration/backend_busybox_benign.py
 
-FROM alpine:3.24.3 AS jre-security-update
+FROM alpine:3.24.3 AS temurin-tools
 RUN for attempt in 1 2 3; do \
       apk add --no-cache ca-certificates curl gnupg tar libstdc++ zlib && exit 0; \
       sleep "$attempt"; \
     done; exit 1
+
+FROM temurin-tools AS temurin-assets
+# A local build context can supply the same four files when the builder cannot reach GitHub.
+RUN curl --fail --location --connect-timeout 20 --max-time 180 --retry 2 --retry-max-time 180 --retry-all-errors --header 'Accept: application/octet-stream' https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_alpine-linux_hotspot_21.0.13.1_2.tar.gz --output /jre.tar.gz
+RUN curl --fail --location --connect-timeout 20 --max-time 180 --retry 2 --retry-max-time 180 --retry-all-errors --header 'Accept: application/octet-stream' https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_alpine-linux_hotspot_21.0.13.1_2.tar.gz.sig --output /jre.tar.gz.sig
+RUN curl --fail --location --connect-timeout 20 --max-time 180 --retry 2 --retry-max-time 180 --retry-all-errors --header 'Accept: application/octet-stream' https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-sbom_x64_alpine-linux_hotspot_21.0.13.1_2.json --output /temurin-sbom.json
+RUN curl --fail --location --connect-timeout 20 --max-time 180 --retry 2 --retry-max-time 180 --retry-all-errors --header 'Accept: application/octet-stream' https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-sbom_x64_alpine-linux_hotspot_21.0.13.1_2.json.sig --output /temurin-sbom.json.sig
+
+FROM temurin-tools AS jre-security-update
 COPY business-backend/runtime/adoptium-public.asc /tmp/adoptium-public.asc
-# Exact Temurin21.0.13+9 musl JRE/SBOM assets; their original SHA and PGP gates remain.
-RUN curl --fail --location --connect-timeout 20 --max-time 180 --retry 2 --retry-max-time 180 --retry-all-errors --header 'Accept: application/octet-stream' https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_alpine-linux_hotspot_21.0.13_9.tar.gz --output /tmp/jre.tar.gz
-RUN curl --fail --location --connect-timeout 20 --max-time 180 --retry 2 --retry-max-time 180 --retry-all-errors --header 'Accept: application/octet-stream' https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_alpine-linux_hotspot_21.0.13_9.tar.gz.sig --output /tmp/jre.tar.gz.sig \
-    && echo '585cec46495c43103a397e07829a1a8026d0fdc6c63647ba44ac9c5d6b1f5d9c  /tmp/jre.tar.gz.sig' | sha256sum -c -
-RUN curl --fail --location --connect-timeout 20 --max-time 180 --retry 2 --retry-max-time 180 --retry-all-errors --header 'Accept: application/octet-stream' https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-sbom_x64_alpine-linux_hotspot_21.0.13_9.json --output /tmp/temurin-sbom.json
-RUN curl --fail --location --connect-timeout 20 --max-time 180 --retry 2 --retry-max-time 180 --retry-all-errors --header 'Accept: application/octet-stream' https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-sbom_x64_alpine-linux_hotspot_21.0.13_9.json.sig --output /tmp/temurin-sbom.json.sig \
-    && echo '719a53f61fe6e3565388b34cf3cdb31fa0c9fef9446379cf080e7b5bda96a998  /tmp/temurin-sbom.json.sig' | sha256sum -c -
+COPY --from=temurin-assets /jre.tar.gz /jre.tar.gz.sig /temurin-sbom.json /temurin-sbom.json.sig /tmp/
 RUN set -eu; \
     echo 'a46d5d3ab75c3c86dddf1bfd2957a067a24b1c6b2d2ed2bc69294bf970c5160b  /tmp/adoptium-public.asc' | sha256sum -c -; \
+    echo 'd73c449baf36d2a6fc252dfe34232109f7323917755836951eea20c21c8881f9  /tmp/jre.tar.gz.sig' | sha256sum -c -; \
+    echo '7a21d29a455756e5b7427a4f6f53944884e719c2e7f47d3076f44676b80dcb34  /tmp/temurin-sbom.json.sig' | sha256sum -c -; \
     gpg --batch --import /tmp/adoptium-public.asc; \
     gpg --batch --with-colons --fingerprint | grep -F ':3B04D753C9050D9A5D343F39843C48A565F8F04B:'; \
-    echo '9138eab0f7d230e17163953f015ec9ae2431dbc49069c658b7f991e45b54fb9b  /tmp/jre.tar.gz' | sha256sum -c -; \
+    echo '72835f41a468ae949fc058f8ec6a73d303ca3e5ea165621e08aacb36bb537bba  /tmp/jre.tar.gz' | sha256sum -c -; \
     gpg --batch --verify /tmp/jre.tar.gz.sig /tmp/jre.tar.gz; \
-    echo 'daf3c6b803ecc5286d3c4eadc913ab8ebdd72c22f575aed364704a4cdc11bcb4  /tmp/temurin-sbom.json' | sha256sum -c -; \
+    echo '8bb99c7be70225217f2e7b72e92aed1f36bc047f05796cb48353ade727fa7078  /tmp/temurin-sbom.json' | sha256sum -c -; \
     gpg --batch --verify /tmp/temurin-sbom.json.sig /tmp/temurin-sbom.json; \
     mkdir -p /opt/verified-java; \
     tar -xzf /tmp/jre.tar.gz -C /opt/verified-java --strip-components=1; \

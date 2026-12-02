@@ -44,11 +44,19 @@
       "release_path": "/opt/java/openjdk/release",
       "libc": "musl",
       "file_manifest": "deployment/security/jre-manifests/business-java.json",
-      "file_manifest_sha256": "de2e56d95d3296453e252dcf1562c34baccf1ea7a23b7d70b78124d753fd34b7",
+      "file_manifest_sha256": "9104c97aca87920225e8cb093c70912bc0316f9dd29b8dc7a2a6cc5cc132726a",
       "minimum_packages": {
         "apk": 36,
         "java-archive": 79,
         "binary": 1
+      },
+      "expected_jvm": {
+        "version": "21.0.13.1+2-LTS",
+        "semantic_version": "21.0.13.1+2",
+        "java_version": "21.0.13.1",
+        "implementor": "Eclipse Adoptium",
+        "source_repo": "https://github.com/adoptium/jdk21u.git",
+        "cpe": "cpe:2.3:a:oracle:openjdk:21.0.13.1:*:*:*:*:*:*:*"
       }
     },
     "keycloak": {
@@ -60,15 +68,15 @@
         "rpm": 39,
         "java-archive": 520,
         "binary": 1
+      },
+      "expected_jvm": {
+        "version": "21.0.13+9-LTS",
+        "semantic_version": "21.0.13+9",
+        "java_version": "21.0.13",
+        "implementor": "Eclipse Adoptium",
+        "source_repo": "https://github.com/adoptium/jdk21u.git",
+        "cpe": "cpe:2.3:a:oracle:openjdk:21.0.13:*:*:*:*:*:*:*"
       }
     }
-  },
-  "expected_jvm": {
-    "version": "21.0.13+9-LTS",
-    "semantic_version": "21.0.13+9",
-    "java_version": "21.0.13",
-    "implementor": "Eclipse Adoptium",
-    "source_repo": "https://github.com/adoptium/jdk21u.git",
-    "cpe": "cpe:2.3:a:oracle:openjdk:21.0.13:*:*:*:*:*:*:*"
   }
 }

@@ -7,15 +7,15 @@
   "scanner": "0.75.0",
   "source_review_evidence": {
     "path": "deployment/security/agent-native-backports-20261122-evidence.json",
-    "sha256": "37d2b7d2b2e5b9a1a1d416f1b5842c11e5127d382558cf0394faa6b4878cd7b1"
+    "sha256": "c5f5112be083055f9f85370e194337f1a3b2625da78ce74420f536f8d1b31aed"
   },
   "native_elf_closure": {
     "files": 514,
     "sha256": "2dc2942890df315fc3043a6dfc82b7d65ea04bb66a8bd39c5fa0ca687595eeee"
   },
   "python_source_closure": {
-    "files": 5977,
-    "sha256": "ebd563dd9124423b3822d666453ac1f9830f895fcada3de69e8dd669fd164ee5"
+    "files": 5981,
+    "sha256": "3dced5d24b572c1e57b1cbb2b3baeacbb0b3af501ff2eb1abe5a96134bcd6945"
   },
   "official_glibc_payload": [
     {
@@ -1949,7 +1949,7 @@
         "version": "2.43-7",
         "package_id": "libc-gconv-modules-extra@2.43-7",
         "purl": "pkg:deb/debian/libc-gconv-modules-extra@2.43-7?arch=amd64&distro=debian-13.7",
-        "severity": "UNKNOWN",
+        "severity": "MEDIUM",
         "status": "affected",
         "data_source": {
           "ID": "debian",
@@ -1970,7 +1970,7 @@
         "version": "2.43-7",
         "package_id": "libc-gconv-modules-extra@2.43-7",
         "purl": "pkg:deb/debian/libc-gconv-modules-extra@2.43-7?arch=amd64&distro=debian-13.7",
-        "severity": "UNKNOWN",
+        "severity": "MEDIUM",
         "status": "affected",
         "data_source": {
           "ID": "debian",
@@ -2263,7 +2263,7 @@
         "version": "2.43-7",
         "package_id": "libc6@2.43-7",
         "purl": "pkg:deb/debian/libc6@2.43-7?arch=amd64&distro=debian-13.7",
-        "severity": "UNKNOWN",
+        "severity": "MEDIUM",
         "status": "affected",
         "data_source": {
           "ID": "debian",
@@ -2284,7 +2284,7 @@
         "version": "2.43-7",
         "package_id": "libc6@2.43-7",
         "purl": "pkg:deb/debian/libc6@2.43-7?arch=amd64&distro=debian-13.7",
-        "severity": "UNKNOWN",
+        "severity": "MEDIUM",
         "status": "affected",
         "data_source": {
           "ID": "debian",
@@ -3250,7 +3250,7 @@
         "package": "libssl3t64",
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
-        "severity": "MEDIUM",
+        "severity": "LOW",
         "status": "fix_deferred",
         "type": "debian",
         "version": "3.5.7-1~deb13u3"
@@ -3766,12 +3766,12 @@
       "class": "lang-pkgs",
       "type": "python-pkg",
       "name": "fastapi",
-      "version": "0.141.1",
-      "purl": "pkg:pypi/fastapi@0.141.1",
+      "version": "0.163.2",
+      "purl": "pkg:pypi/fastapi@0.163.2",
       "architecture": null,
       "source": null,
       "source_version": null,
-      "file_path": "opt/venv/lib/python3.11/site-packages/fastapi-0.141.1.dist-info/METADATA"
+      "file_path": "opt/venv/lib/python3.11/site-packages/fastapi-0.163.2.dist-info/METADATA"
     },
     {
       "class": "lang-pkgs",

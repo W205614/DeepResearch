@@ -66,7 +66,7 @@ def assess(scan, image, directory, native_exit, output):
         sbom, report = json.loads(sbom_path.read_text(encoding='utf-8')), json.loads(report_path.read_text(encoding='utf-8'))
         native.validate_source(sbom, inspection)
         if mode == 'native':
-            require(native.validate_jvm(sbom, profile, lock['expected_jvm']) == summary['JVM'], 'JVM differs')
+            require(native.validate_jvm(sbom, profile, profile['expected_jvm']) == summary['JVM'], 'JVM differs')
             require(native.validate_scan(report, sbom) == summary['native']['raw_counts']
                     and native.digest(sbom_path) == summary['native']['sbom_sha256']
                     and native.digest(report_path) == summary['native']['report_sha256'], 'Native receipt differs')

@@ -21,6 +21,6 @@ RUN --mount=type=cache,target=/go/pkg/mod,id=dr-vendor-go-mod-20261026 \
     && grep -F 'v1.19.0' /tmp/build-info \
     && ! grep -F '(devel)' /tmp/build-info \
     && /out/gosu --version
-FROM postgres:17.11-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
+FROM postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
 RUN apk add --no-cache --upgrade 'krb5-libs>=1.22.3-r0' 'libxslt>=1.1.43-r4' 'zlib>=1.4-r0' 'libxml2>=2.13.9-r3' 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1'
 COPY --from=build /out/gosu /usr/local/bin/gosu

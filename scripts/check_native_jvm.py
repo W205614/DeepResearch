@@ -479,7 +479,7 @@ def main():
             sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
             validate_source(sbom, inspection)
             if mode == "native":
-                summary["JVM"] = validate_jvm(sbom, profile, lock["expected_jvm"])
+                summary["JVM"] = validate_jvm(sbom, profile, profile["expected_jvm"])
             else:
                 validate_full_inventory(sbom, profile)
             report_path = args.output_dir / (mode + "-grype.json")

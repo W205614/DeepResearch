@@ -65,7 +65,7 @@
     },
     {
       "path": "uv.lock",
-      "sha256": "5320e9772d9c50008ec152c23fdd406fa9a739cdb5feca42e68649a898b53bc1"
+      "sha256": "88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb"
     },
     {
       "path": "deployment/vendors/agent-native-20261122/CVE-2026-107494.patch",
@@ -781,5 +781,66 @@
     "deployed_agent_manifest": "sha256:43e4c27ba15925777e0956cac7e8af8d69a266aac1a3483725cfa416df580d77",
     "comparison": "The Debian postponement concerns Debian's package. Only the Status field differs in the 14 complete tuples. The exact deployed Agent ELF and Python closures were measured in an isolated local probe and match the existing profile, including the independently reviewed OpenSSL branch and backports.",
     "raw_report_modified": false
+  },
+  "fastapi_update_20261201": {
+    "advisory": "https://github.com/fastapi/fastapi/security/advisories/GHSA-f56c-v883-vx8r",
+    "prior_image": "sha256:43e4c27ba15925777e0956cac7e8af8d69a266aac1a3483725cfa416df580d77",
+    "local_candidate_image": "sha256:ac2ea7930d4eac07312a950d08c1fca885491c41a995a15ca335f3fedf8fcf2b",
+    "prior_wheel_sha256": "sha256:bfb91aa2d334c61cb35ba9a116fc123b3d3df31640b801cf57a7a78ec3f603b3",
+    "updated_wheel_sha256": "sha256:825a8fdd18d7bfcb1b86735e9805c59b7400d55c4060d3df5331b62ae452f004",
+    "prior_python_closure": {
+      "files": 5977,
+      "sha256": "ebd563dd9124423b3822d666453ac1f9830f895fcada3de69e8dd669fd164ee5"
+    },
+    "updated_python_closure": {
+      "files": 5981,
+      "sha256": "3dced5d24b572c1e57b1cbb2b3baeacbb0b3af501ff2eb1abe5a96134bcd6945"
+    },
+    "prior_fastapi_python_files": 48,
+    "updated_fastapi_python_files": 52,
+    "unchanged_python_files_outside_fastapi": 5929,
+    "comparison": "Compared every installed FastAPI Python source with its exact locked wheel and every other Python source with the previous image. Existing finding adjudications and native closure are independently checked.",
+    "scan": {
+      "trivy_version": "0.75.0",
+      "raw_report_sha256": "32ce1c9c9de1141e7e3a8c13920906a3c7fadfb2188e2df7e115f3147dea8611",
+      "database_updated_at": "2026-12-01T13:06:31.321709952Z",
+      "database_layer_sha256": "b187928a0375c737426bbcedf16df90ae83a9fe333fcd4fecd008dc0ceb51e05",
+      "scanned_packages": 125,
+      "debian_findings": 85,
+      "python_package_findings": 0,
+      "severity_changes_vs_previous_review": [
+        {
+          "id": "CVE-2026-121758",
+          "package": "libc-gconv-modules-extra",
+          "previous": "UNKNOWN",
+          "current": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-124024",
+          "package": "libc-gconv-modules-extra",
+          "previous": "UNKNOWN",
+          "current": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-121758",
+          "package": "libc6",
+          "previous": "UNKNOWN",
+          "current": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-124024",
+          "package": "libc6",
+          "previous": "UNKNOWN",
+          "current": "MEDIUM"
+        },
+        {
+          "id": "CVE-2026-84785",
+          "package": "libssl3t64",
+          "previous": "MEDIUM",
+          "current": "LOW"
+        }
+      ],
+      "comparison": "Only the scanner severity differs in these five finding tuples. Each maps to the same reviewed native backport. All severity levels and exact package and finding comparisons remain enforced."
+    }
   }
 }
