@@ -5,11 +5,11 @@
   "additional_evidence_files": [
     {
       "path": "Dockerfile",
-      "sha256": "8f59ee3f6ded367ff8025668cb6abb2de8280e11b17d71a62f17db960c48ddf8"
+      "sha256": "6bbf4a3c2e92f20716d5df7ff1740cff39ec033f0cf98df198713f6b31878605"
     },
     {
       "path": "deployment/vendors/agent-native-20261122/source.lock.json",
-      "sha256": "c9c7f6994a380ae70caeefd7bf662a1f2461e2718878408ed449001723984e4e"
+      "sha256": "5ef0e200384d368bf59c2c34dedf437b6b39244533ec461b15a1b1d1661e7d1b"
     },
     {
       "path": "deployment/vendors/agent-native-20261122/CVE-2026-121482.patch",
@@ -841,6 +841,37 @@
         }
       ],
       "comparison": "Only the scanner severity differs in these five finding tuples. Each maps to the same reviewed native backport. All severity levels and exact package and finding comparisons remain enforced."
+    }
+  },
+  "openssl_update_20261202": {
+    "version": "3.5.10",
+    "release": "https://github.com/openssl/openssl/releases/tag/openssl-3.5.10",
+    "source_tar_sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+    "advisory": "https://openssl-library.org/news/vulnerabilities-3.5/#CVE-2026-120666",
+    "fix_commit": "d48c5f13ade12430eb6ada25224ba04261310c41",
+    "new_runtime_libraries": {
+      "/usr/lib/x86_64-linux-gnu/libcrypto.so.3": "d5c08ecfc25918360f7e567c872966c575ee5ce46f2c5f449814e99f6daf5dd1",
+      "/usr/lib/x86_64-linux-gnu/libssl.so.3": "9cd5825f5ecd0b9f4721b0dfcb4efb55b0b446954f6cc4a038e4f52c2956b825"
+    },
+    "native_elf_closure": {
+      "files": 514,
+      "sha256": "dc198b94b0e4c6e68980c18e9221902513a1702fb1bbf355de082f79b8295d71"
+    },
+    "unchanged_elf_files": 512,
+    "python_source_closure": {
+      "files": 5981,
+      "sha256": "3dced5d24b572c1e57b1cbb2b3baeacbb0b3af501ff2eb1abe5a96134bcd6945"
+    },
+    "runtime_verification": "Python ssl reports OpenSSL 3.5.10. FastAPI 0.163.2 document upload, replacement and lossless PNG read-back passed in an isolated container.",
+    "scan": {
+      "trivy_version": "0.75.0",
+      "database_updated_at": "2026-12-02T01:05:16.495951898Z",
+      "raw_report_sha256": "8602689dcece3820469d538d14ffb4df23ed173bcc3fdc8dad7cd59e7ca74609",
+      "scanned_packages": 125,
+      "raw_findings": 86,
+      "new_finding": "CVE-2026-120666",
+      "retained_prior_finding_tuples": 85,
+      "comparison": "Debian package records and scan data remain intact. The two shipped ELF files replace the Debian OpenSSL payload with the verified official release."
     }
   }
 }

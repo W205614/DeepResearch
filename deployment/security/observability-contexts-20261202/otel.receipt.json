@@ -1,0 +1,44 @@
+{
+  "profile": "otel",
+  "source_inputs": {
+    "deployment/vendors/otel-collector/source/components.go": "a566bb1ec54a371deada7ee420423709396b94fe612f22fcba6c63869c4c7139",
+    "deployment/vendors/otel-collector/source/go.mod": "95abce5536000e35fbd2b65149a8b5393b7d71fdb4d3b42f266eb09a67436e7f",
+    "deployment/vendors/otel-collector/source/go.sum": "ad42805fe02dabb4f02180ec0ec56bc488568011b80d5ed2bc64d3327fd21dd3",
+    "deployment/vendors/otel-collector/source/main.go": "e6f7833ff71b03da33efd2e5493ea4d17ab25792edff466f0566e1a6b1dfcdf6",
+    "deployment/vendors/otel-collector/source/main_others.go": "0cd81e903710b93f8d16d205678aaeed914f334aaf63a2fda77eae845c7e5bd7",
+    "deployment/vendors/otel-collector/source/main_windows.go": "1e941b0fb681f58969660b0fc85d905f3c15a735e1212a25c76c336b604ade2c",
+    "deployment/vendors/otel-collector/source.lock.json": "8d99c0770e46e6b2b04e36cc3a65675ebd55e804bad36322217d128676c393c1",
+    "deployment/docker/Dockerfile.otel-collector": "2ac24d7048ceb7eab9027d33dd7c1bd58abd617123fff3ec863f625084543ee9"
+  },
+  "source_provenance": {
+    "kind": "entirely_tracked_generated_distribution"
+  },
+  "command": [
+    "go",
+    "list",
+    "-deps",
+    "-json",
+    "-mod=readonly",
+    "-buildvcs=false",
+    "-tags=grpcnotrace",
+    "."
+  ],
+  "environment": {
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0",
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "go1.27.4"
+  },
+  "compiler": "go version go1.27.4 windows/amd64",
+  "exit_code": 0,
+  "raw_sha256": "d2eecf9f1d6247145186440f211b70b45898c5adb9f671b3cd138a83d64c9729",
+  "raw_bytes": 4219323,
+  "projection_sha256": "d983e83d645ce6e641b14f9bc71a2ec8eae936eeb5edace7638e7b6f2324f295",
+  "projection_raw_sha256": "91c313b5dd22cbae3ddb6b3ba58bbfbbe3dc8e456dffb5051d28e1c7c2a63259",
+  "package_count": 871,
+  "raw_graph_modified": false,
+  "projection_preserves_all_packages_imports_and_module_identities": true,
+  "projection_entry_metadata_preserved": true
+}

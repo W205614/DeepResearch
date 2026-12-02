@@ -1,9 +1,9 @@
 {
   "schema": "grafana-1326-exact-security-v1",
   "trivy_inventory_sha256": {
-    "os:alpine": "e2acc29a1b1f1c85d336a76a956572ba3aee14ba8b984b2ba2023766d2663b67",
+    "os:alpine": "70e2bc800747149b180d22efa7bf33b810548db2db880fe62ce28dadcb685052",
     "Node.js": "05ea15560181e03335fd7fc67a5b5fc568a3d3bddab17458d6488a5881f8f17c",
-    "usr/share/grafana/bin/grafana": "1c33282b7638d2bdf520c51d9363762b728a396f75deb6518894c576df729951",
+    "usr/share/grafana/bin/grafana": "b066b5032676f74e234c49ddf8a71b0725e63663259884d1ac1f7b5a54bbf74c",
     "usr/share/grafana/data/plugins-bundled/elasticsearch/gpx_grafana_elasticsearch_datasource_linux_amd64": "c06ceaaf3a2a957942590430b9e0e86f1989dd5072c9995a2df23622a3f81c76",
     "usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource/gpx_grafana_postgresql_datasource_linux_amd64": "ee1ae1a0c6780c43b1bda3a70a3322862da1a1e8121be45507855e452aed4c4b",
     "usr/share/grafana/data/plugins-bundled/grafana-pyroscope-datasource/gpx_grafana-pyroscope-datasource_linux_amd64": "591eb7695b9783b898d740a1dea691bcaf6235f3597b6fff2ef8125b71353a6c",
@@ -85,7 +85,7 @@
       "id": "CVE-2025-60876",
       "namespace": "nvd:cpe",
       "package": "busybox",
-      "version": "1.37.0-r31",
+      "version": "1.37.0-r32",
       "type": "apk",
       "severity": "Medium",
       "locations": [
@@ -96,7 +96,7 @@
       "id": "CVE-2025-60876",
       "namespace": "nvd:cpe",
       "package": "busybox-binsh",
-      "version": "1.37.0-r31",
+      "version": "1.37.0-r32",
       "type": "apk",
       "severity": "Medium",
       "locations": [
@@ -186,5 +186,18 @@
       "behind": 0,
       "comparison_url": "https://github.com/grafana/tempo/compare/650eb1985a0776789c8564122990f588a742356f...bcfe9f230c1de0f79cfd2110b38062e0f41c81e9"
     }
+  },
+  "openfga_update_20261202": {
+    "module": "github.com/openfga/openfga",
+    "version": "v1.23.0",
+    "checksum": "h1:qYx1FfQ6ZZZzYX89HLW73G+jgcCf5jXgYdM4OTIW/+Y=",
+    "upstream": "https://github.com/openfga/openfga/security/advisories/GHSA-637h-v79h-mvqf",
+    "compatibility": "Keep the Kubernetes packages at Grafana 13.2.6’s supported versions. Grafana uses the OpenFGA library without importing its standalone Kubernetes controller. The Zanzana logger delegates its existing log filtering to Grafana.",
+    "compiled_package_count": 4235,
+    "busybox_package": "1.37.0-r32",
+    "raw_trivy_sha256": "19700563be07375b98c450cc549d3b0c30bac8fdbee3d68e266a99cd4e7aa58e",
+    "raw_grype_sha256": "de66cb8601ac6be0a3860263f07e232fe0049762daa549ed5766c8af596c9065",
+    "trivy_findings_retained": 7,
+    "grype_findings_retained": 9
   }
 }

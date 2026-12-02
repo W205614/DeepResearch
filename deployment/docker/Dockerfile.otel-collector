@@ -15,5 +15,5 @@ COPY --from=build /out/otelcol-contrib /otelcol-contrib
 COPY deployment/vendors/otel-collector/LICENSE /usr/share/licenses/otel-collector/LICENSE
 COPY --from=build /out/buildinfo.txt /usr/share/otelcol/security-buildinfo.txt
 LABEL org.opencontainers.image.source="https://github.com/W205614/DeepResearch" \
-      org.opencontainers.image.version="0.163.2-security-20261028" \
+      org.opencontainers.image.version="0.163.2-security-20261202" \
       org.opencontainers.image.description="DeepResearch OTLP collector with the configured core components"

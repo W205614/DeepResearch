@@ -31,7 +31,7 @@ MODULES = {
     'github.com/prometheus/prometheus': 'v0.313.0',
 }
 MAIN = 'usr/share/grafana/bin/grafana'
-MAIN_SHA256 = '765e65defcafac89376a8069a5ace18cdf75d332916a158e3d37be045d9f81ba'
+MAIN_SHA256 = '998198bfb1de216112259bbda8241b813d5b86af24f864d52e0cc94c16ecd8e3'
 EVIDENCE_PATH = 'usr/share/deepresearch/grafana-13.2.6-candidate/'
 EMPTY_LAYER = 'sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef'
 

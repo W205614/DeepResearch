@@ -37,6 +37,16 @@ SOURCE_ONLY_FINDINGS = {
 }
 
 
+OPENFGA_RETAINED_LOCKS = {
+    'deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/main/main/go.mod': '199183753d1ab3e924e97570739bc5e54ccaf3c209b4f882688953d0dc9bb45d',
+    'deployment/security/grafana-source-20261110-evidence/main/locks/go.mod': '120976b75ce3f338b41c0c25f83cc2e5e0b5bff889210c8eec9d6677c526687d',
+    'deployment/vendors/grafana-20261107/main/go.mod': '1bdfe247bb9aaba7e6ead33adc3d7281d76a2ea80dd3ed98ae1e4352f58aee72',
+    'deployment/vendors/grafana-20261110/main/go.mod': '748856e0bcf5be724486f5dd1e098d3499a4646eda61e3a20fc4a508ba14404b',
+    'deployment/vendors/grafana-security/main/go.mod': 'bed407aea0ed3bc51f6e0c5b7e089d5dc1f60e460cd06729c77f0d8035d4f9e4',
+    'deployment/vendors/grafana/main/go.mod': '3d7b62d54be5a271c339355f9203eec32b7fdaa715d946b00bdd62af7317523d',
+}
+
+
 def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
             source_commit, tracked_clean, historical, historical_root, root):
     lock_upgrade.verify_locks(root)
@@ -61,9 +71,38 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
                     and inventories['uv.lock'] == '283c667e69da74e1743fc3b8e6c87be79a3da48c5a6d3559d6f7ec48ab80a75b',
                     'The reviewed FastAPI lock or preceding UV inventory differs')
     inventories['uv.lock'] = '67e4c98c77914f59ecbb587abef0940698a82524911ccade81f90727a43bba91'
+    updated_go_locks = {
+        'deployment/vendors/otel-collector/source/go.mod': (
+            '95abce5536000e35fbd2b65149a8b5393b7d71fdb4d3b42f266eb09a67436e7f',
+            'ad42805fe02dabb4f02180ec0ec56bc488568011b80d5ed2bc64d3327fd21dd3',
+            '793e0cbefaba4ed7a0ef45707f646016c0c1397ba30801f100a1661cdc463731',
+        ),
+        'deployment/vendors/tempo/go.mod': (
+            '9b0bad944f73b2271d98f21983c77f81b746846c1f4d5474788e7de3a91bbb70',
+            'd25556d52b79a0fdf016455a927c3d9abc02b00aa91e0b944f6311dd57e4a3f2',
+            '7f2582fff7650e316a83b7a69a525bbcb3164c45e3f55e3f4a16ebd567797f93',
+        ),
+    }
+    for target, (manifest_sha, checksum_sha, inventory_sha) in updated_go_locks.items():
+        current.require(current.digest(prior_build.checked(root, target)) == manifest_sha
+                        and current.digest(prior_build.checked(root, target.removesuffix('.mod') + '.sum')) == checksum_sha,
+                        'A reviewed observability dependency lock changed: ' + target)
+        inventories[target] = inventory_sha
+
+    # The donor and archived locks predate the shipped main. Its build uses the
+    # fixed dependency lock and the image checks independently verify the ELF.
+    openfga_target = 'deployment/vendors/grafana/openfga-1.23.0.patch'
+    current.require(current.digest(prior_build.checked(root, openfga_target)) == '331ee3dbc6ded214f331432d2fb3ab6bc5ae70e3219bc464ed52581a79f37bdd'
+                    and current.digest(prior_build.checked(root, 'deployment/docker/Dockerfile.grafana-20261122'))
+                    == 'e6bef1d1aec5bf6acea6158ed095469168f3e12de5dd529e226a279ab8cb07b5', 'The reviewed replacement Grafana main build changed')
+    for archived_path, digest in OPENFGA_RETAINED_LOCKS.items():
+        current.require(current.digest(prior_build.checked(root, archived_path)) == digest,
+                        'The retained Grafana OpenFGA lock changed: ' + archived_path)
+    openfga_rows = [{'id': 'CVE-2026-137181', 'target': path, 'package': 'github.com/openfga/openfga',
+                     'version': 'v1.18.3', 'severity': 'HIGH'} for path in OPENFGA_RETAINED_LOCKS]
     expected = {**review, 'target_inventory_sha256': inventories,
                 'findings': [row for row in review['findings']
-                             if prior_build.finding_key(row) not in SOURCE_ONLY_FINDINGS]}
+                             if prior_build.finding_key(row) not in SOURCE_ONLY_FINDINGS] + openfga_rows}
     verify_observed(observed, expected)
     now = datetime.now(timezone.utc)
     _, scope, _ = prior.old.load_scope(root, prior.old.POLICY, now)
@@ -100,7 +139,7 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     prior.verify_busybox(historical_root, historical)
     new = [row for row in observed['findings'] if prior_build.finding_key(row) not in retained_keys]
     minio_rows = [row for row in new if row['target'] == MINIO_TARGET]
-    new = [row for row in new if row['target'] != MINIO_TARGET]
+    new = [row for row in new if row['target'] != MINIO_TARGET and row not in openfga_rows]
     current.require(new == review['additional_historical_otel_findings']
                     and minio_rows == review['additional_minio_findings'],
                     'Additional source findings exceed the exact reviewed migration scope')
@@ -128,7 +167,7 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     return {'passed': True, 'mode': 'exact_source_dependency_migration_verified',
             'unresolved_count': 0, 'raw_counts': counts,
             'verified_all_severity_findings': len(observed['findings']),
-            'additional_historical_otel_findings': new,
+            'additional_historical_otel_findings': new, 'retained_openfga_findings': openfga_rows,
             'current_retained_proofs': current_proofs,
             'additional_minio_findings': minio_rows, 'current_minio_source_proofs': minio_proofs,
             'upgraded_source_dependency_alerts_absent': list(SOURCE_ONLY_FINDINGS),

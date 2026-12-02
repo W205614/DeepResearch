@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
+import gzip
 import hashlib
 import json
 import os
@@ -31,8 +32,12 @@ TARGETS = {
     'storage-init': {'storage-bootstrap': 'storage-bootstrap'},
     'tempo': {'tempo': 'tempo'},
 }
-TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261115-proof.json'
-TEMPO_PROOF_SHA256 = 'fe0becca7b18ca0ee6c5a9e3bd29a982d7e6f7dbfff6751cfe832a551b47f891'
+OBSERVABILITY_CONTEXTS = (
+    'deployment/security/observability-contexts-20261202/contexts.json',
+    'ec2a543d539ff0eb05eadc14d23a1ad6a0368f52170c0435f5b6d97df6d7bbe7',
+)
+TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261202-proof.json'
+TEMPO_PROOF_SHA256 = 'b016ebc1b2ffbbc2c277f4d290f075317d833d548738e117ae4474f36b0d8a82'
 
 
 def module_identity(module):
@@ -115,6 +120,57 @@ def verify_graph(native, receipt, packages):
         row = packages[name]
         pending.extend(row.get('ImportMap', {}).get(value, value) for value in row.get('Imports', []))
     require(reached == packages.keys(), 'The graph contains packages outside the actual production entry closure')
+
+
+def load_observability_context(profile, root=ROOT):
+    index_name, index_digest = OBSERVABILITY_CONTEXTS
+    index = shared.checked(root, index_name)
+    require(shared.digest(index) == index_digest, 'Current observability context index changed')
+    contexts = json.loads(index.read_bytes())
+    require(contexts['schema'] == 'current-source-context-index-20261115-v1',
+            'Unexpected observability context schema')
+    spec = contexts['contexts'][profile]
+    receipt_path = shared.checked(root, spec['receipt'])
+    graph_path = shared.checked(root, spec['graph'])
+    require(shared.digest(receipt_path) == spec['receipt_sha256']
+            and shared.digest(graph_path) == spec['graph_sha256'],
+            'Current observability graph or receipt changed')
+    receipt = json.loads(receipt_path.read_bytes())
+    arguments = ['-tags=grpcnotrace', '.'] if profile == 'otel' else ['./cmd/tempo']
+    require(receipt['profile'] == profile and receipt['exit_code'] == 0
+            and receipt['command'] == ['go', 'list', '-deps', '-json', '-mod=readonly', '-buildvcs=false', *arguments]
+            and receipt['environment'] == {'GOOS': 'linux', 'GOARCH': 'amd64', 'GOAMD64': 'v1',
+                                           'CGO_ENABLED': '0', 'GOWORK': 'off', 'GOTOOLCHAIN': 'go1.27.4'}
+            and receipt['compiler'].startswith('go version go1.27.4 ')
+            and receipt['raw_graph_modified'] is False
+            and receipt['raw_bytes'] > 0 and shared.HEX.fullmatch(receipt['raw_sha256'])
+            and receipt['projection_preserves_all_packages_imports_and_module_identities'] is True,
+            'A complete current observability source graph is required')
+    if profile == 'otel':
+        source = root / 'deployment/vendors/otel-collector/source'
+        required_inputs = {path.relative_to(root).as_posix() for path in source.glob('*')
+                           if path.is_file() and (path.suffix == '.go' or path.name in {'go.mod', 'go.sum'})}
+        required_inputs.update({'deployment/vendors/otel-collector/source.lock.json',
+                                'deployment/docker/Dockerfile.otel-collector'})
+    else:
+        required_inputs = {'deployment/vendors/tempo/go.mod', 'deployment/vendors/tempo/go.sum',
+                           'deployment/vendors/tempo/source.lock.json', 'deployment/docker/Dockerfile.tempo'}
+    require(required_inputs <= receipt['source_inputs'].keys(), 'A shipped observability source input is unbound')
+    for name, expected in receipt['source_inputs'].items():
+        require(shared.digest(shared.checked(root, name)) == expected, 'Current Go source input changed: ' + name)
+    projection = gzip.decompress(graph_path.read_bytes())
+    require(receipt['projection_sha256'] == spec['graph_sha256']
+            and hashlib.sha256(projection).hexdigest() == receipt['projection_raw_sha256'],
+            'Current observability package projection changed')
+    graph = json.loads(projection)
+    packages = {row['ImportPath']: row for row in graph['packages']}
+    require(graph['schema'] == 'current-source-context-20261115-v1'
+            and graph['package_count'] == receipt['package_count'] == len(graph['packages']) == len(packages) > 0
+            and all(not (row.get('Error') or row.get('DepsErrors') or row.get('Incomplete'))
+                    and set(row.get('Deps', ())) <= packages.keys()
+                    and set(row.get('ImportMap', {}).values()) <= packages.keys() for row in packages.values()),
+            'The observability graph contains missing, duplicate or incomplete packages')
+    return receipt, packages
 
 
 def load_tempo_proof():
@@ -271,7 +327,10 @@ def run(args):
         lock_upgrade.verify_locks(ROOT)
         context_root = lock_upgrade.previous_source(ROOT)
     for target, profile in targets.items():
-        receipt, packages = load_current_context(profile, context_root)
+        if profile in {'otel', 'tempo'}:
+            receipt, packages = load_observability_context(profile, context_root)
+        else:
+            receipt, packages = load_current_context(profile, context_root)
         actual = native[target]['native']
         verify_graph(actual, receipt, packages)
         graphs[target] = packages, actual

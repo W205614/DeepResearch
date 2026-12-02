@@ -11,10 +11,11 @@ from scripts.go_lock_upgrade_20261122 import previous_source
 
 @pytest.fixture(scope='module')
 def actual_prior_graph():
-    profile = gate.prior.load_profile()
+    root = previous_source(gate.ROOT)
+    profile = gate.prior.load_profile(root)
     paths = profile['go_source_bridge']['silo']
-    native = gate.prior.read(gate.ROOT / paths['native'])
-    graph = gate.prior.common.decode_graph(gzip.decompress((gate.ROOT / paths['graph']).read_bytes()))
+    native = gate.prior.read(root / paths['native'])
+    graph = gate.prior.common.decode_graph(gzip.decompress((root / paths['graph']).read_bytes()))
     return graph, native
 
 
@@ -47,6 +48,7 @@ def test_wrong_entry_module_or_incomplete_closure_is_rejected(actual_prior_graph
 @pytest.fixture
 def actual_preparation(monkeypatch):
     reviewed_source = previous_source(gate.ROOT)
+    monkeypatch.setattr(gate.prior, 'load_profile', partial(gate.prior.load_profile, root=reviewed_source))
     monkeypatch.setattr(gate.builder, 'source_inputs', partial(gate.builder.source_inputs, root=reviewed_source))
     evidence = gate.ROOT / 'deployment/security/minio-otel-source-20261115-evidence'
     receipt = gate.prior.read(evidence / 'build-receipt.json')

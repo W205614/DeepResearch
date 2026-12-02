@@ -7,11 +7,11 @@
   "scanner": "0.75.0",
   "source_review_evidence": {
     "path": "deployment/security/agent-native-backports-20261122-evidence.json",
-    "sha256": "c5f5112be083055f9f85370e194337f1a3b2625da78ce74420f536f8d1b31aed"
+    "sha256": "fcf6cc34342d8d708f8e65815117f514a15c873268009fa24010bf21207abdc2"
   },
   "native_elf_closure": {
     "files": 514,
-    "sha256": "2dc2942890df315fc3043a6dfc82b7d65ea04bb66a8bd39c5fa0ca687595eeee"
+    "sha256": "dc198b94b0e4c6e68980c18e9221902513a1702fb1bbf355de082f79b8295d71"
   },
   "python_source_closure": {
     "files": 5981,
@@ -3258,6 +3258,27 @@
       "disposition": "FIXED_IN_VERIFIED_SOURCE_BACKPORT",
       "patch": "CVE-2026-84785.patch",
       "affected_library": "libssl.so.3"
+    },
+    {
+      "tuple": {
+        "class": "os-pkgs",
+        "type": "debian",
+        "id": "CVE-2026-120666",
+        "package": "libssl3t64",
+        "version": "3.5.7-1~deb13u3",
+        "package_id": "libssl3t64@3.5.7-1~deb13u3",
+        "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
+        "severity": "UNKNOWN",
+        "status": "affected",
+        "data_source": {
+          "ID": "debian",
+          "Name": "Debian Security Tracker",
+          "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+        }
+      },
+      "disposition": "FIXED_IN_VERIFIED_UPSTREAM_SOURCE",
+      "fix_commit_3_5": "d48c5f13ade12430eb6ada25224ba04261310c41",
+      "upstream": "https://openssl-library.org/news/vulnerabilities-3.5/#CVE-2026-120666"
     }
   ],
   "review_scope": "Exact rebuilt Linux/amd64 Agent with the fixed libc, libstdc++ and OpenSSL payloads; Debian scanner metadata retained verbatim.",

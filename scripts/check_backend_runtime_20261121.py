@@ -18,22 +18,8 @@ from scripts.go_native_database_transport_20261112 import prepare_database  # no
 
 REMOVED_PACKAGES = {'apk-tools', 'libapk', 'ssl_client', 'openssl', 'libcrypto3', 'libssl3', 'ca-certificates'}
 REMOVED_FILES = {'apk', 'ssl_client', 'openssl', 'libcrypto.so.3', 'libssl.so.3'}
-BUSYBOX_INPUT_REFRESH = ROOT / 'deployment/security/backend-busybox-build-input-refresh-20261127.json'
-BUSYBOX_INPUT_REFRESH_SHA256 = 'bd3c4c12c050b281de3820d5b202558f07d6a95776e4101ee03d5d520765a93a'
-
-
-def expected_busybox_legal_files(baseline):
-    raw = BUSYBOX_INPUT_REFRESH.read_bytes()
-    busybox.require(busybox.sha(raw) == BUSYBOX_INPUT_REFRESH_SHA256, 'BusyBox input refresh proof differs')
-    refresh = json.loads(raw)
-    busybox.require(refresh['busybox'] == baseline['payload']['/bin/busybox'], 'Reviewed BusyBox bytes differ')
-    expected = baseline['legal_source_files'].copy()
-    for path, change in refresh['changes'].items():
-        busybox.require(expected[path] == change['before'], 'Original BusyBox legal file differs: ' + path)
-        expected[path] = change['after']
-    recipe = (ROOT / busybox.RECIPE).read_bytes()
-    expected[busybox.LEGAL_RECIPE] = {'bytes': len(recipe), 'sha256': busybox.sha(recipe)}
-    return expected
+BUSYBOX_R32 = ROOT / 'deployment/security/backend-busybox-r32.json'
+BUSYBOX_R32_SHA256 = '48add610d3b1c25183922cbd6457d491404ed46afe06814771222b6741035781'
 
 
 def verify_full_inventory(container, report, sbom, profile, output):
@@ -52,12 +38,22 @@ def verify_full_inventory(container, report, sbom, profile, output):
     raw = (ROOT / busybox.PROFILE).read_bytes()
     busybox.require(busybox.sha(raw) == busybox.RETAINED_PROFILE_SHA256, 'Original BusyBox proof differs')
     baseline = json.loads(raw)
-    for name in ('/bin/busybox', '/lib/ld-musl-x86_64.so.1'):
+    current_raw = BUSYBOX_R32.read_bytes()
+    busybox.require(busybox.sha(current_raw) == BUSYBOX_R32_SHA256, 'BusyBox r32 proof differs')
+    current = json.loads(current_raw)
+    shell_packages = [row for row in sbom['artifacts'] if row['type'] == 'apk'
+                      and row['name'] in {'busybox', 'busybox-binsh'}]
+    busybox.require(sorted((row['name'], row['version']) for row in shell_packages) == [
+        ('busybox', current['apk_version']), ('busybox-binsh', current['apk_version']),
+    ], 'Backend BusyBox and shell packages must identify the reviewed r32 build')
+    payloads = {'/bin/busybox': current['busybox'],
+                '/lib/ld-musl-x86_64.so.1': baseline['payload']['/lib/ld-musl-x86_64.so.1']}
+    for name, expected_payload in payloads.items():
         target = output / Path(name).name
         native.run(['docker', 'cp', container + ':' + name, target])
         payload = target.read_bytes()
         digest = busybox.sha(payload)
-        busybox.require({'bytes': len(payload), 'sha256': digest} == baseline['payload'][name],
+        busybox.require({'bytes': len(payload), 'sha256': digest} == expected_payload,
                         'Reviewed Backend payload differs: ' + name)
         entries = [entry for entry in sbom['files'] if entry['location']['path'] == name]
         busybox.require(len(entries) == 1 and {'algorithm': 'sha256', 'value': digest} in entries[0]['digests'],
@@ -69,13 +65,14 @@ def verify_full_inventory(container, report, sbom, profile, output):
     busybox.require(busybox.link_target(shell) == '/bin/busybox', 'Backend shell does not use the fixed BusyBox')
     archive = native.run(['docker', 'cp', container + ':' + busybox.LEGAL_ROOT + '/.', '-'])
     (output / 'legal-source.tar').write_bytes(archive)
-    expected = expected_busybox_legal_files(baseline)
+    expected = current['legal_source_files']
     busybox.require(busybox.archive_files(archive) == expected, 'Backend BusyBox legal and source closure differs')
 
     findings = Counter((row['vulnerability']['id'], row['artifact']['name'], row['artifact']['version'],
                         row['artifact']['type'], row['vulnerability']['severity'], row['vulnerability']['namespace'])
                        for row in report['matches'])
-    reviewed = Counter(tuple(row) for row in baseline['retained_finding_identities'] if row[1] != 'ssl_client')
+    reviewed = Counter((row[0], row[1], current['apk_version'], *row[3:])
+                       for row in baseline['retained_finding_identities'] if row[1] != 'ssl_client')
     busybox.require(findings == reviewed, 'Backend full Grype findings differ from the two reviewed BusyBox rows')
     return {'raw_findings': sum(findings.values()), 'verified_fixed': sum(reviewed.values()), 'unresolved': 0}
 

@@ -18,13 +18,13 @@ from scripts.check_native_jvm import validate_source  # noqa: E402
 
 APK_PACKAGES = {
     'alpine-baselayout': '3.7.2-r1', 'alpine-baselayout-data': '3.7.2-r1', 'alpine-keys': '2.6-r0',
-    'alpine-release': '3.24.3-r0', 'busybox': '1.37.0-r31', 'busybox-binsh': '1.37.0-r31',
+    'alpine-release': '3.24.3-r0', 'busybox': '1.37.0-r32', 'busybox-binsh': '1.37.0-r32',
     'ca-certificates-bundle': '20261020-r0', 'libcap-ng': '0.8.5-r2', 'libeconf': '0.8.3-r0',
     'musl': '1.2.6-r3', 'musl-utils': '1.2.6-r3', 'scanelf': '1.3.9-r1', 'setpriv': '2.42.3-r1',
     'tzdata': '2026f-r0',
 }
 TRIVY_INVENTORY = {
-    'os:alpine': '75d052acb4fa9eae4cfea802e456dbd73740b48956986fc0de77e399ec6a83d9',
+    'os:alpine': 'ab6682fa738b117dadfe45faa270410f977e04a09d5b24a527e5a68b79ece884',
     'usr/bin/mcli': '57d24a0efc0f3f3426ec6dba0a11e7baa97c43f319025424a152a86bcb126338',
     'usr/bin/silo': 'badfc005bf3504a6c0beb341cabbabe30869d00e8a48f8928515d27d59cdc085',
 }
@@ -78,7 +78,7 @@ def assess(args):
                          and grype['descriptor']['db']['status']['valid'] is True
                          and not grype.get('ignoredMatches') and not grype.get('errors'),
                          'Grype result is filtered or bound to another image')
-    old = prior.load_profile()
+    old = prior.load_profile(runtime.go_locks.previous_source(ROOT))
     prior.common.require(prior.scanner_controls(grype, sbom) == old['expected']['scanner_controls'],
                          'MinIO native scanner controls changed')
     prior.bind_matches(grype, sbom)

@@ -12,12 +12,8 @@ ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOMAXPROCS=2 GOFLAGS=-p=2 GOMEMLIMIT=768MiB
 WORKDIR /source
 COPY --from=source-archive /tmp/source.tar.gz /tmp/source.tar.gz
 RUN tar -xzf /tmp/source.tar.gz --strip-components=1
-RUN go mod edit -go=1.27.3 -require=github.com/apache/thrift@v0.25.0 \
-      -require=go.opentelemetry.io/otel@v1.47.0 -require=go.opentelemetry.io/otel/log@v1.47.0 \
-      -require=go.opentelemetry.io/otel/metric@v1.47.0 -require=go.opentelemetry.io/otel/sdk@v1.47.0 \
-      -require=go.opentelemetry.io/otel/sdk/log@v1.47.0 -require=go.opentelemetry.io/otel/sdk/metric@v1.47.0 \
-      -require=go.opentelemetry.io/otel/trace@v1.47.0 \
-    && go work edit -go=1.27.3
+COPY deployment/vendors/grafana/openfga-1.23.0.patch /tmp/openfga.patch
+RUN apk add --no-cache patch && patch --fuzz=0 -p1 < /tmp/openfga.patch
 
 FROM python-tools AS plugin-verification
 COPY --from=reviewed /usr/share/grafana/data/plugins-bundled/ /reviewed-plugins/
@@ -38,6 +34,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     go mod download github.com/apache/thrift@v0.25.0 go.opentelemetry.io/otel@v1.47.0 go.opentelemetry.io/otel/log@v1.47.0 \
       go.opentelemetry.io/otel/metric@v1.47.0 go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/sdk/log@v1.47.0 \
       go.opentelemetry.io/otel/sdk/metric@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0 \
+    && test "$(go list -mod=readonly -m -f '{{.Version}}' github.com/openfga/openfga)" = v1.23.0 \
     && go test -mod=readonly ./pkg/plugins/manager/signature -run TestMaintainerReviewedBackendIntegrity -count=1 \
     && go build -mod=readonly -buildvcs=false -trimpath \
       -ldflags='-s -w -X main.version=13.2.6 -X main.commit=45abbd2943cd6767cca037a5c554a6ec9c3fbf5e -X main.buildBranch=maintainer-security-20261121' \
@@ -48,7 +45,12 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 
 FROM reviewed AS runtime
 USER 0
-RUN apk add --no-network ca-certificates-bundle \
+# Retain the reviewed static shell and its wget fix while applying the signed Alpine package update.
+RUN cp /bin/busybox /tmp/reviewed-busybox \
+    && apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' \
+    && install -m 0755 /tmp/reviewed-busybox /bin/busybox \
+    && rm /tmp/reviewed-busybox \
+    && apk add --no-network ca-certificates-bundle \
     && apk del --no-network curl apk-tools ssl_client libapk libssl3 libcrypto3 ca-certificates \
     && test -r /etc/ssl/certs/ca-certificates.crt \
     && test -d /usr/share/grafana/public && rm -rf /usr/share/grafana/public

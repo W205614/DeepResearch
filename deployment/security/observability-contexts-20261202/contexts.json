@@ -1,0 +1,17 @@
+{
+  "schema": "current-source-context-index-20261115-v1",
+  "contexts": {
+    "otel": {
+      "graph": "deployment/security/observability-contexts-20261202/otel.json.gz",
+      "graph_sha256": "d983e83d645ce6e641b14f9bc71a2ec8eae936eeb5edace7638e7b6f2324f295",
+      "receipt": "deployment/security/observability-contexts-20261202/otel.receipt.json",
+      "receipt_sha256": "1559831c43cd5b5490744bf548902c93066c68aacbacbfcd541b061d5b7dd3b5"
+    },
+    "tempo": {
+      "receipt": "deployment/security/observability-contexts-20261202/tempo.receipt.json",
+      "receipt_sha256": "5cd5365626c54105fd0146e994a2649d8ca38588d737302e6b6b7ef475c98d05",
+      "graph": "deployment/security/observability-contexts-20261202/tempo.json.gz",
+      "graph_sha256": "60d2cd29c6896bfa1eff7a82dd75cc1f6df341f699f087590c35a4b44549e757"
+    }
+  }
+}

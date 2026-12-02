@@ -23,21 +23,22 @@ RUN PKG_CONFIG="pkg-config --static" LDFLAGS="-static" ./configure --disable-sha
     && readelf -l -d src/curl > /evidence/curl-elf.txt \
     && ! grep -E 'INTERP|NEEDED' /evidence/curl-elf.txt
 
-FROM scratch AS verified-skalibs
-ADD --checksum=sha256:7fde96e8afb4191593a15328883e9c7726c96891cf071222146821e8c87f8007 https://distfiles.alpinelinux.org/distfiles/v3.24/skalibs-2.15.0.0.tar.gz /skalibs-2.15.0.0.tar.gz
-
+# The reviewed static ELF omits HTTPD. Alpine r32 fixes the separate OpenRC configuration.
+FROM ghcr.io/w205614/deepresearch-backend@sha256:fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-shell
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS fixed-shell
-COPY deployment/vendors/grafana-20261110/busybox/ /recipe/
-COPY deployment/vendors/busybox-20261127/ /recipe/
-COPY --from=verified-skalibs /skalibs-2.15.0.0.tar.gz /recipe/inputs/
-RUN sh /recipe/build.sh
+COPY --from=retained-shell /bin/busybox /out/busybox
+COPY --from=retained-shell /usr/share/deepresearch/backend-busybox/licenses/ /out/licenses/
+COPY --from=retained-shell /usr/share/deepresearch/backend-busybox/corresponding-source/ /out/corresponding-source/
+RUN echo '68dba7ae251db2ecca77e6ef405bf781111dc41f87c93c30205745fdbe2c697e  /out/busybox' | sha256sum -c - \
+    && /out/busybox --list > /tmp/applets \
+    && ! grep -Fx httpd /tmp/applets
 
 FROM scratch AS verified-tzdata
 ADD --checksum=sha256:f41a4a5913372a3694f157825f5133fe32743e679ed8476f258c984e13113602 https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/tzdata-2026f-r0.apk /tzdata-2026f-r0.apk
 
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS runtime
 RUN --mount=type=bind,from=verified-tzdata,target=/signed,readonly \
-    apk add --no-cache ca-certificates-bundle=20261020-r0 setpriv=2.42.3-r1 /signed/tzdata-2026f-r0.apk \
+    apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' ca-certificates-bundle=20261020-r0 setpriv=2.42.3-r1 /signed/tzdata-2026f-r0.apk \
     && apk del --no-network apk-tools libapk ssl_client libssl3 libcrypto3 \
     && test -r /etc/ssl/certs/ca-certificates.crt \
     && test ! -e /usr/lib/libcrypto.so.3 && test ! -e /usr/lib/libssl.so.3

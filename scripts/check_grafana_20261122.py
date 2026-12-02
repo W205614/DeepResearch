@@ -15,14 +15,16 @@ sys.path.insert(0, str(ROOT))
 from scripts import build_grafana_20261122 as runtime  # noqa: E402
 from scripts import check_grafana_source_build_20261114 as retained  # noqa: E402
 from scripts import check_minio_os_20261113 as scans  # noqa: E402
+from scripts import go_lock_upgrade_20261122 as lock_upgrade  # noqa: E402
 from scripts.check_native_jvm import validate_source  # noqa: E402
 from scripts.go_stdlib_rebuild_20261112 import require  # noqa: E402
 
 EVIDENCE = ROOT / 'deployment/security/grafana-1326-20261122-security.json'
 BUSYBOX_SHA256 = '68dba7ae251db2ecca77e6ef405bf781111dc41f87c93c30205745fdbe2c697e'
 OPENPGP = 'golang.org/x/crypto/openpgp'
-MAIN_NATIVE_SHA256 = '878f83f1804e86697a86233cb086011b4b43f9b291a3f46e92488bfb8381efb0'
-MAIN_GRAPH_CONTENT_SHA256 = '8410fecd85b65ee53dcd743fee18c7e58846fe6d9acce53a19782efa7f3b5b65'
+OPENFGA = 'github.com/openfga/openfga'
+MAIN_NATIVE_SHA256 = 'd23b4cd72c15d5ef84908287c07337c562eb8d740254ad527818719f25cef447'
+MAIN_GRAPH_CONTENT_SHA256 = 'd8baf77397d0c58b7d951179c3e97716b7745bae41a6eaac8e8dc3e8b05d36ec'
 
 
 def verify_native(build_dir, receipt, findings, proof):
@@ -41,10 +43,18 @@ def verify_native(build_dir, receipt, findings, proof):
         recorded = {name: {key: value for key, value in info.items() if key not in {'Stale', 'StaleReason'}}
                     for name, info in packages.items()}
         content = json.dumps(recorded, sort_keys=True, separators=(',', ':')).encode()
+        build_info = json.loads(native)
         require(hashlib.sha256(native).hexdigest() == MAIN_NATIVE_SHA256
                 and hashlib.sha256(content).hexdigest() == MAIN_GRAPH_CONTENT_SHA256
-                and json.loads(native)['GoVersion'] == 'go1.27.4',
+                and build_info['GoVersion'] == 'go1.27.4',
                 'Grafana new main Go version or complete source graph differs')
+        openfga = next((item for item in build_info['Deps'] if item['Path'] == OPENFGA), {})
+        require(openfga.get('Version') == 'v1.23.0' and not openfga.get('Replace'),
+                'The fixed OpenFGA release is absent from the Grafana executable')
+        require(not any(imported.startswith(('k8s.io/', 'sigs.k8s.io/controller-runtime/'))
+                        for name, package in packages.items() if name.startswith(OPENFGA + '/')
+                        for imported in package.get('Imports', [])),
+                'OpenFGA now imports a Kubernetes component held at Grafana’s compatible version')
     graphs = {runtime.MAIN: packages}
     for row in findings:
         target = row['target'].lstrip('/')
@@ -94,7 +104,7 @@ def assess(args):
             and grype['descriptor']['db']['status']['valid'] is True
             and not grype.get('ignoredMatches') and not grype.get('errors'),
             'Grafana Grype scan is filtered or bound to another image')
-    require(scans.scanner_controls(grype, sbom) == scans.load_profile()['expected']['scanner_controls'],
+    require(scans.scanner_controls(grype, sbom) == scans.load_profile(lock_upgrade.previous_source(ROOT))['expected']['scanner_controls'],
             'Grafana native scanner controls changed')
     scans.bind_matches(grype, sbom)
     grype_rows = scans.grype_rows(grype)

@@ -444,7 +444,7 @@ services:
     networks: [index-store]
   postgres:
     <<: *service-defaults
-    image: dr-vendor-postgres:17.12-gosu-go1.27.4
+    image: dr-vendor-postgres:17.12-gosu-go1.27.4-r32
     platform: linux/amd64
     build:
       context: .
@@ -465,7 +465,7 @@ services:
     networks: [database]
   keycloak-postgres:
     <<: *service-defaults
-    image: dr-vendor-postgres:17.12-gosu-go1.27.4
+    image: dr-vendor-postgres:17.12-gosu-go1.27.4-r32
     platform: linux/amd64
     build:
       context: .
@@ -499,7 +499,7 @@ services:
     networks: [database]
   clamav:
     <<: *service-defaults
-    image: deepresearch-clamav:1.4.7-libxml2
+    image: deepresearch-clamav:1.4.7-security-20261202
     build:
       context: .
       dockerfile: deployment/docker/Dockerfile.clamav
@@ -516,7 +516,7 @@ services:
     networks: [retrieval]
   otel-collector:
     <<: *service-defaults
-    image: deepresearch-otel-collector:0.163.2-security-20261028
+    image: deepresearch-otel-collector:0.163.2-security-20261202
     platform: linux/amd64
     build:
       context: .
@@ -532,7 +532,7 @@ services:
     networks: [telemetry]
   tempo:
     <<: *service-defaults
-    image: deepresearch-tempo:2.10.10-security-20261028
+    image: deepresearch-tempo:2.10.10-security-20261202
     platform: linux/amd64
     build:
       context: .
@@ -599,7 +599,10 @@ services:
     networks: [telemetry]
   alert-token-init:
     <<: *service-defaults
-    image: alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+    image: dr-alert-token-init:alpine-3.24.4-security-20261202
+    build:
+      context: .
+      dockerfile: deployment/docker/Dockerfile.alert-token-init
     command: ["/bin/sh", "-c", "umask 077; test -s /alert/alert_relay_token || head -c 32 /dev/urandom | base64 > /alert/alert_relay_token; test -s /internal/internal_service_token || head -c 32 /dev/urandom | base64 > /internal/internal_service_token; chmod 0444 /alert/alert_relay_token /internal/internal_service_token; chown 10001:10001 /state"]
     volumes:
       - alert-relay-token-v2:/alert

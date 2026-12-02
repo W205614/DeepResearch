@@ -133,6 +133,8 @@ deployment/docker/Dockerfile.prometheus text eol=lf
 deployment/vendors/loki/** text eol=lf
 deployment/vendors/prometheus/** text eol=lf
 deployment/vendors/runtime-data/** text eol=lf
+deployment/vendors/backend-busybox-r32/** text eol=lf
+deployment/security/backend-busybox-r32.json text eol=lf
 
 # Keep the exact bytes used for the native package and maintenance subject reviews.
 deployment/security/agent-native-* -text whitespace=cr-at-eol
@@ -140,3 +142,6 @@ deployment/security/agent-native-evidence/** -text -whitespace
 deployment/security/grafana-maintenance-* -text whitespace=cr-at-eol
 deployment/security/grafana-maintenance-evidence/** -text -whitespace
 deployment/docker/Dockerfile.grafana-maintenance text eol=lf
+
+deployment/vendors/grafana/openfga-1.23.0.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
+deployment/security/observability-contexts-20261202/*.receipt.json -text whitespace=cr-at-eol

@@ -22,10 +22,10 @@ ENV_NAME = '.env.production-test'
 RECEIPTS = Path('.cache/production-acceptance')
 COMPOSE_FILES = ('compose.yaml', 'deployment/compose/compose.core.yaml',
                  'deployment/compose/compose.replicas.yaml', 'deployment/compose/compose.production-test.yaml')
-BUILD_SERVICES = ('agent', 'backend', 'web', 'postgres', 'keycloak', 'storage-init')
+BUILD_SERVICES = ('agent', 'backend', 'web', 'postgres', 'keycloak', 'storage-init', 'alert-token-init')
 ACTIVE_SERVICES = (*BUILD_SERVICES, 'worker', 'document-worker', 'migrate', 'bootstrap-db',
                    'keycloak-postgres', 'redis', 'etcd', 'minio', 'milvus', 'clamav',
-                   'alert-token-init', 'edge', 'agent-gateway')
+                   'edge', 'agent-gateway')
 MARKER = '# Managed public fake fixture: scripts/production_acceptance.py; never production'
 
 

@@ -1,0 +1,47 @@
+{
+  "profile": "tempo",
+  "source_inputs": {
+    "deployment/vendors/tempo/go.mod": "9b0bad944f73b2271d98f21983c77f81b746846c1f4d5474788e7de3a91bbb70",
+    "deployment/vendors/tempo/go.sum": "d25556d52b79a0fdf016455a927c3d9abc02b00aa91e0b944f6311dd57e4a3f2",
+    "deployment/vendors/tempo/source.lock.json": "ac1ef3d9e148703ec745c558c7bbe3c688263a22ba8ba229e5a4027619754e38",
+    "deployment/docker/Dockerfile.tempo": "5bbf78d745a7c092ee81c48636d3a82b9cbb720cba15b0d4367a1d13d5cec8e1"
+  },
+  "source_provenance": {
+    "Path": "github.com/grafana/tempo",
+    "Version": "v1.5.1-0.20261021135948-f317720e7e51",
+    "Sum": "h1:+sAuKS0IadtUpDTSOYbdADCwPcfDsVolfp/qQWM9K34=",
+    "GoModSum": "h1:/D9uPV5lW5RlvoPRhwjwYa9NHQKIyk1u0jV66cvXYAY=",
+    "Origin": {
+      "VCS": "git",
+      "URL": "https://github.com/grafana/tempo",
+      "Hash": "f317720e7e5191a7f282e8f7d6fe5387ae6015b4"
+    }
+  },
+  "command": [
+    "go",
+    "list",
+    "-deps",
+    "-json",
+    "-mod=readonly",
+    "-buildvcs=false",
+    "./cmd/tempo"
+  ],
+  "environment": {
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0",
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "go1.27.4"
+  },
+  "compiler": "go version go1.27.4 windows/amd64",
+  "exit_code": 0,
+  "raw_sha256": "56d8c9b2f3e10367e61c2773317c96594ae841bcad27a890cc416d6854ebbf83",
+  "raw_bytes": 15550777,
+  "projection_sha256": "60d2cd29c6896bfa1eff7a82dd75cc1f6df341f699f087590c35a4b44549e757",
+  "projection_raw_sha256": "1e67cd0d4d671b76abd8061e5f0e50aa9b66e6333443b644afde13611ad5e6d0",
+  "package_count": 2095,
+  "raw_graph_modified": false,
+  "projection_preserves_all_packages_imports_and_module_identities": true,
+  "projection_entry_metadata_preserved": true
+}

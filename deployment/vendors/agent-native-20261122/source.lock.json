@@ -8,13 +8,19 @@
       {
         "file": "glibc-iso2022-production-only.patch",
         "sha256": "6b0cde363ccf8dfb51d3fe75bafaef8cdb002df8d2a7adf7e70adc48aeb59748",
-        "advisories": ["CVE-2026-121758"],
+        "advisories": [
+          "CVE-2026-121758"
+        ],
         "upstream": "https://sourceware.org/git/?p=glibc.git;a=commit;h=170ee485fa89b95c3bb7d5606c9812c6c100c9be"
       },
       {
         "file": "glibc-local-production-only.patch",
         "sha256": "f6ec85f16fdf638b61830b9b0da8fc5b8393124e571740e9a4a920db6536b93d",
-        "advisories": ["CVE-2026-121757", "CVE-2026-124024", "CVE-2026-126765"],
+        "advisories": [
+          "CVE-2026-121757",
+          "CVE-2026-124024",
+          "CVE-2026-126765"
+        ],
         "origin": "DeepResearch maintenance patches for the exact Debian source"
       }
     ]
@@ -31,7 +37,9 @@
       {
         "file": "gcc-filebuf-production-only.patch",
         "sha256": "47823358764d185e0627d6c310184cf0770756a2263cbdcc2c044a82a0d38e84",
-        "advisories": ["CVE-2026-125709"],
+        "advisories": [
+          "CVE-2026-125709"
+        ],
         "upstream": "https://gcc.gnu.org/cgit/gcc/commit/?id=68b1b9056c70acb31f2964963b51c480ff820602"
       }
     ]
@@ -44,38 +52,57 @@
       {
         "file": "CVE-2026-84786.patch",
         "sha256": "9c0a23afa0b674a2507cd8f4ff8e6dd3bc5f6d53649cf636c6a56e17af485c37",
-        "advisories": ["CVE-2026-84786"],
+        "advisories": [
+          "CVE-2026-84786"
+        ],
         "upstream": "https://github.com/openssl/openssl/pull/33634",
         "upstream_review_head": "d54155a80a4fa8d2ebc2a5a850e7ea8270818217"
       },
       {
         "file": "CVE-2026-95690.patch",
         "sha256": "132ed8a61a5e9d2c6f16c2a0c6bcf6d0da53d3859dd82d3642ffa591cca61503",
-        "advisories": ["CVE-2026-95690"],
+        "advisories": [
+          "CVE-2026-95690"
+        ],
         "upstream": "https://github.com/openssl/openssl/pull/33729",
         "upstream_review_head": "dc0efc6bda4fb374e2d19084924b8321e98643ee"
       },
       {
         "file": "CVE-2026-121482.patch",
         "sha256": "7651cd82b10cc9f883a64ea62c9af0a6cf5b9bd38d4a103877052bf5e1bb5571",
-        "advisories": ["CVE-2026-121482"],
+        "advisories": [
+          "CVE-2026-121482"
+        ],
         "upstream": "https://github.com/openssl/openssl/commit/468c287cf451a834b370b69ab321b8ffdfac23aa",
         "upstream_review_head": "468c287cf451a834b370b69ab321b8ffdfac23aa"
       },
       {
         "file": "CVE-2026-107494.patch",
         "sha256": "c1726a50d589b2dc289727865c184382c2bd846733ddb139427062713ebeb5bd",
-        "advisories": ["CVE-2026-107494"],
+        "advisories": [
+          "CVE-2026-107494"
+        ],
         "upstream": "https://github.com/openssl/openssl/commit/734c6cd7444bdbf589bfec917e47598c1b21ddd3",
         "upstream_review_head": "734c6cd7444bdbf589bfec917e47598c1b21ddd3"
       },
       {
         "file": "CVE-2026-84785.patch",
         "sha256": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
-        "advisories": ["CVE-2026-84785"],
+        "advisories": [
+          "CVE-2026-84785"
+        ],
         "upstream": "https://github.com/openssl/openssl/commit/7a14b6e410c881365881596231ea6f88e7d27c6e",
         "upstream_review_head": "7a14b6e410c881365881596231ea6f88e7d27c6e"
       }
-    ]
+    ],
+    "superseded_by": "openssl_release_20261202"
+  },
+  "openssl_release_20261202": {
+    "version": "3.5.10",
+    "upstream_tag": "openssl-3.5.10",
+    "source_url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+    "source_sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+    "advisory": "https://www.openssl-library.org/news/vulnerabilities-3.5/",
+    "patches": []
   }
 }

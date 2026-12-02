@@ -7,7 +7,7 @@ ADD --checksum=sha256:9f62b90fb4c7423ed5023698c9014ad0086d26f9b6f46b2a163afcea7e
 ADD --checksum=sha256:7db1e202cce66617e9134a662c877a3a773de5b612fd52179815877e0ecfb847 https://ftp.debian.org/debian/pool/main/g/gcc-14/gcc-14_14.2.0-19.dsc /gcc-14_14.2.0-19.dsc
 ADD --checksum=sha256:e162a5ef3f0077ecae598c6556908d2ab80841532df3398072a96a6df6e6aa29 https://ftp.debian.org/debian/pool/main/g/gcc-14/gcc-14_14.2.0.orig.tar.gz /gcc-14_14.2.0.orig.tar.gz
 ADD --checksum=sha256:31cbab4bafa48aa1c540497bd8098cbcf98e673778f927651ed944709f687781 https://ftp.debian.org/debian/pool/main/g/gcc-14/gcc-14_14.2.0-19.debian.tar.xz /gcc-14_14.2.0-19.debian.tar.xz
-ADD --checksum=sha256:e0fb736a48c483b655997d3c4c18a8c9991da03923af1ea4abd4ee883d93c59b https://codeload.github.com/openssl/openssl/legacy.tar.gz/f3acb0a3328046741479482c51cec815839e1b05 /openssl.tar.gz
+ADD --checksum=sha256:809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03 https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz /openssl.tar.gz
 
 FROM debian:trixie-slim@sha256:38a76d01668772e381ad2826d876627c89e7133e2f8a0f5d567306798b0f2a16 AS native-toolchain
 RUN apt-get update \
@@ -56,18 +56,12 @@ RUN echo '7db1e202cce66617e9134a662c877a3a773de5b612fd52179815877e0ecfb847  /inp
     && install -D -m 0644 /src/COPYING.RUNTIME /out/usr/share/licenses/gcc-source/COPYING.RUNTIME
 
 FROM debian:trixie-slim@sha256:38a76d01668772e381ad2826d876627c89e7133e2f8a0f5d567306798b0f2a16 AS openssl-security
-# Keep the upstream 3.5 fixes and apply the additional production backports.
+# The fixed 3.5.10 release includes the preceding 3.5 fixes.
 COPY --from=agent-native-sources /openssl.tar.gz /tmp/openssl.tar.gz
-COPY deployment/vendors/agent-native-20261122/CVE-2026-*.patch /patches/
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential perl && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
-RUN echo 'e0fb736a48c483b655997d3c4c18a8c9991da03923af1ea4abd4ee883d93c59b  /tmp/openssl.tar.gz' | sha256sum -c - \
+RUN echo '809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03  /tmp/openssl.tar.gz' | sha256sum -c - \
     && tar -xzf /tmp/openssl.tar.gz --strip-components=1 \
-    && patch -p1 --fuzz=0 < /patches/CVE-2026-84786.patch \
-    && patch -p1 --fuzz=0 < /patches/CVE-2026-95690.patch \
-    && patch -p1 --fuzz=0 < /patches/CVE-2026-121482.patch \
-    && patch -p1 --fuzz=0 < /patches/CVE-2026-107494.patch \
-    && patch -p1 --fuzz=0 < /patches/CVE-2026-84785.patch \
     && ./Configure linux-x86_64 shared no-tests --prefix=/usr --libdir=lib/x86_64-linux-gnu --openssldir=/usr/lib/ssl \
     && SOURCE_DATE_EPOCH=1794873600 make -j4 build_libs \
     && strip --strip-unneeded libcrypto.so.3 libssl.so.3 \
@@ -75,7 +69,7 @@ RUN echo 'e0fb736a48c483b655997d3c4c18a8c9991da03923af1ea4abd4ee883d93c59b  /tmp
     && install -m 0644 -D libssl.so.3 /out/usr/lib/x86_64-linux-gnu/libssl.so.3 \
     && install -m 0644 -D LICENSE.txt /out/usr/share/licenses/openssl-source/LICENSE.txt \
     && mkdir -p /out/usr/share/deepresearch \
-    && printf '%s\n' f3acb0a3328046741479482c51cec815839e1b05 > /out/usr/share/deepresearch/openssl-revision \
+    && printf '%s\n' openssl-3.5.10 > /out/usr/share/deepresearch/openssl-revision \
     && cd /out && sha256sum usr/lib/x86_64-linux-gnu/libcrypto.so.3 usr/lib/x86_64-linux-gnu/libssl.so.3 > usr/share/deepresearch/openssl-libraries.sha256
 # DockerHub3.11.18 tags were not published at verification time. Build the
 # official signed CPython release using its pinned upstream slim recipe.
