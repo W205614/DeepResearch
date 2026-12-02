@@ -12,9 +12,9 @@
 
 ## v0.1.9 快速上手
 
-以下 PowerShell 示例使用 [v0.1.9](https://github.com/W205614/DeepResearch/releases/tag/v0.1.9) 的三个公开应用镜像和核心服务。准备 Git、Python 3.11.5 至 3.13、uv、Docker Linux/amd64 和 Compose v2。Windows 使用 Docker Desktop 的 Linux 容器。首次安装要联网下载镜像和源码，并编译 Milvus、MinIO 等配套依赖。已有部署请沿用原项目名和覆盖文件，先核对[升级与恢复条件](docs/deployment-security-operations.md#现有数据升级)。
+**前置条件。** 以下命令面向 Windows PowerShell 和 Docker Desktop 的 Linux/amd64 引擎。准备 Git、Python 3.11.5 至 3.13、uv 和支持 Compose v2 语法的 `docker compose`。首次安装需要联网下载并构建 Milvus、MinIO 等依赖。Docker 引擎需能访问镜像仓库、固定上游源码、Go 模块代理和 ClamAV 特征库。已有部署请沿用原项目名和覆盖文件，先核对[升级与恢复条件](docs/deployment-security-operations.md#现有数据升级)。正式发布的应用镜像平台为 Linux/amd64。[v0.1.9 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.9)
 
-1. 检出发布标签并初始化本机配置。
+1. **配置。** 检出发布标签并初始化本机配置。
 
    ```powershell
    git clone --config core.autocrlf=false --branch v0.1.9 https://github.com/W205614/DeepResearch.git
@@ -24,7 +24,7 @@
 
 2. 在 `.env` 中填写 `LLM_API_KEY` 和 `EMBEDDING_API_KEY`。使用重排时填写 `RERANKER_API_KEY`，否则设置 `RERANKER_ENABLED=false`。初始化会生成其余服务凭据。
 
-3. 在同一 PowerShell 会话逐条执行以下命令。首次启动时 ClamAV 还会下载病毒特征库。
+3. **启动。** 在同一 PowerShell 会话逐条执行以下命令。首次启动时 ClamAV 还会下载病毒特征库。
 
    ```powershell
    $env:DEEPRESEARCH_PACKAGE_VERSION = 'v0.1.9'
@@ -37,9 +37,13 @@
    docker compose @composeFiles up -d --no-build --wait --wait-timeout 600
    ```
 
-4. 打开 `http://localhost:8080`，注册或登录业务账号，创建个人空间并[发起第一条研究](#启动后的第一条研究)。检查状态用 `docker compose @composeFiles ps`，暂停用 `docker compose @composeFiles stop --timeout 60`，配置和数据卷会保留。
+   从源码重建应用时，完成前两步后运行 `uv run --frozen --no-dev python scripts/local.py start`。启动器会准备依赖并构建核心栈。镜像标签对应的三个固定摘要可在发布页核对。[v0.1.9 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.9)
 
-三个应用镜像的固定摘要见 [v0.1.9 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.9)。要从源码重建应用，完成前两步后运行 `uv run --frozen --no-dev python scripts/local.py start`，由启动器准备依赖并构建核心栈。
+4. **访问。** 工作台在 `http://localhost:8080`，默认 Keycloak 管理台在 `http://localhost:8180/admin`。
+
+5. **首次使用。** 注册或登录业务账号，创建个人空间并[发起第一条研究](#启动后的第一条研究)。
+
+6. **常见问题。** 镜像路线用 `docker compose @composeFiles ps` 检查状态，用 `docker compose @composeFiles stop --timeout 60` 暂停。源码路线用 `python scripts/local.py stop` 暂停。两种方式都会保留配置和数据卷。若 Docker 报 `all predefined address pools have been fully subnetted`，用 `docker network ls` 和 `docker network inspect` 核对当前网段，为本项目单独配置未使用的网段。若在构建或 ClamAV 首次下载时出现 `unexpected EOF`，检查 Docker 引擎访问对应源站的网络，再从失败步骤继续。[开发、测试与排错](#开发测试与排错)
 
 ## 可以做什么
 
@@ -106,9 +110,11 @@
 
 ## 界面与验证范围
 
-发布的 `v0.1.8` 三个应用镜像通过匿名拉取、隔离核心栈启动和 5 项浏览器测试。浏览器测试使用固定模型夹具。镜像摘要、源码提交和检查结果见 [v0.1.8 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.8)。
+`v0.1.9` 的三个应用镜像通过了 Linux/amd64 匿名拉取和隔离核心栈验收。固定模型夹具场景完成 35 条研究，核对了 8 条 PostgreSQL 分块和对应的 8 条 Milvus 向量。[公开镜像运行验收](https://github.com/W205614/DeepResearch/releases/download/v0.1.9/public-runtime-v019.json)
 
 ### 历史案例与验收
+
+`v0.1.8` 的三个应用镜像通过了匿名拉取、隔离核心栈启动和 5 项浏览器测试。浏览器测试使用固定模型夹具。[v0.1.8 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.8)
 
 [正式审核画面](docs/images/report-review.png)、[手机工作台](docs/images/workspace-mobile.png)及[原工作台截图](docs/images/workspace.png)展示其他操作。这些历史截图使用固定资料和合成账号。来源见[素材说明](docs/images/README.md)。
 
