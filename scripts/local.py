@@ -93,8 +93,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     builders = [[sys.executable, str(ROOT / 'scripts/build_minio_alpine_20261121.py')]]
     if not args.no_build:
-        builders.append(['docker', 'build', '--platform', 'linux/amd64', '-f', str(ROOT / 'Dockerfile.milvus'),
-                         '-t', 'deepresearch-milvus-legacy:20261122', str(ROOT)])
+        builders.append([sys.executable, str(ROOT / 'scripts/build_milvus_legacy.py')])
     if args.observability:
         if not args.no_build:
             builders.append([sys.executable, str(ROOT / 'scripts/build_go_otel_security_20261114.py'),

@@ -51,7 +51,7 @@ jobs:
           '
       - name: Build and start the isolated retrieval services
         run: |
-          docker build --platform linux/amd64 -f Dockerfile.milvus -t deepresearch-milvus-legacy:20261122 .
+          python scripts/build_milvus_legacy.py
           docker compose --project-directory . -p dr-rag-quality -f deployment/compose/compose.verify.yaml up -d --build --wait --wait-timeout 600 etcd minio milvus
       - name: Retrieval ablation and reranker gate
         if: ${{ !inputs.prepare_only }}

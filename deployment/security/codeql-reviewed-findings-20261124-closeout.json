@@ -169,9 +169,9 @@
         "deployment/vendors/grafana-20261110/busybox/wget-http-request-boundary.patch": "2c0e1249492901997598679ad17f381b7ca8fb1c13c0ae3872abb9da6b6c2602",
         "deployment/vendors/grafana-20261110/busybox/write_metadata.py": "1c0bf813198bf3acfaf9aff0259cacc6377c7d6863f51d38a130bc3e52966448",
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
-        ".github/workflows/ci.yml": "b70d2c9efdf4f4bc3f914ff337b59c10bb78ce7a8ddd2b9d60f5be75ea0075d7",
-        ".github/workflows/rag-quality.yml": "2efe608d62d9e92606ce80da1ec02e7cb8bd4431426a7ba741bf77327a760d26",
-        ".github/workflows/security.yml": "0464c68ad77241c0c68cd22d8117aeedf17dafe6224179db9b188b7101b70a98",
+        ".github/workflows/ci.yml": "f6aa13d779c0c8d3d303c680d8c094a82cd172db8fbb0690d39998297a300f50",
+        ".github/workflows/rag-quality.yml": "51e1c64c2825fac25e1a90ca28a4722c71c01e6dca7996a9069239db1a3825fa",
+        ".github/workflows/security.yml": "2a8f88880e8071413560b62788665dce765c27548af021cdc71257fa813f81eb",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
         "deployment/compose/compose.cloud.yaml": "fe7e40d52ad9a73bfea5abb85b50f87ae2036124164eec38987316b1506e8707",
         "deployment/compose/compose.verify.yaml": "d6f2bf00a12ec6e60cbd047231172c73ca1c548e955b072bb136c0f91aaf166e",
@@ -194,7 +194,7 @@
         "scripts/build_minio_os_20261113.py": "28700eed440f39872674c80dfb55b7bbe298375be628ecd9c2eb2401a6178b54",
         "scripts/check_production_config.py": "e1fdae7f8f2719ba7232f134f1d5eb5c1c3a07a9e4a2ab194da948602064ff41",
         "scripts/collect_minio_os_native_20261113.py": "1adfa20b2ca496dc19117808cfbb136051ec99e5aa74cb03e69da4bb0bad8076",
-        "scripts/local.py": "916a7d18261c02cf959f61188c4b029b4d468052a02dd12627e509b168db2ef7",
+        "scripts/local.py": "59cb81b5bf98a5b84ad5a249b6beca7a83434cbe295bfa5951af8c5b0b472fa7",
         "scripts/minio_rpm_facts_20261113.py": "23e7fd3ef3666e212bc1f3eb49704e9d6ee6b260e90b3b82e55d45162e293d3e",
         "scripts/prefetch_go_security_modules_20261112.py": "2b6864129c0f8e1d2b555cd135eef9f1aba90a0146af06f22bd7d21b15bad391",
         "scripts/prefetch_minio_os_inputs_20261113.py": "2cb68b0a148f496c37aa42cd066d9e62702ebfff1d5d3a4daad33c6e6d6fac34",
@@ -456,7 +456,7 @@
         "frontend/src/EvidenceExcerpt.vue": "1437b085c4fb429cde01f816b35a4c06f82d408f742e117bf16c9efd4d62ba86",
         "deployment/security/codeql-research-flow-addendum-20261121.json": "9dd93d84e7980dab9f33d6f5c756bfa42675b3be65b16a1204cf5bb2d81e79da",
         "deployment/security/codeql-closeout-addendum-20261124.json": "d00d291a4639e30ae5706aedaba044c8443ca9198c452b10054e034f5057c13d",
-        "deployment/security/codeql-build-input-addendum-20261127.json": "bdb7b025b644497ce787d1a8d3a57b2ae1f1cc7de9b19597687ce6e4866172d7",
+        "deployment/security/codeql-build-input-addendum-20261127.json": "da9e4bb9b0690ab5b023d1c25ffa24e639ea7f44ea239f31cf95755f890ea068",
         "deployment/security/backend-busybox-build-input-refresh-20261127.json": "bd3c4c12c050b281de3820d5b202558f07d6a95776e4101ee03d5d520765a93a",
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
@@ -565,6 +565,6 @@
   },
   "build_input_addendum_20261127": {
     "path": "deployment/security/codeql-build-input-addendum-20261127.json",
-    "sha256": "bdb7b025b644497ce787d1a8d3a57b2ae1f1cc7de9b19597687ce6e4866172d7"
+    "sha256": "da9e4bb9b0690ab5b023d1c25ffa24e639ea7f44ea239f31cf95755f890ea068"
   }
 }

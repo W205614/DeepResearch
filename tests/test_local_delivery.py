@@ -115,8 +115,7 @@ def test_observability_prepares_source_profile_before_start_and_never_reuses_old
         arguments.append('--no-build')
     assert local.main(arguments) == 0
     if not no_build:
-        assert calls[1] == ['docker', 'build', '--platform', 'linux/amd64', '-f', str(local.ROOT / 'Dockerfile.milvus'),
-                            '-t', 'deepresearch-milvus-legacy:20261122', str(local.ROOT)]
+        assert calls[1] == [local.sys.executable, str(local.ROOT / 'scripts/build_milvus_legacy.py')]
         assert calls[2] == [local.sys.executable, str(local.ROOT / 'scripts/build_go_otel_security_20261114.py'),
                             '--artifact', 'grafana']
         calls = [calls[0], *calls[3:]]

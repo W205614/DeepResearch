@@ -119,7 +119,19 @@
     },
     ".github/workflows/ci.yml": {
       "before": "6ee0e654de88f533f977cc24fd932997b0b18ebaf13db1e817ded4ea1f24441c",
-      "after": "b70d2c9efdf4f4bc3f914ff337b59c10bb78ce7a8ddd2b9d60f5be75ea0075d7"
+      "after": "f6aa13d779c0c8d3d303c680d8c094a82cd172db8fbb0690d39998297a300f50"
+    },
+    ".github/workflows/rag-quality.yml": {
+      "before": "2efe608d62d9e92606ce80da1ec02e7cb8bd4431426a7ba741bf77327a760d26",
+      "after": "51e1c64c2825fac25e1a90ca28a4722c71c01e6dca7996a9069239db1a3825fa"
+    },
+    ".github/workflows/security.yml": {
+      "before": "0464c68ad77241c0c68cd22d8117aeedf17dafe6224179db9b188b7101b70a98",
+      "after": "2a8f88880e8071413560b62788665dce765c27548af021cdc71257fa813f81eb"
+    },
+    "scripts/local.py": {
+      "before": "916a7d18261c02cf959f61188c4b029b4d468052a02dd12627e509b168db2ef7",
+      "after": "59cb81b5bf98a5b84ad5a249b6beca7a83434cbe295bfa5951af8c5b0b472fa7"
     }
   },
   "supporting_evidence": {
@@ -170,7 +182,7 @@
     "review": "The Java HTTP handlers, authorization configuration and archived advisory HTML have no source changes. PostgreSQL image selections still point both database services to the custom build. The Backend replaces the signed Temurin release in its existing JRE location. The Backend reuses the exact reviewed BusyBox and its source from the pinned v0.1.8 image. Trivy 0.75.0 reported 113 UV package identities including development dependencies in both locks; only fastapi 0.141.1 changed to 0.163.2. These packaging changes do not add a route serving the archived HTML. Full image and source scans retain their independent checks."
   },
   "runtime_update_20261202": {
-    "preceding_commit": "a4acc6bd7060a8db3c6811546407f162c5b04f93",
+    "preceding_commit": "34ab1be348e6d0de50b1e35756e6e0335cbfe074",
     "review": "The reviewed Java HTTP handlers, authorization configuration and archived advisory HTML have no source changes. The support images, fixed source inputs and Agent OpenSSL ELF package are replaced at their existing build and deployment boundaries. Alert token initialization still invokes the same local token creation command under the same service constraints. The packaging changes do not add a route serving the archived HTML. Independent image and source checks remain active."
   }
 }

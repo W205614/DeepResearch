@@ -159,7 +159,7 @@ jobs:
       # Run 43437807833 exhausted disk while Loki, Prometheus, Tempo, Milvus
       # and Python compiled concurrently, before the old final prune could run.
       - name: Build the existing Milvus Go and Kafka source
-        run: docker build --platform linux/amd64 -f Dockerfile.milvus -t deepresearch-milvus-legacy:20261122 .
+        run: python scripts/build_milvus_legacy.py
       - name: Build enterprise recipes sequentially with bounded compiler cache
         run: python scripts/ci_compose_build.py
       - name: Validate the maintained collector with the current complete telemetry configuration

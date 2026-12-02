@@ -6,10 +6,10 @@ import hashlib
 import tarfile
 
 from scripts import check_milvus_os_20261115 as legacy
+from scripts.build_milvus_legacy import LEGACY_RECIPE_SHA256
 from scripts.go_stdlib_rebuild_20261112 import require
 
 
-LEGACY_RECIPE_SHA256 = '1d84d19b692bd043584c6792773eb2fd44f0c3effc682046b2cda24a1e3d2ee5'
 NOBLE_RECIPE = 'deployment/docker/Dockerfile.milvus-noble-20261122'
 NOBLE_RECIPE_SHA256 = '9e7cab85626c503257db9490991b2284088a1b7d0c4957e8e8831eb0bdcdb8d4'
 CURL_SHA256 = '87a27363c9be038b49b6121dea98b5b6c86b2cb36ee14d3f2185ff2a840481bb'
