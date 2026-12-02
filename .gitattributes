@@ -143,5 +143,5 @@ deployment/security/grafana-maintenance-* -text whitespace=cr-at-eol
 deployment/security/grafana-maintenance-evidence/** -text -whitespace
 deployment/docker/Dockerfile.grafana-maintenance text eol=lf
 
-deployment/vendors/grafana/openfga-1.23.0.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
+deployment/vendors/grafana-openfga-20261202/openfga-1.23.0.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
 deployment/security/observability-contexts-20261202/*.receipt.json -text whitespace=cr-at-eol

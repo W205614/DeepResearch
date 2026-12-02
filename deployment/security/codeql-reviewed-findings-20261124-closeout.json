@@ -410,7 +410,7 @@
         "tests/test_ci_compose_build.py": "ac4a3188c47701bfd488e85fcdd2827c1a8d87fbfc82868968d1bd8960ec50bd",
         "tests/test_fs_workflow_gate.py": "c336b019d519f6d8591ac3363957318835b57218e514a8ebf58711692a3abfde",
         "scripts/build_codeql_ci_disk_review_20261114.py": "c3957cb702e9d93b1d0b276277c71d21b95266daa7bd7dab9acd4926879379a7",
-        ".gitattributes": "615f1262425764013b1932fc136afbb2c1544d39fba3f3016ea88019a7dcd0c8",
+        ".gitattributes": "9a66bf426d1669087fecf585efb0681fdc9bda8095b8cc0dbae346dcde385172",
         "deployment/security/codeql-reviewed-findings-20261113-exact-image-cache.json": "1648a79bd36430717a266da278afe733711d28ec183893335d01f140cc4bdb78",
         "deployment/security/codeql-ci-disk-addendum-20261114.json": "f6bab1cb29d50ce0e664bd39960aeb7ee9c9f012fc1574f72722f871a04b7aee",
         "scripts/.gitattributes": "f7a9218293e8ad763661f4bf871725525c05760a303036345bc6bd5b63227d26",
@@ -456,12 +456,12 @@
         "frontend/src/EvidenceExcerpt.vue": "1437b085c4fb429cde01f816b35a4c06f82d408f742e117bf16c9efd4d62ba86",
         "deployment/security/codeql-research-flow-addendum-20261121.json": "9dd93d84e7980dab9f33d6f5c756bfa42675b3be65b16a1204cf5bb2d81e79da",
         "deployment/security/codeql-closeout-addendum-20261124.json": "d00d291a4639e30ae5706aedaba044c8443ca9198c452b10054e034f5057c13d",
-        "deployment/security/codeql-build-input-addendum-20261127.json": "bc6bbf8ab534b8c114d02e1fd7463aa987eab4ee49508934240a633233af5d7b",
+        "deployment/security/codeql-build-input-addendum-20261127.json": "bdb7b025b644497ce787d1a8d3a57b2ae1f1cc7de9b19597687ce6e4866172d7",
         "deployment/security/backend-busybox-build-input-refresh-20261127.json": "bd3c4c12c050b281de3820d5b202558f07d6a95776e4101ee03d5d520765a93a",
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "bb82006e7e80802c86f14237bbdaafc7ed6d26b7f1f08428e491f3d389ca776c",
+        "scripts/check_grafana_source_scan_20261121.py": "926d87cdd1f0302860c74bfc5c5b67254ce01d1d00995fc1e4469afc4b157b39",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9"
       }
     }
@@ -565,6 +565,6 @@
   },
   "build_input_addendum_20261127": {
     "path": "deployment/security/codeql-build-input-addendum-20261127.json",
-    "sha256": "bc6bbf8ab534b8c114d02e1fd7463aa987eab4ee49508934240a633233af5d7b"
+    "sha256": "bdb7b025b644497ce787d1a8d3a57b2ae1f1cc7de9b19597687ce6e4866172d7"
   }
 }

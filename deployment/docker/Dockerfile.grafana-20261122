@@ -12,7 +12,7 @@ ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOMAXPROCS=2 GOFLAGS=-p=2 GOMEMLIMIT=768MiB
 WORKDIR /source
 COPY --from=source-archive /tmp/source.tar.gz /tmp/source.tar.gz
 RUN tar -xzf /tmp/source.tar.gz --strip-components=1
-COPY deployment/vendors/grafana/openfga-1.23.0.patch /tmp/openfga.patch
+COPY deployment/vendors/grafana-openfga-20261202/openfga-1.23.0.patch /tmp/openfga.patch
 RUN apk add --no-cache patch && patch --fuzz=0 -p1 < /tmp/openfga.patch
 
 FROM python-tools AS plugin-verification

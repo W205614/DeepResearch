@@ -103,7 +103,7 @@
     },
     "scripts/check_grafana_source_scan_20261121.py": {
       "before": "6236f1c83ce50426791963a2da979a2bf60bf0af923a418da49dd671dd0ec9dd",
-      "after": "bb82006e7e80802c86f14237bbdaafc7ed6d26b7f1f08428e491f3d389ca776c"
+      "after": "926d87cdd1f0302860c74bfc5c5b67254ce01d1d00995fc1e4469afc4b157b39"
     },
     "scripts/check_keycloak_zlib_20261113.py": {
       "before": "5963cc9ab15f11b3dfb1b96d42d1cb22dd6eef10d8dbc91b7ec1cffde3ff0b6b",
@@ -115,7 +115,7 @@
     },
     ".gitattributes": {
       "before": "9d7932b6391c8357174dc921333e2a5a5c9e1fb769a77e641b4c827b8490ebc9",
-      "after": "615f1262425764013b1932fc136afbb2c1544d39fba3f3016ea88019a7dcd0c8"
+      "after": "9a66bf426d1669087fecf585efb0681fdc9bda8095b8cc0dbae346dcde385172"
     },
     ".github/workflows/ci.yml": {
       "before": "6ee0e654de88f533f977cc24fd932997b0b18ebaf13db1e817ded4ea1f24441c",
@@ -162,7 +162,7 @@
     "exact_source_inventory_proof": "deployment/security/backend-jetty-source-inventory-20261127.json",
     "source_inventory_checker": {
       "path": "scripts/check_grafana_source_scan_20261121.py",
-      "sha256": "bb82006e7e80802c86f14237bbdaafc7ed6d26b7f1f08428e491f3d389ca776c"
+      "sha256": "926d87cdd1f0302860c74bfc5c5b67254ce01d1d00995fc1e4469afc4b157b39"
     }
   },
   "runtime_update_20261201": {
@@ -170,7 +170,7 @@
     "review": "The Java HTTP handlers, authorization configuration and archived advisory HTML have no source changes. PostgreSQL image selections still point both database services to the custom build. The Backend replaces the signed Temurin release in its existing JRE location. The Backend reuses the exact reviewed BusyBox and its source from the pinned v0.1.8 image. Trivy 0.75.0 reported 113 UV package identities including development dependencies in both locks; only fastapi 0.141.1 changed to 0.163.2. These packaging changes do not add a route serving the archived HTML. Full image and source scans retain their independent checks."
   },
   "runtime_update_20261202": {
-    "preceding_commit": "14a90590650b15c4b3e4920875439d13e5f892a2",
+    "preceding_commit": "a4acc6bd7060a8db3c6811546407f162c5b04f93",
     "review": "The reviewed Java HTTP handlers, authorization configuration and archived advisory HTML have no source changes. The support images, fixed source inputs and Agent OpenSSL ELF package are replaced at their existing build and deployment boundaries. Alert token initialization still invokes the same local token creation command under the same service constraints. The packaging changes do not add a route serving the archived HTML. Independent image and source checks remain active."
   }
 }

@@ -91,10 +91,10 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
 
     # The donor and archived locks predate the shipped main. Its build uses the
     # fixed dependency lock and the image checks independently verify the ELF.
-    openfga_target = 'deployment/vendors/grafana/openfga-1.23.0.patch'
+    openfga_target = 'deployment/vendors/grafana-openfga-20261202/openfga-1.23.0.patch'
     current.require(current.digest(prior_build.checked(root, openfga_target)) == '331ee3dbc6ded214f331432d2fb3ab6bc5ae70e3219bc464ed52581a79f37bdd'
                     and current.digest(prior_build.checked(root, 'deployment/docker/Dockerfile.grafana-20261122'))
-                    == 'e6bef1d1aec5bf6acea6158ed095469168f3e12de5dd529e226a279ab8cb07b5', 'The reviewed replacement Grafana main build changed')
+                    == '493f22390285006bf28cc02e86451150bfe98a353a7b23333e2107d2ef877670', 'The reviewed replacement Grafana main build changed')
     for archived_path, digest in OPENFGA_RETAINED_LOCKS.items():
         current.require(current.digest(prior_build.checked(root, archived_path)) == digest,
                         'The retained Grafana OpenFGA lock changed: ' + archived_path)
