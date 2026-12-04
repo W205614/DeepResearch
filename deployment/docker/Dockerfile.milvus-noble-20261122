@@ -9,14 +9,8 @@ ENV SOURCE_DATE_EPOCH=1796169600 TZ=UTC LC_ALL=C
 
 FROM native-toolchain AS glibc-security
 WORKDIR /input
-RUN origin=https://snapshot.ubuntu.com/ubuntu/20261201T000000Z/pool/main/g/glibc \
-    && curl --fail --fail-early --location --retry 2 --retry-all-errors --max-time 120 --retry-max-time 180 \
-         --remote-name "$origin/glibc_2.39-0ubuntu8.12.dsc" \
-         --remote-name "$origin/glibc_2.39.orig.tar.xz" \
-         --remote-name "$origin/glibc_2.39-0ubuntu8.12.debian.tar.xz" \
-    && curl --fail --location --retry 2 --retry-all-errors --max-time 60 \
-         --remote-name https://archive.ubuntu.com/ubuntu/pool/main/g/glibc/glibc_2.39.orig.tar.xz.asc \
-    && printf '%s\n' \
+COPY deployment/vendors/milvus/runtime-20261202/glibc/ /input/
+RUN printf '%s\n' \
          '2dd63e1aef4623627bd67c1b8479baa585a68e98f27d2d4fe60d7cde57bcf7fc  glibc_2.39-0ubuntu8.12.dsc' \
          'f77bd47cf8170c57365ae7bf86696c118adb3b120d3259c64c502d3dc1e2d926  glibc_2.39.orig.tar.xz' \
          '2cce427ef7933c17379f5514e4f0ccf8dffae5bf8c72f0f7e0bf8b8401f34be5  glibc_2.39.orig.tar.xz.asc' \
@@ -98,14 +92,28 @@ RUN ./configure --prefix=/opt/milvus-krb5 --without-system-verto --disable-stati
 FROM ubuntu:24.04@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a AS noble-runtime
 SHELL ["/bin/bash", "-e", "-c"]
 COPY --from=native-toolchain /etc/ssl/certs/ca-certificates.crt /tmp/ubuntu-archive-ca.pem
-# Keep the signed index that contains the exact reviewed Noble package versions.
-RUN printf '%s\n' 'Types: deb' 'URIs: https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/' \
+# Seed APT with the original signed indexes to keep package selection reproducible during snapshot outages.
+RUN --mount=type=bind,source=deployment/vendors/milvus/runtime-20261202/noble-indexes,target=/tmp/milvus-indexes,ro \
+    snapshot=https://snapshot.ubuntu.com/ubuntu/20261202T020000Z \
+    && archive_key=/usr/share/keyrings/ubuntu-archive-keyring.gpg \
+    && printf '%s\n' 'Types: deb' "URIs: $snapshot/" \
       'Suites: noble noble-updates noble-security' 'Components: main' \
-      'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' > /tmp/milvus-noble-snapshot.sources \
+      "Signed-By: $archive_key" > /tmp/milvus-noble-snapshot.sources \
     && apt_options=(-o Dir::Etc::SourceList=/tmp/milvus-noble-snapshot.sources \
          -o Dir::Etc::SourceParts=- -o Acquire::https::CaInfo=/tmp/ubuntu-archive-ca.pem) \
     && apt_snapshot() { apt-get "${apt_options[@]}" "$@"; } \
-    && apt_snapshot update \
+    && index_prefix=${snapshot#https://} \
+    && index_prefix=${index_prefix//\//_} \
+    && for suite in noble noble-updates noble-security; do \
+         release=/tmp/milvus-indexes/$suite-InRelease; \
+         packages=/tmp/milvus-indexes/$suite-Packages.xz; \
+         cache=/var/lib/apt/lists/${index_prefix}_dists_${suite}; \
+         gpgv --keyring "$archive_key" "$release" \
+           && digest=$(awk '/^SHA256:/{checks=1;next} checks && $3=="main/binary-amd64/Packages.xz"{print $1;exit}' "$release") \
+           && printf '%s  %s\n' "$digest" "$packages" | sha256sum -c - \
+           && cp "$release" "${cache}_InRelease" \
+           && cp "$packages" "${cache}_main_binary-amd64_Packages.xz" || exit 1; \
+       done \
     && fetch_mirrored() { \
          local package metadata path digest file; \
          for package in "$@"; do \
@@ -117,7 +125,9 @@ RUN printf '%s\n' 'Types: deb' 'URIs: https://snapshot.ubuntu.com/ubuntu/2026120
            /usr/lib/apt/apt-helper "${apt_options[@]}" download-file \
              "https://mirror.opensource.iu.edu/ubuntu/$path" "$file" "SHA256:$digest" || \
            /usr/lib/apt/apt-helper "${apt_options[@]}" download-file \
-             "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/$path" "$file" "SHA256:$digest" || return 1; \
+             "$snapshot/$path" "$file" "SHA256:$digest" || \
+           /usr/lib/apt/apt-helper "${apt_options[@]}" download-file \
+             "https://snapshot.ubuntu.com/ubuntu/20261201T230000Z/$path" "$file" "SHA256:$digest" || return 1; \
          done; \
        } \
     && runtime_packages=(ca-certificates=20261130ubuntu0.24.04.1 libaio1t64=0.3.113-6build1.1 \
