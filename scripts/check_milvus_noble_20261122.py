@@ -41,8 +41,11 @@ OS_FINDINGS = {
        'FIXED_IN_VERIFIED_MILVUS_GLIBC_BUILD' for package in ('libc-bin', 'libc6')
        for advisory in ('CVE-2026-100290', 'CVE-2026-115819', 'CVE-2026-121757',
                         'CVE-2026-121758', 'CVE-2026-124024', 'CVE-2026-126765')},
-    **{('CVE-2026-107493', package, '3.0.13-0ubuntu3.17', 'MEDIUM', 'affected', ''):
-       'FIXED_IN_VERIFIED_MILVUS_OPENSSL_BUILD' for package in ('libssl3t64', 'openssl')},
+    # USN-9466-1 updated the Ubuntu package records. The shipped ELF files
+    # come from the signed OpenSSL 3.5.10 source, which fixes all four CVEs.
+    **{(advisory, package, '3.0.13-0ubuntu3.17', 'MEDIUM', 'fixed', '3.0.13-0ubuntu3.18'):
+       'FIXED_IN_VERIFIED_MILVUS_OPENSSL_BUILD' for package in ('libssl3t64', 'openssl')
+       for advisory in ('CVE-2026-107493', 'CVE-2026-107496', 'CVE-2026-121482', 'CVE-2026-84786')},
     ('CVE-2026-124851', 'libzstd1', '1.5.5+dfsg2-2build1.1', 'MEDIUM', 'affected', ''):
         'FIXED_IN_VERIFIED_MILVUS_ZSTD_BUILD',
 }
