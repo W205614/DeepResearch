@@ -1,6 +1,22 @@
 from .coverage import text_id
 
 
+def comparison_key(row):
+    return row['requirement_id'], tuple(sorted(item['source_id'] for item in row['evidence']))
+
+
+def preserve_comparisons(comparisons, sources):
+    result = []
+    for row in comparisons:
+        if not all(_is_original(passage, sources) for passage in row['evidence']):
+            continue
+        replacement = row['replacement']
+        if replacement and not _is_original(replacement, sources):
+            replacement = None
+        result.append({**row, 'replacement': replacement})
+    return result
+
+
 def bind_comparisons(comparisons, questions, sources):
     """Bind a proposed conflict to the plan and to literal passages in distinct sources."""
     result = {}

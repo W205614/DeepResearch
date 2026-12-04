@@ -152,6 +152,31 @@ async def test_repair_does_not_rejudge_unchanged_approved_facts(runtime):
     assert [check['outcome'] for check in result['validation']['checks']] == ['direct', 'repaired']
     assert all(check['claim_id'] and check['source_ids'] == ['one'] for check in result['validation']['checks'])
 
+async def test_judge_retains_a_bound_conflict_after_an_unrelated_search(runtime):
+    from backend.domain.models import Judgment
+    from backend.research.coverage import text_id
+
+    graph = ResearchGraph(runtime.settings, runtime.db, runtime.providers, runtime.vectors, runtime.documents)
+    question = 'Inspection interval?'
+    first = {**source('Inspect every six hours.'), 'id': 'W-first'}
+    second = {**source('Inspect every eight hours.'), 'id': 'W-second'}
+    added = {**source('The checklist also records the location.'), 'id': 'W-added'}
+    comparison = {'id': 'comparison', 'requirement_id': text_id(question), 'question': question,
+                  'evidence': [{'source_id': row['id'], 'quote': row['text']} for row in (first, second)],
+                  'replacement': None}
+
+    async def ask(*_args):
+        return Judgment(accepted_ids=[added['id']])
+
+    graph.ask = ask
+    result = await graph.judge({'run_id': 'conflict-after-new-source', 'topic': question,
+        'plan': {'questions': [question]}, 'evidence': [first, second], 'source_comparisons': [comparison],
+        'web_results': [added], 'local_results': []})
+
+    assert result['source_comparisons'] == [comparison]
+    assert {row['id'] for row in result['evidence']} == {first['id'], second['id'], added['id']}
+
+
 def test_long_chinese_evidence_retains_amount_negation_and_version_scope():
     from backend.research.graph import evidence_context
     source='\n'.join(['合成报销制度第2版',

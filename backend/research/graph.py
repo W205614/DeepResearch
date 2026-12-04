@@ -24,7 +24,7 @@ from .agents import AgentRuntime
 from ..core.reliability import check_execution, execution, phase, fingerprint
 from ..core.checkpoints import FencedDatabase
 from .source_validity import validate_sources
-from .source_comparisons import bind_comparisons, comparison_results
+from .source_comparisons import bind_comparisons, comparison_key, comparison_results, preserve_comparisons
 from ..core.security import fetch_text
 from .search_policy import normalize_queries, retrieval_tasks, select_web_candidates
 
@@ -691,6 +691,9 @@ class ResearchGraph:
             # An empty/repeated supplementary search provides no basis to revoke
             # unchanged evidence. Final claim validation still runs independently.
             return {"evidence": candidates, "conflicts": state.get("conflicts", [])}
+        candidate_sources = {row['id']: row for row in candidates}
+        prior_comparisons = preserve_comparisons(
+            state.get('supplement_comparisons', []) + state.get('source_comparisons', []), candidate_sources)
         context = evidence_context(candidates, query=state.get("topic", ""))
         clipped = sum(item["excerpt_truncated"] for item in context)
         await self.db.event(state["run_id"], "evidence_context", {"sources": len(context),
@@ -713,8 +716,10 @@ class ResearchGraph:
             "只回答有依据的部分，不要求单一来源回答计划全部问题，也不因未回答额外扩展问题而排除。"
             "conflicts 与 notes 各最多 12 条，合并重复或同类事项，保留具体有意义的冲突。",
             {"topic": state["topic"], "plan": state["plan"], "evidence": context,
-             "prior_comparisons": state.get('supplement_comparisons', [])}, Judgment, state["run_id"])
+             "prior_comparisons": prior_comparisons}, Judgment, state["run_id"])
         prior_ids = {row['id'] for row in state.get('supplement_sources', [])}
+        prior_ids.update(passage['source_id'] for row in prior_comparisons for passage in row['evidence'])
+        prior_ids.update(row['replacement']['source_id'] for row in prior_comparisons if row['replacement'])
         accepted_ids = set(decision.accepted_ids) | prior_ids
         accepted = [source for source in candidates if source["id"] in accepted_ids]
         initially_accepted = len(accepted)
@@ -725,12 +730,13 @@ class ResearchGraph:
             accepted = [source for source in candidates if source["id"] in recovered_ids]
         comparisons = bind_comparisons(decision.comparisons, state['plan'].get('questions', []),
                                        {source['id']: source for source in accepted})
-        # A fresh search that misses a conflict already cited in the parent does not resolve it.
-        def comparison_key(row):
-            return row['requirement_id'], tuple(sorted(item['source_id'] for item in row['evidence']))
-
-        conflicts = {comparison_key(row): row for row in state.get('supplement_comparisons', [])}
-        conflicts.update((comparison_key(row), row) for row in comparisons)
+        # A fresh search may miss a conflict whose original quotations are still present.
+        conflicts = {comparison_key(row): row for row in prior_comparisons}
+        for row in comparisons:
+            key = comparison_key(row)
+            if key in conflicts and not row['replacement']:
+                row['replacement'] = conflicts[key]['replacement']
+            conflicts[key] = row
         comparisons = list(conflicts.values())
         await self.db.event(state["run_id"], "evidence_judged", {
             "initially_accepted": initially_accepted, "recovered": bool(recovered),

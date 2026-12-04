@@ -5,6 +5,7 @@ from hashlib import sha256
 from ..core.reliability import ServiceError
 from ..research.coverage import claim_links, text_id
 from ..research.graph import md_text
+from ..research.source_comparisons import comparison_key
 from ..research.source_validity import validate_sources
 from ..research.verification_contract import CURRENT_VERIFICATION
 
@@ -65,8 +66,9 @@ def merge_supplement(base, result):
     if not verified_incoming:
         return insufficient_supplement(result, target, focused)
 
-    comparisons = [row for row in original.get('source_comparisons', []) if row['requirement_id'] != target['id']]
-    comparisons.extend(incoming.get('source_comparisons', []))
+    comparisons_by_key = {comparison_key(row): row for row in original.get('source_comparisons', [])}
+    comparisons_by_key.update((comparison_key(row), row) for row in incoming.get('source_comparisons', []))
+    comparisons = list(comparisons_by_key.values())
     new_evidence_ids = {key for claim in verified_incoming for key in claim["source_ids"]}
     new_evidence_ids.update(passage['source_id'] for row in comparisons for passage in row['evidence'])
     source_map = {source["id"]: source for source in base["sources"]}
@@ -102,6 +104,10 @@ def merge_supplement(base, result):
     item["status"] = focused["status"]
     item["claim_ids"] = list(dict.fromkeys(item["claim_ids"] + [text_id(claim["text"]) for claim in verified_incoming]))
     item["gap"] = focused["gap"]
+    if item['status'] == 'answered' and any(row['requirement_id'] == target['id'] and row['status'] == 'unresolved'
+                                          for row in comparisons):
+        item['status'] = 'partial'
+        item['gap'] = '来源陈述冲突，仍缺能确认适用版本或范围的原文。'
     unanswered = [row["text"] for row in coverage if row["status"] != "answered"]
     gaps = list(dict.fromkeys([gap for gap in original.get("gaps", []) if gap != target["gap"]]
                               + incoming.get("gaps", [])))

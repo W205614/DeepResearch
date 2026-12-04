@@ -55,6 +55,21 @@ def test_targeted_merge_updates_only_the_selected_requirement():
     assert "没有实测" in result["report"]
     assert json.loads(json.dumps(result['validation']))['source_comparisons'] == []
 
+    other_source = source('W-3', '旧记录声称乙不支持过滤。')
+    comparison = {'id': 'original-conflict', 'requirement_id': rows[1]['id'], 'question': '过滤',
+        'status': 'unresolved', 'replacement': None, 'claim_ids': [], 'evidence': [
+            {'source_id': old_source['id'], 'quote': old_source['text']},
+            {'source_id': other_source['id'], 'quote': other_source['text']},
+        ]}
+    basis['sources'].append(other_source)
+    basis['validation']['source_comparisons'] = [comparison]
+    supplement = {'final_claims': [new_claim], 'evidence': [new_source], 'validation': {
+        'requirements': current, 'original_request_answered': True, 'removed_claims': 0}}
+    result = merge_supplement(basis, supplement)
+    assert result['validation']['source_comparisons'] == [comparison]
+    assert result['validation']['requirements'][1]['status'] == 'partial'
+    assert other_source in result['evidence']
+
 
 def test_supplement_with_only_unrelated_evidence_returns_the_selected_gap():
     target = {"id": text_id("内存峰值实测是多少？"), "text": "内存峰值实测是多少？",
