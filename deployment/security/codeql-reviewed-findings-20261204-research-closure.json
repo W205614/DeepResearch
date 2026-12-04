@@ -410,7 +410,7 @@
         "tests/test_ci_compose_build.py": "ac4a3188c47701bfd488e85fcdd2827c1a8d87fbfc82868968d1bd8960ec50bd",
         "tests/test_fs_workflow_gate.py": "c336b019d519f6d8591ac3363957318835b57218e514a8ebf58711692a3abfde",
         "scripts/build_codeql_ci_disk_review_20261114.py": "c3957cb702e9d93b1d0b276277c71d21b95266daa7bd7dab9acd4926879379a7",
-        ".gitattributes": "9a66bf426d1669087fecf585efb0681fdc9bda8095b8cc0dbae346dcde385172",
+        ".gitattributes": "80be5b9377adc282e4a7cb499d6875a8b8670acd7c5502beda751c28823b854c",
         "deployment/security/codeql-reviewed-findings-20261113-exact-image-cache.json": "1648a79bd36430717a266da278afe733711d28ec183893335d01f140cc4bdb78",
         "deployment/security/codeql-ci-disk-addendum-20261114.json": "f6bab1cb29d50ce0e664bd39960aeb7ee9c9f012fc1574f72722f871a04b7aee",
         "scripts/.gitattributes": "f7a9218293e8ad763661f4bf871725525c05760a303036345bc6bd5b63227d26",
@@ -650,12 +650,17 @@
       "scripts/check_grafana_source_scan_20261121.py": {
         "before": "926d87cdd1f0302860c74bfc5c5b67254ce01d1d00995fc1e4469afc4b157b39",
         "after": "16ab13797df046e61b5f79a66be9bd1c56a614752ea6bfc0db6cef9392519736"
+      },
+      ".gitattributes": {
+        "before": "9a66bf426d1669087fecf585efb0681fdc9bda8095b8cc0dbae346dcde385172",
+        "after": "80be5b9377adc282e4a7cb499d6875a8b8670acd7c5502beda751c28823b854c"
       }
     },
     "proof": [
       "The bound Agent recipe upgrades liblzma and adds its notice. It does not change Web build inputs or routes.",
       "Compose and CI select rebuilt Redis and telemetry components. Current auth and sanitized rendering are bound to unchanged application proof.",
-      "The Agent scanner verifies the new package and complete native and Python boundaries; the source gate changes only compared full manifest inventories."
+      "The Agent scanner verifies the new package and complete native and Python boundaries; the source gate changes only compared full manifest inventories.",
+      "New Git attributes preserve byte identity for the current observability audit materials and the patch; no existing patterns or Web source are changed."
     ]
   }
 }
