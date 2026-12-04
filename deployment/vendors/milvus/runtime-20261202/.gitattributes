@@ -1,0 +1,2 @@
+glibc/** -text -whitespace
+noble-indexes/** -text -whitespace
