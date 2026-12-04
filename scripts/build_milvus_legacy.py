@@ -6,6 +6,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_RECIPE_SHA256 = '1d84d19b692bd043584c6792773eb2fd44f0c3effc682046b2cda24a1e3d2ee5'
 SNAPSHOT = 'https://snapshot.ubuntu.com/ubuntu/20261122T000000Z/pool/main/c/cyrus-sasl2'
+RUNTIME_SNAPSHOT = 'https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/'
 VERSION = '2.1.27%2Bdfsg2-3ubuntu1.2'
 # Ubuntu Archive Automatic Signing Key (2018) verifies both pocket indexes for this snapshot.
 PACKAGES = {
@@ -14,6 +15,7 @@ PACKAGES = {
     'libsasl2-modules-db': '0e222c26d70c2cfd132c8de035bcf9673067b6cbfea0a7421dced7b6256ae774',
 }
 LEGACY_APT = 'make libsasl2-dev=2.1.27+dfsg2-3ubuntu1.2 libzstd-dev'
+RUNTIME_APT = 'FROM runtime-base AS runtime-security\nUSER root\n'
 
 
 def snapshot_recipe():
@@ -28,10 +30,16 @@ def snapshot_recipe():
     filenames = ' '.join(f'/{name}.deb' for name in PACKAGES)
     checksums = ' '.join(f"'{digest}  /tmp/{name}.deb'" for name, digest in PACKAGES.items())
     packages = ' '.join(f'/tmp/{name}.deb' for name in PACKAGES)
-    return (sasl_stage + 'FROM build AS rdkafka-build\n' + before
-            + f'COPY --from=milvus-sasl-packages {filenames} /tmp/\n'
-            + f"RUN printf '%s\\n' {checksums} | sha256sum -c -\n"
-            + 'RUN apt-get ' + after.replace(LEGACY_APT, f'make libzstd-dev {packages}', 1))
+    recipe = (sasl_stage + 'FROM build AS rdkafka-build\n' + before
+              + f'COPY --from=milvus-sasl-packages {filenames} /tmp/\n'
+              + f"RUN printf '%s\\n' {checksums} | sha256sum -c -\n"
+              + 'RUN apt-get ' + after.replace(LEGACY_APT, f'make libzstd-dev {packages}', 1))
+    if recipe.count(RUNTIME_APT) != 1:
+        raise ValueError('The frozen Jammy runtime security stage changed')
+    sources = ' '.join(f"'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] {RUNTIME_SNAPSHOT} {pocket} main universe'"
+                       for pocket in ('jammy', 'jammy-updates', 'jammy-security'))
+    return recipe.replace(RUNTIME_APT, RUNTIME_APT +
+                          f"RUN printf '%s\\n' {sources} > /etc/apt/sources.list\n", 1)
 
 
 def prepare_packages(directory):

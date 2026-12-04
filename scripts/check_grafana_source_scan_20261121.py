@@ -80,7 +80,7 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     frontend_lock = 'frontend/package-lock.json'
     current.require(current.digest(root / frontend_lock) == '39c8df6e06ed2bd87db1b0d7d30d8be2b9b75779282a22a12536b709499affdb',
                     'The reviewed DOMPurify lock changed')
-    inventories[frontend_lock] = '47df1cbed5628a77fcd121a7786a805ea3e1a66fd95b5bd6f634fce36991b6b4'
+    inventories[frontend_lock] = 'fd0836474ca1e96fdf70da20d45a1bf2c151e8125c47b4820d900e1b77764df0'
     updated_go_locks = {
         'deployment/vendors/otel-collector/source/go.mod': (
             'bc52dbbadf3ec6c50c1da2daef42bcfff88a2467c763ab9d2733fe535bcd9c5d',
