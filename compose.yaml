@@ -486,7 +486,7 @@ services:
     networks: [identity-db]
   redis:
     <<: *service-defaults
-    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    image: redis:7.4.11-alpine@sha256:57e4255cc971b1c8d6f8a6ca283ac01bc3ecdd914273ef6bfaede87aaecd6541
     platform: linux/amd64
     command: redis-server --appendonly yes --maxmemory 384mb --maxmemory-policy noeviction --auto-aof-rewrite-percentage 100 --auto-aof-rewrite-min-size 64mb
     volumes: [redis-data:/data]

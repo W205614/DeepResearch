@@ -53,7 +53,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 class PlatformGovernanceIntegrationTest {
     @Container static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17.6-alpine");
     @Container static final GenericContainer<?> REDIS = new GenericContainer<>(
-        "redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe")
+        "redis:7.4.11-alpine@sha256:57e4255cc971b1c8d6f8a6ca283ac01bc3ecdd914273ef6bfaede87aaecd6541")
         .withExposedPorts(6379);
 
     @DynamicPropertySource
