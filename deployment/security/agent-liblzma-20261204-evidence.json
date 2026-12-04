@@ -163,5 +163,82 @@
       "before": "0ec3745efa48af09261489e7ba1e122e01c12f3bb2cee707e2a4293e9be7645d",
       "after": "6fe5cc66a1774dcf23f73209453725dafe6a3c144ca73a4426990446067ae1a7"
     }
-  ]
+  ],
+  "openssl_scanner_status_refresh": {
+    "run_id": 47293265564,
+    "job_id": 144906792502,
+    "artifact_id": 15821317299,
+    "source_sha": "7f965ef10f1c5ce8c3bae674362e14bba43449c0",
+    "actual_raw_sha256": "5c973612a500370b376ee4a318c8e8c602e6fee41d60a12026697cfc44f46cb1",
+    "official_advisory": "https://security-tracker.debian.org/tracker/DSA-6682-1",
+    "previous_scan_raw_sha256": "0d54998e38fadfd7f58af54b8cdda40a408abc59a91d1ba43ee537b1bbeb106c",
+    "changes": {
+      "CVE-2026-107493": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-107493"
+      },
+      "CVE-2026-107494": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-107494"
+      },
+      "CVE-2026-107496": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-107496"
+      },
+      "CVE-2026-120666": {
+        "previous": "affected",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-120666"
+      },
+      "CVE-2026-121482": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-121482"
+      },
+      "CVE-2026-124709": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-124709"
+      },
+      "CVE-2026-35190": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-35190"
+      },
+      "CVE-2026-84785": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-84785"
+      },
+      "CVE-2026-84786": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-84786"
+      },
+      "CVE-2026-88822": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-88822"
+      },
+      "CVE-2026-88823": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-88823"
+      },
+      "CVE-2026-95691": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-95691"
+      },
+      "CVE-2026-95692": {
+        "previous": "fix_deferred",
+        "observed": "fixed",
+        "official_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-95692"
+      }
+    },
+    "basis": "Debian corrected the fixed-version record. Include Trivy scans of the installed-package metadata and retain the independently bound OpenSSL 3.5.10 ELF and technical analysis."
+  }
 }

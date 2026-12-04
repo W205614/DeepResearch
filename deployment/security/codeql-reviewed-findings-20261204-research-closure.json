@@ -220,7 +220,7 @@
         "deployment/security/grafana-source-20261112-evidence/historical-source-bridge-20261113.json": "144ae827c66236a369b7b7b7f64875f8698f8ecce0ccb08c1e9fb586b8aba877",
         "deployment/security/grafana-source-20261112-evidence/source-python-scope-20261113.json": "34acad929e59d408d97e5fc9686aa497a53936984655ef548e55001649f936f3",
         "deployment/security/minio-os-20261113-evidence/review-advisory-provenance.json": "7a8bf1d7f18776704b9938e4440acb960b980d46634495fa4305ce1cd331da00",
-        "scripts/check_agent_full_scope.py": "ae07ba16007fae3cf3b40e194269d85a0b266d0297dc8b300387a3f85fd9b3e6",
+        "scripts/check_agent_full_scope.py": "8203703318dbff496cbf5b24589ac3acdbd8d733ecab1f8b771e11c35f097c0f",
         "deployment/security/agent-soupsieve-paths-20261113-evidence/actual-source-import-scope.json": "d79549662b069559d287d9d2e564750e5e72dd2a48252f5dc0b2ff437f11345e",
         "deployment/security/agent-soupsieve-paths-evidence-20261113.json": "2b2dd46f4d9ea2480ce627b83ae04202c67209e9a4f35ea697da0b4fb0d1e228",
         "deployment/security/agent-soupsieve-paths-profile-20261113.json": "b4fb5109ddaaa15acd93ea9cbcd5c4003a6c4d95c3f478371cd928f2d7574e6b",
@@ -645,7 +645,7 @@
       },
       "scripts/check_agent_full_scope.py": {
         "before": "2a3ab1dc87a30629e8c32c4aad677919836dda9dda784cdc75ebca353c04f8b0",
-        "after": "ae07ba16007fae3cf3b40e194269d85a0b266d0297dc8b300387a3f85fd9b3e6"
+        "after": "8203703318dbff496cbf5b24589ac3acdbd8d733ecab1f8b771e11c35f097c0f"
       },
       "scripts/check_grafana_source_scan_20261121.py": {
         "before": "926d87cdd1f0302860c74bfc5c5b67254ce01d1d00995fc1e4469afc4b157b39",

@@ -7,7 +7,7 @@
   "scanner": "0.75.0",
   "source_review_evidence": {
     "path": "deployment/security/agent-liblzma-20261204-evidence.json",
-    "sha256": "0553ae3f7dab2ba19aa20a64d3768b4ae6f214cb4f5de2634004349de1ee677f"
+    "sha256": "9768954314b987ba7f40e8d759b2e0f14a3f8838403102e11e4a6f98e96252ba"
   },
   "native_elf_closure": {
     "files": 514,
@@ -2840,7 +2840,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "HIGH",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -2861,7 +2861,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "MEDIUM",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -2882,7 +2882,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "MEDIUM",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -2903,7 +2903,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "MEDIUM",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -2924,7 +2924,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "MEDIUM",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -2966,7 +2966,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "MEDIUM",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -2987,7 +2987,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "MEDIUM",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -3008,7 +3008,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "LOW",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -3050,7 +3050,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "LOW",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -3071,7 +3071,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "LOW",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -3227,7 +3227,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "HIGH",
-        "status": "fix_deferred",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
@@ -3251,7 +3251,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "LOW",
-        "status": "fix_deferred",
+        "status": "fixed",
         "type": "debian",
         "version": "3.5.7-1~deb13u3"
       },
@@ -3269,7 +3269,7 @@
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
         "severity": "LOW",
-        "status": "affected",
+        "status": "fixed",
         "data_source": {
           "ID": "debian",
           "Name": "Debian Security Tracker",
