@@ -257,6 +257,9 @@ def validate_claim(text: str, sources: list[dict]) -> tuple[bool, str]:
     for source in sources:
         if source.get("id"):
             numeric_text = numeric_text.replace(source["id"], "")
+        if source.get("kind") == "web" and source.get("title"):
+            # The exact cited title is metadata. Its numbers cannot support the body of the claim.
+            numeric_text = numeric_text.replace(f"《{source['title']}》", "")
         if source.get("kind") == "local" and source.get("title"):
             title = re.escape(f"《{source['title']}》")
             local_titles.add(title)

@@ -224,6 +224,18 @@ def test_numeric_evidence_normalizes_spacing_and_thousands_without_substring_mat
     assert not validate_claim('根据所提供资料，上限1100美元。',local('上限1100元。'))[0]
     assert not validate_claim('根据所提供资料，比例20%。',local('比例0.2。'))[0]
 
+def test_numbered_web_source_title_is_not_a_fact_in_its_body():
+    from backend.research.evidence_policy import validate_claim
+
+    source = {'kind': 'web', 'access': 'fulltext', 'trust_label': 'fixture',
+              'title': '北区值班办法第1版', 'text': '北区早班巡检从上午9点开始。'}
+    claim = '根据所提供的《北区值班办法第1版》，北区早班巡检从上午9点开始。'
+
+    assert validate_claim(claim, [source])[0]
+    assert not validate_claim(claim.replace('第1版', '第2版'), [source])[0]
+    assert not validate_claim(claim.replace('上午9点', '上午1点'), [source])[0]
+
+
 def test_omission_claim_cannot_deny_explicit_status_code_in_its_source():
     from backend.research.evidence_policy import validate_claim
     source=[{'text':'如果创建或更新违反约束，控制平面使用HTTP状态码 403 Forbidden拒绝请求。','kind':'web','access':'fulltext','trust_label':'fixture'}]
