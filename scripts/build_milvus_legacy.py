@@ -6,6 +6,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_RECIPE_SHA256 = '1d84d19b692bd043584c6792773eb2fd44f0c3effc682046b2cda24a1e3d2ee5'
 SNAPSHOT = 'https://snapshot.ubuntu.com/ubuntu/20261122T000000Z/pool/main/c/cyrus-sasl2'
+UBUNTU_PRIMARY_FILES = 'https://launchpad.net/ubuntu/+archive/primary/+files'
 VERSION = '2.1.27%2Bdfsg2-3ubuntu1.2'
 # Ubuntu Archive Automatic Signing Key (2018) verifies both pocket indexes for this snapshot.
 PACKAGES = {
@@ -47,10 +48,12 @@ def prepare_packages(directory):
         if package.is_file() and hashlib.sha256(package.read_bytes()).hexdigest() == digest:
             continue
         pending = package.with_suffix('.download')
-        subprocess.run(['curl', '--fail', '--location', '--proto', '=https', '--proto-redir', '=https',
-                        '--retry', '2', '--retry-all-errors', '--connect-timeout', '20', '--max-time', '60',
-                        '--silent', '--show-error', f'{SNAPSHOT}/{name}_{VERSION}_amd64.deb',
-                        '--output', str(pending)], check=True)
+        filename = f'{name}_{VERSION}_amd64.deb'
+        curl = ['curl', '--fail', '--location', '--proto', '=https', '--proto-redir', '=https',
+                '--retry', '2', '--retry-all-errors', '--connect-timeout', '20', '--max-time', '60',
+                '--silent', '--show-error', '--output', str(pending)]
+        if subprocess.run([*curl, f'{SNAPSHOT}/{filename}']).returncode:
+            subprocess.run([*curl, f'{UBUNTU_PRIMARY_FILES}/{filename}'], check=True)
         if hashlib.sha256(pending.read_bytes()).hexdigest() != digest:
             raise ValueError('Ubuntu snapshot package checksum differs: ' + name)
         pending.replace(package)

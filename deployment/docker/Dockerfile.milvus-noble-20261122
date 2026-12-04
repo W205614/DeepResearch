@@ -99,14 +99,34 @@ SHELL ["/bin/bash", "-e", "-c"]
 COPY --from=native-toolchain /etc/ssl/certs/ca-certificates.crt /tmp/ubuntu-archive-ca.pem
 # Keep the signed index that contains the exact reviewed Noble package versions.
 RUN printf '%s\n' 'Types: deb' 'URIs: https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/' \
-      'Suites: noble noble-updates noble-security' 'Components: main universe' \
+      'Suites: noble noble-updates noble-security' 'Components: main' \
       'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' > /tmp/milvus-noble-snapshot.sources \
-    && apt_snapshot() { apt-get -o Dir::Etc::SourceList=/tmp/milvus-noble-snapshot.sources \
-         -o Dir::Etc::SourceParts=- -o Acquire::https::CaInfo=/tmp/ubuntu-archive-ca.pem "$@"; } \
+    && apt_options=(-o Dir::Etc::SourceList=/tmp/milvus-noble-snapshot.sources \
+         -o Dir::Etc::SourceParts=- -o Acquire::https::CaInfo=/tmp/ubuntu-archive-ca.pem) \
+    && apt_snapshot() { apt-get "${apt_options[@]}" "$@"; } \
     && apt_snapshot update \
-    && apt_snapshot install -y --no-install-recommends ca-certificates=20261130ubuntu0.24.04.1 libstdc++6 libgcc-s1 libgomp1 libatomic1 \
-      libaio1t64 libsasl2-2=2.1.28+dfsg1-5ubuntu3.2 libsasl2-modules-db=2.1.28+dfsg1-5ubuntu3.2 \
-      libzstd1=1.5.5+dfsg2-2build1.1 liblzma5 libssl3t64=3.0.13-0ubuntu3.17 openssl=3.0.13-0ubuntu3.17 perl-base \
+    && fetch_mirrored() { \
+         local package metadata path digest file; \
+         for package in "$@"; do \
+           metadata=$(apt-cache "${apt_options[@]}" show "$package") && \
+           path=$(printf '%s\n' "$metadata" | sed -n 's/^Filename: //p' | sort -u) && \
+           digest=$(printf '%s\n' "$metadata" | sed -n 's/^SHA256: //p' | sort -u) && \
+           [[ "$path" =~ ^pool/main/[a-z0-9.+~/_-]+\.deb$ && "$digest" =~ ^[a-f0-9]{64}$ ]] || return 1; \
+           file="/var/cache/apt/archives/${path##*/}"; \
+           /usr/lib/apt/apt-helper "${apt_options[@]}" download-file \
+             "https://mirror.opensource.iu.edu/ubuntu/$path" "$file" "SHA256:$digest" || \
+           /usr/lib/apt/apt-helper "${apt_options[@]}" download-file \
+             "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/$path" "$file" "SHA256:$digest" || return 1; \
+         done; \
+       } \
+    && runtime_packages=(ca-certificates=20261130ubuntu0.24.04.1 libaio1t64=0.3.113-6build1.1 \
+         libatomic1=14.2.0-4ubuntu2~24.04.1 libgomp1=14.2.0-4ubuntu2~24.04.1 \
+         libsasl2-2=2.1.28+dfsg1-5ubuntu3.2 libsasl2-modules-db=2.1.28+dfsg1-5ubuntu3.2 \
+         libssl3t64=3.0.13-0ubuntu3.17 openssl=3.0.13-0ubuntu3.17) \
+    && fetch_mirrored "${runtime_packages[@]}" \
+    && apt_snapshot install -y --no-install-recommends libstdc++6 libgcc-s1 \
+         libzstd1=1.5.5+dfsg2-2build1.1 liblzma5 perl-base "${runtime_packages[@]}" \
+    && fetch_mirrored libc6=2.39-0ubuntu8.12 libc-bin=2.39-0ubuntu8.12 \
     && apt_snapshot install -y --only-upgrade libc6=2.39-0ubuntu8.12 libc-bin=2.39-0ubuntu8.12 \
     && groupadd -g 999 milvus && useradd -M -u 999 -g 999 -d /milvus -s /usr/sbin/nologin milvus \
     && apt-get purge -y --allow-remove-essential apt gpgv bsdutils login passwd mount util-linux e2fsprogs \
