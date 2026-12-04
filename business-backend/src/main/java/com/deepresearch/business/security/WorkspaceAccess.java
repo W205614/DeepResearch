@@ -71,10 +71,14 @@ public class WorkspaceAccess {
     }
 
     public void audit(WorkspaceIdentity identity, String action, String targetType, String targetId) {
+        audit(identity, action, targetType, targetId, "success");
+    }
+
+    public void audit(WorkspaceIdentity identity, String action, String targetType, String targetId, String result) {
         jdbc.update("""
             INSERT INTO audit_logs(id,workspace_id,actor_subject,action,target_type,target_id,result,created_at)
             VALUES(?,?,?,?,?,?,?,?)""", uid(), identity.workspaceId(), identity.subject(), action, targetType, targetId,
-            "success", now());
+            result, now());
     }
 
     private static String claim(Jwt jwt, String name, String fallback) {

@@ -2,8 +2,8 @@
 services:
   web:
     ports: !override ["127.0.0.1:28080:80"]
-    volumes:
-      - ./.cache/lifecycle-acceptance/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    environment:
+      OIDC_CONNECT_ORIGINS: http://localhost:18480 http://127.0.0.1:18480
   keycloak:
     ports: !override ["127.0.0.1:18480:8080"]
     environment:
@@ -27,21 +27,21 @@ services:
       # Explicit legacy protocol fixture, not the product's OpenAI default.
       WEB_SEARCH_PROVIDER: deepseek
       BOCHA_API_KEY: ''
+      SOURCE_TRUST_OVERRIDES: '{"fixtures.example.org":"研究验收合成原始资料"}'
       EMBEDDING_DIMENSION: "64"
       RERANKER_ENABLED: "false"
       ALLOW_INTERNAL_MODEL_PROCESSING: "true"
-    volumes:
+    volumes: &fixture-files
       - ./scripts/component_fixture.py:/app/scripts/component_fixture.py:ro
+      - ./eval/research_closure_cases.json:/app/eval/research_closure_cases.json:ro
   worker:
     command: ["arq", "scripts.component_fixture.WorkerSettings"]
     environment: *fixture-environment
-    volumes:
-      - ./scripts/component_fixture.py:/app/scripts/component_fixture.py:ro
+    volumes: *fixture-files
   document-worker:
     command: ["arq", "scripts.component_fixture.DocumentWorkerSettings"]
     environment: *fixture-environment
-    volumes:
-      - ./scripts/component_fixture.py:/app/scripts/component_fixture.py:ro
+    volumes: *fixture-files
   alertmanager:
     ports: !override ["127.0.0.1:19093:9093"]
     volumes:

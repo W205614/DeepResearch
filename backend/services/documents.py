@@ -583,7 +583,8 @@ class Documents:
                 finally:
                     vector_ms = (time.monotonic() - vector_started) * 1000
             except (ServiceError, TypeError, ValueError, KeyError, IndexError, TimeoutError) as exc:
-                if isinstance(exc, ServiceError) and exc.code in {"execution_lost", "permission_revoked", "budget_exhausted", "egress_denied"}:
+                if isinstance(exc, ServiceError) and exc.code in {"execution_lost", "permission_revoked", "budget_exhausted",
+                                                                  "usage_budget_exhausted", "egress_denied"}:
                     raise
                 failures.add("policy_blocked" if isinstance(exc, ServiceError) and exc.code == "embedding_policy_blocked" else "vector_unavailable")
             RAG_RETRIEVAL_SECONDS.labels(stage="query_embedding").observe(embed_ms / 1000)
@@ -627,7 +628,9 @@ class Documents:
                 order = await self.reranker.rerank(original_query, candidates, min(limit, len(candidates)))
                 selected = [{**candidates[index], "rerank_score": round(value, 6), "ranking_stage": "rerank"}
                             for index, value in order]
-            except ServiceError:
+            except ServiceError as exc:
+                if exc.code in {"execution_lost", "permission_revoked", "budget_exhausted", "usage_budget_exhausted", "egress_denied"}:
+                    raise
                 reasons.add("reranker_unavailable")
                 selected = [{**row, "rerank_score": None, "ranking_stage": "fusion_fallback"}
                             for row in candidates[:limit]]

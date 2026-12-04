@@ -548,7 +548,7 @@ class Runtime:
                 usage_token = usage_scope.set(UsageScope(run['user_id'], run.get('created_by') or run['user_id'], 'research'))
                 heartbeat = asyncio.create_task(self.heartbeat(run_id, attempt, asyncio.current_task()), name=f"heartbeat-{run_id}")
                 await self.refresh_queue_depth()
-                await self.db.event(run_id, "running", {"resumed": resume})
+                await self.db.event(run_id, "running", {"resumed": resume, "attempt": attempt})
                 config = {"configurable": {"thread_id": run_id}, "recursion_limit": 80}
                 async with asyncio.timeout(min(self.settings.max_run_seconds, max(0.01, run["deadline_at"] - time.time()))):
                     formal_revision = await self.documents.lifecycle.revision_context(run)
@@ -573,6 +573,12 @@ class Runtime:
                             await execution.get().check()
                             await self.checkpointer.adelete_thread(run_id)
                         checkpoint = None
+                    if resume:
+                        await self.db.event(run_id, "checkpoint_resume", {
+                            "attempt": attempt,
+                            "next": list(checkpoint.next) if checkpoint and checkpoint.values else [],
+                            "strategy": "reuse_checkpoint" if checkpoint and checkpoint.values else "restart_graph",
+                        })
                     if not resume or checkpoint is None or not checkpoint.values:
                         initial = {"run_id": run_id, "user_id": run["user_id"], "thread_id": run["thread_id"],
                                    "owner_subject": run.get("created_by") or run["user_id"],
@@ -585,6 +591,12 @@ class Runtime:
                             initial["requested_mode"] = "deep"
                             initial["supplement_scope"] = supplement["topic"]
                             initial["supplement_query"] = supplement["query"]
+                            comparisons = [row for row in supplement['validation'].get('source_comparisons', [])
+                                           if row['requirement_id'] == supplement['target']['id']
+                                           and row['status'] == 'unresolved']
+                            comparison_ids = {item['source_id'] for row in comparisons for item in row['evidence']}
+                            initial['supplement_comparisons'] = comparisons
+                            initial['supplement_sources'] = [row for row in supplement['sources'] if row['id'] in comparison_ids]
                             if supplement["url"]:
                                 initial["supplement_url"] = supplement["url"]
                         if revision_plan:
@@ -704,6 +716,8 @@ class Runtime:
         if detail.get("code") not in {"permission_revoked", "source_permission_denied", "source_changed", "egress_denied", "execution_lost",
                                      "verification_contract_changed", "verification_incomplete", "account_disabled", "session_revoked"}:
             report, sources = await self.partial_report(run_id)
+        if not report and detail["code"] in {"budget_exhausted", "usage_budget_exhausted"}:
+            report = "# 研究草稿\n\n预算已耗尽，任务停止于核验完成之前。尚无已核验结论。"
         validation = {"quality": "partial" if sources else "unverified", "verification_pending": True,
                       "kind": "research", "reasons": [detail["code"]]}
         async with self.db.connection() as conn:
@@ -864,9 +878,11 @@ class Runtime:
     async def exhaust(self, run_id):
         detail = json.dumps({"code": "budget_exhausted", "retryable": False, "action": "缩小问题后创建新任务"}, ensure_ascii=False)
         async with self.db.connection() as conn:
-            result = await conn.execute("""UPDATE runs SET status='failed',error=?,error_info=?,updated_at=?
+            result = await conn.execute("""UPDATE runs SET status='failed',error=?,error_info=?,updated_at=?,
+                report=CASE WHEN report='' THEN ? ELSE report END
                 WHERE id=? AND status IN ('queued','interrupted')""",
-                ("累计时限或自动恢复次数已耗尽，已停止自动恢复", detail, now(), run_id))
+                ("累计时限或自动恢复次数已耗尽，已停止自动恢复", detail, now(),
+                 "# 研究草稿\n\n本任务已达到累计时限或自动恢复上限，未完成核验。", run_id))
             if affected(result):
                 FAILURES.labels(category="budget_exhausted").inc()
                 await conn.execute("INSERT INTO events(run_id,type,data,created_at) VALUES(?,?,?,?)",

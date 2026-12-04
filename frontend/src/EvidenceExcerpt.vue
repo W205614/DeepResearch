@@ -23,6 +23,7 @@ defineProps<{ source:Source; compare?:boolean }>()
     <div class="source-excerpt">{{source.text}}</div>
     <details class="technical-details source-technical"><summary>来源技术信息（标识、系统分类）</summary>
       <p>来源 ID：<code>{{source.id}}</code></p><p>系统分类：{{source.evidence_level || '未记录'}}</p>
+      <p v-if="source.content_hash">保存片段 SHA-256 <code>{{source.content_hash}}</code></p>
     </details>
   </section>
 </template>

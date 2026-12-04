@@ -149,6 +149,8 @@ async def test_repair_does_not_rejudge_unchanged_approved_facts(runtime):
     assert batches == [[0, 1], [1]]
     assert "approved fact" in result["report"] and "repaired fact" in result["report"]
     assert result["validation"]["unanswered_questions"] == []
+    assert [check['outcome'] for check in result['validation']['checks']] == ['direct', 'repaired']
+    assert all(check['claim_id'] and check['source_ids'] == ['one'] for check in result['validation']['checks'])
 
 def test_long_chinese_evidence_retains_amount_negation_and_version_scope():
     from backend.research.graph import evidence_context
@@ -164,6 +166,27 @@ def test_long_chinese_evidence_retains_amount_negation_and_version_scope():
     assert '不得理解为自动获批金额' in result['text']
     assert '第2版替代第1版' in result['text']
     assert len(result['text'].encode())<=750 and result['excerpt_truncated']
+
+def test_long_unbroken_policy_paragraph_retains_its_final_condition():
+    from backend.research.graph import evidence_context
+
+    rule = '第2版仅适用于境内正式员工，实习生不适用。'
+    condition = '加急申请仍须由异人审核，不得自行批准。'
+    text = (
+        '第2版报销制度\n'
+        + '档案按制表部门约定编号，并由档案员定期整理。' * 160
+        + rule + condition + '\n'
+        + '历史申请仍适用原制度。'
+    )
+    result = evidence_context(
+        [{'text': text}], text_limit=420, total_limit=420,
+        query='根据第2版报销制度，境内实习生能否申请？加急申请能否自行批准？',
+    )[0]
+
+    assert rule in result['text']
+    assert condition in result['text']
+    assert len(result['text'].encode()) <= 420 and result['excerpt_truncated']
+
 
 def test_numeric_evidence_normalizes_spacing_and_thousands_without_substring_matches():
     from backend.research.evidence_policy import validate_claim

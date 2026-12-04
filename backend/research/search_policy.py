@@ -3,6 +3,7 @@ from collections.abc import Iterable
 
 from ..core.security import canonical_url
 from ..infrastructure.providers import ServiceError
+from .coverage import text_id
 
 
 def normalize_queries(values: Iterable[str], *, searched: Iterable[str] = ()) -> list[str]:
@@ -19,6 +20,19 @@ def normalize_queries(values: Iterable[str], *, searched: Iterable[str] = ()) ->
             result.append(query)
             seen.add(key)
     return result
+
+
+def retrieval_tasks(questions, queries, proposed_queries, query_questions):
+    assigned = {}
+    for query, indices in zip(proposed_queries, query_questions):
+        key = ' '.join(query.split()).casefold()
+        assigned.setdefault(key, set()).update(i for i in indices if 0 <= i < len(questions))
+    tasks = []
+    for query in queries:
+        indices = assigned.get(query.casefold()) or ({0} if len(questions) == 1 else set())
+        tasks.append({'id': text_id(query.casefold()), 'query': query,
+                      'questions': [{'id': text_id(questions[i]), 'text': questions[i]} for i in sorted(indices)]})
+    return tasks
 
 
 def select_web_candidates(rows_by_query: list[list[dict]], limit: int) -> dict[str, dict]:

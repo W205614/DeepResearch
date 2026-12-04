@@ -206,7 +206,7 @@ async def test_old_checkpoint_result_cannot_bypass_current_contract_or_fall_back
     run = await held_run(runtime, monkeypatch)
     await runtime.db.execute("UPDATE runs SET status='interrupted' WHERE id=?", (run['id'],))
     from types import SimpleNamespace
-    monkeypatch.setattr(runtime.graph, 'aget_state', AsyncMock(return_value=SimpleNamespace(values={'old': True})))
+    monkeypatch.setattr(runtime.graph, 'aget_state', AsyncMock(return_value=SimpleNamespace(values={'old': True}, next=())))
     monkeypatch.setattr(runtime.graph, 'ainvoke', AsyncMock(return_value={'report': 'stale checkpoint', **payload}))
     fallback = AsyncMock(return_value=('stale partial evidence', [{'id': 'W-old'}]))
     monkeypatch.setattr(runtime, 'partial_report', fallback)

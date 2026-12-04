@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -67,6 +68,10 @@ public final class Requests {
     public record WorkspaceLimit(@Min(1) @Max(20) int concurrentRunLimit) {}
     public record Memory(@NotBlank @Size(max = 1000) String content) {}
     public record ReviewReason(@NotBlank @Size(max = 1000) String reason) {}
+    public record RejectReview(@NotBlank @Size(max = 1000) String reason, @Valid ReviewFeedback feedback) {}
+    public record ReviewFeedback(
+        @NotBlank @Pattern(regexp = "[a-f0-9]{24}") String requirement_id,
+        @NotBlank @Pattern(regexp = "retrieval_miss|insufficient_evidence|incorrect_claim|review_rejected") String category) {}
     public record Supplement(
         @NotBlank @Size(min = 8, max = 80) @Pattern(regexp = "^[a-zA-Z0-9_-]+$") String client_request_id,
         @NotBlank @Pattern(regexp = "^[a-f0-9]{24}$") String requirement_id,

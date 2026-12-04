@@ -78,6 +78,7 @@ class Plan(BaseModel):
     title: str = Field(max_length=160)
     questions: list[str] = Field(min_length=1, max_length=5)
     queries: list[str] = Field(min_length=1, max_length=4)
+    query_questions: list[list[int]] = Field(default_factory=list, max_length=4)
     scope: str = Field(max_length=1000)
 
 
@@ -102,9 +103,22 @@ class Evidence(BaseModel):
     trust_label: str = ""
 
 
+class ComparisonEvidence(BaseModel):
+    source_id: str
+    quote: str = Field(min_length=1, max_length=480)
+
+
+class SourceComparison(BaseModel):
+    question_index: int
+    evidence: list[ComparisonEvidence] = Field(min_length=2, max_length=2)
+    # The cited passage must expressly replace the other source for the requested scope.
+    replacement: ComparisonEvidence | None = None
+
+
 class Judgment(BaseModel):
     accepted_ids: list[str]
     conflicts: list[str] = Field(default_factory=list, max_length=32)
+    comparisons: list[SourceComparison] = Field(default_factory=list, max_length=5)
     notes: list[str] = Field(default_factory=list, max_length=32)
 
 
@@ -171,6 +185,7 @@ class QuestionCoverage(BaseModel):
 
 class Reflection(BaseModel):
     queries: list[str] = Field(default_factory=list, max_length=4)
+    query_questions: list[list[int]] = Field(default_factory=list, max_length=4)
     reason: str = Field(max_length=500)
 
 
@@ -205,6 +220,7 @@ class ClaimCheck(BaseModel):
     atomic_checks: list[AtomicClaimCheck] = Field(default_factory=list, max_length=12)
     unsupported_parts: list[str] = Field(default_factory=list, max_length=12)
     omitted_conditions: list[str] = Field(default_factory=list, max_length=12)
+    confirmed_replacements: list[str] = Field(default_factory=list, max_length=5)
     index: int = Field(ge=0)
     supported: bool
     reason: str = Field(max_length=4000)
@@ -228,6 +244,7 @@ class TargetClaimCheck(BaseModel):
     atomic_checks: list[TargetSupport] = Field(default_factory=list, max_length=12)
     unsupported_parts: list[str] = Field(default_factory=list, max_length=12)
     omitted_conditions: list[str] = Field(default_factory=list, max_length=12)
+    confirmed_replacements: list[str] = Field(default_factory=list, max_length=5)
     supported: bool | None = None
     reason: str = Field(default="", max_length=4000)
 
@@ -253,12 +270,14 @@ class ResearchState(TypedDict, total=False):
     context: str
     plan: dict
     queries: list[str]
+    research_tasks: list[dict]
     searched: list[str]
     round: int
     web_results: list[dict]
     local_results: list[dict]
     evidence: list[dict]
     conflicts: list[str]
+    source_comparisons: list[dict]
     claims: list[dict]
     final_claims: list[dict]
     corpus_revision: int
@@ -266,6 +285,8 @@ class ResearchState(TypedDict, total=False):
     supplement_url: str
     supplement_scope: str
     supplement_query: str
+    supplement_sources: list[dict]
+    supplement_comparisons: list[dict]
     web_read_failures: int
     web_read_reasons: list[str]
     recovered_claims: list[dict]

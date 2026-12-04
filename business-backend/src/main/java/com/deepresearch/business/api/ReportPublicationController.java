@@ -124,8 +124,8 @@ public class ReportPublicationController {
     @PostMapping("/api/reports/{reportId}/reject")
     Map<String, Object> reject(@PathVariable String reportId, @AuthenticationPrincipal Jwt jwt,
             @RequestHeader(value = "X-Workspace-ID", required = false) String requested,
-            @Valid @RequestBody Requests.ReviewReason body) {
-        return publications.reject(identity(jwt, requested), reportId, body.reason());
+            @Valid @RequestBody Requests.RejectReview body) {
+        return publications.reject(identity(jwt, requested), reportId, body.reason(), body.feedback());
     }
 
     @PostMapping("/api/reports/{reportId}/withdraw")

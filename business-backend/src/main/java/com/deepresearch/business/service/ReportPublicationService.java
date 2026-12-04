@@ -191,17 +191,52 @@ public class ReportPublicationService {
     }
 
     @Transactional
-    public Map<String, Object> reject(WorkspaceIdentity identity, String reportId, String reason) {
+    public Map<String, Object> reject(WorkspaceIdentity identity, String reportId, String reason, Requests.ReviewFeedback feedback) {
         access.require(identity, "admin");
         requireCurrentRole(identity, "admin");
         Map<String, Object> row = lookup(identity.workspaceId(), reportId, true);
         if (identity.subject().equals(row.get("author_subject")))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "报告作者不能审核自己的报告");
         requireStatus(row, "pending");
+        if (feedback != null) {
+            DocumentAccessService.requireSources(jdbc, mapper, identity, row.get("sources_json"));
+            access.audit(identity, "report.review_feedback", "report", reportId, json(reviewFeedback(row, feedback)));
+        }
         jdbc.update("UPDATE report_publications SET status='rejected',reviewed_by=?,reviewed_at=?,review_reason=? WHERE id=?",
             identity.subject(), now(), reason.strip(), reportId);
         access.audit(identity, "report.reject", "report", reportId);
         return detail(lookup(identity.workspaceId(), reportId, false));
+    }
+
+    private Map<String, Object> reviewFeedback(Map<String, Object> report, Requests.ReviewFeedback feedback) {
+        Map<String, Object> validation = parseMap(report.get("validation_json"));
+        List<Map<String, Object>> requirements = mapper.convertValue(validation.getOrDefault("requirements", List.of()), LIST);
+        Map<String, Object> requirement = requirements.stream().filter(item -> feedback.requirement_id().equals(item.get("id")))
+            .findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "原报告中没有该问题"));
+        List<?> claimIds = (List<?>) requirement.getOrDefault("claim_ids", List.of());
+        Set<Object> sourceIds = new HashSet<>();
+        for (Map<String, Object> claim : mapper.convertValue(validation.getOrDefault("claim_links", List.of()), LIST)) {
+            if (claimIds.contains(claim.get("id"))) sourceIds.addAll((List<?>) claim.get("source_ids"));
+        }
+        for (Map<String, Object> comparison : mapper.convertValue(validation.getOrDefault("source_comparisons", List.of()), LIST)) {
+            if (feedback.requirement_id().equals(comparison.get("requirement_id"))) {
+                for (Map<String, Object> passage : mapper.convertValue(comparison.get("evidence"), LIST))
+                    sourceIds.add(passage.get("source_id"));
+            }
+        }
+        List<Map<String, Object>> versions = parseList(report.get("sources_json")).stream()
+            .filter(source -> sourceIds.contains(source.get("id")))
+            .map(source -> Map.of("id", source.get("id"), "index_version", source.getOrDefault("index_version", 0),
+                "content_hash", source.getOrDefault("content_hash", ""))).toList();
+        String stage = switch (feedback.category()) {
+            case "retrieval_miss" -> "retrieval";
+            case "insufficient_evidence" -> "evidence";
+            case "incorrect_claim" -> "verification";
+            default -> "review";
+        };
+        return Map.of("run_id", report.get("source_run_id"), "requirement_id", feedback.requirement_id(),
+            "category", feedback.category(), "stage", stage, "sources", versions,
+            "corpus_revision", report.get("corpus_revision"));
     }
 
     @Transactional
@@ -531,6 +566,12 @@ public class ReportPublicationService {
         }
         row.put("sources", sources);
         row.put("validation", parseMap(row.remove("validation_json")));
+        if ("rejected".equals(row.get("status"))) {
+            List<String> feedback = jdbc.queryForList("""
+                SELECT result FROM audit_logs WHERE workspace_id=? AND target_id=? AND action='report.review_feedback'
+                ORDER BY created_at DESC LIMIT 1""", String.class, row.get("workspace_id"), row.get("id"));
+            if (!feedback.isEmpty()) row.put("review_feedback", parseMap(feedback.getFirst()));
+        }
         row.put("artifacts", parseMap(row.remove("artifacts_json")));
         long current = number(row.get("corpus_revision")) < 0 ? -1 : corpusRevision(String.valueOf(row.get("workspace_id")), false);
         row.put("current_corpus_revision", current);

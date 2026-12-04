@@ -4,7 +4,7 @@ import { api, type ClaimLink, type Coverage, type CoverageItem } from './api'
 
 const props = defineProps<{ coverage: Coverage; runId: string; canWork: boolean; policy?:string; failed?:boolean }>()
 const emit = defineEmits<{
-  claim:[id:string]; supplement:[id:string, query:string, url?:string]; documents:[id:string]; adjust:[]
+  claim:[id:string]; source:[id:string]; supplement:[id:string, query:string, url?:string]; documents:[id:string]; adjust:[]
 }>()
 const editor = ref<{id:string; query:string; url:string; includeUrl:boolean; loading:boolean; error:string}>()
 const labels = { answered:'已回答', partial:'部分回答', insufficient:'证据不足' } as const
@@ -53,6 +53,18 @@ function provideSource(id:string) {
         <div class="coverage-title"><strong>{{item.text}}</strong>
           <span :class="['pill', { 'green-pill': item.status === 'answered' }]">{{labels[item.status]}}</span></div>
         <p v-if="item.gap">{{item.gap}}</p>
+        <details v-for="comparison in coverage.source_comparisons?.filter(row => row.requirement_id === item.id)"
+          :key="comparison.id" class="technical-details">
+          <summary>{{comparison.status === 'superseded' ? '查看版本替代依据' : '查看冲突原文'}}</summary>
+          <div v-for="passage in comparison.evidence" :key="passage.source_id">
+            <button class="text-button" @click="emit('source', passage.source_id)">查看来源 {{passage.source_id}}</button>
+            <blockquote>{{passage.quote}}</blockquote>
+          </div>
+          <div v-if="comparison.replacement">
+            <button class="text-button" @click="emit('source', comparison.replacement.source_id)">查看替代依据</button>
+            <blockquote>{{comparison.replacement.quote}}</blockquote>
+          </div>
+        </details>
         <div v-if="item.claim_ids.length" class="coverage-actions">
           <button v-for="(claim, index) in linked(item)" :key="claim.id" class="text-button"
             :title="claim.text" @click="emit('claim', claim.id)">查看依据 {{index + 1}}</button>

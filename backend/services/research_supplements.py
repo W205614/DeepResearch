@@ -65,7 +65,10 @@ def merge_supplement(base, result):
     if not verified_incoming:
         return insufficient_supplement(result, target, focused)
 
+    comparisons = [row for row in original.get('source_comparisons', []) if row['requirement_id'] != target['id']]
+    comparisons.extend(incoming.get('source_comparisons', []))
     new_evidence_ids = {key for claim in verified_incoming for key in claim["source_ids"]}
+    new_evidence_ids.update(passage['source_id'] for row in comparisons for passage in row['evidence'])
     source_map = {source["id"]: source for source in base["sources"]}
     new_sources = []
     for source in result["evidence"]:
@@ -113,16 +116,26 @@ def merge_supplement(base, result):
     if unanswered:
         report.extend(["## 尚未确认完整回答的问题", "\n".join(
             "- " + md_text(row["text"] + "：" + row["gap"]) for row in coverage if row["status"] != "answered")])
+    if comparisons:
+        report.append('## 来源冲突与适用版本')
+        for row in comparisons:
+            status = '已核实明确替代关系' if row['status'] == 'superseded' else '来源冲突待裁决'
+            report.append('### ' + md_text(row['question']) + ' · ' + status)
+            report.extend(f"- [{passage['source_id']}] {md_text(passage['quote'])}" for passage in row['evidence'])
+            if row['replacement']:
+                report.append(md_text(row['replacement']['quote']))
     limitations = list(dict.fromkeys(gaps + original.get("limitations", []) + incoming.get("limitations", [])))
     if limitations:
         report.extend(["## 研究局限", "\n".join("- " + md_text(note) for note in limitations)])
 
     kept_sources = {key for claim in all_claims.values() for key in claim["source_ids"]}
+    kept_sources.update(passage['source_id'] for row in comparisons for passage in row['evidence'])
     report.extend(["## 参考来源", "\n".join(
         f"- [{key}] {md_text(source['title'])} · {md_text(source['locator'] or source['url'] or source['access'])}"
         for key, source in source_map.items() if key in kept_sources)])
     removed = original.get("removed_claims", 0) + incoming["removed_claims"]
     incoming.update(requirements=coverage, claim_links=links, unanswered_questions=unanswered,
+                    source_comparisons=comparisons, checks=[*original.get('checks', []), *incoming.get('checks', [])],
                     original_request_answered=not unanswered, supported_claims=len(links),
                     checked_claims=len(links) + removed, removed_claims=removed, gaps=gaps, limitations=limitations,
                     insufficient=False,

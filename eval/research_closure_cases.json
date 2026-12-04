@@ -1,0 +1,22 @@
+{
+  "sources": {
+    "ordinary-v1": {"title": "北区值班办法第1版", "text": "北区早班巡检从上午9点开始。"},
+    "old-v1": {"title": "北区巡检标准第1版", "text": "北区正式员工每6小时巡检一次。"},
+    "replacement-v2": {"title": "北区巡检标准第2版", "text": "北区正式员工每8小时巡检一次。第2版自4月1日起明确替代第1版，历史工单仍按第1版。"},
+    "manual-a": {"title": "北区巡检手册甲", "text": "巡检手册甲规定北区正式员工每6小时巡检一次。"},
+    "manual-b": {"title": "北区巡检手册乙", "text": "巡检手册乙规定北区正式员工每8小时巡检一次。"},
+    "decision-v3": {"title": "北区巡检决定第3版", "text": "北区正式员工每8小时巡检一次。第3版明确替代北区巡检手册甲和乙，历史工单仍按当时适用的手册。"},
+    "missing-v1": {"title": "北区性能记录第1版", "text": "值班组登记了早班工单。"},
+    "long-v2": {"title": "北区加急规则第2版", "text": "北区加急规则第2版\n{{padding}}第2版仅适用于境内正式员工，实习生不适用。加急申请仍须由异人审核，不得自行批准。\n历史申请仍按原制度处理。"},
+    "holdout-field-v2": {"title": "西区外场值守规则第2版", "text": "外场规则仅适用于西区夜班值守，不适用于内场。"},
+    "holdout-indoor-v1": {"title": "西区内场值守规则第1版", "text": "内场规则仅适用于西区白班值守，不适用于外场。"}
+  },
+  "cases": [
+    {"id": "closure-ordinary", "cohort": "development", "question": "北区早班巡检从几点开始？", "sources": ["ordinary-v1"], "expect": "complete"},
+    {"id": "closure-version", "cohort": "development", "question": "4月1日后北区正式员工按哪个标准巡检？", "sources": ["old-v1", "replacement-v2"], "comparison": ["old-v1", "replacement-v2"], "replacement": "replacement-v2", "expect": "superseded"},
+    {"id": "closure-conflict", "cohort": "development", "question": "北区正式员工每隔几小时巡检？", "sources": ["manual-a", "manual-b"], "comparison": ["manual-a", "manual-b"], "expect": "unresolved"},
+    {"id": "closure-missing", "cohort": "development", "question": "北区夜班实际记录了多少次超时？", "sources": ["missing-v1"], "gap": "缺少北区夜班的超时登记或计数原始记录", "expect": "insufficient"},
+    {"id": "closure-long-tail", "cohort": "development", "question": "境内实习生能否走北区加急流程？本人能否批准？", "sources": ["long-v2"], "expect": "complete"},
+    {"id": "closure-holdout-scope", "cohort": "holdout", "question": "西区外场夜班与内场白班分别适用什么规则？", "sources": ["holdout-field-v2", "holdout-indoor-v1"], "expect": "complete"}
+  ]
+}

@@ -8,7 +8,7 @@ import time
 import httpx
 
 from ..core.metrics import RERANKER_CALLS, RERANKER_SECONDS
-from ..core.reliability import ServiceError, estimate_tokens
+from ..core.reliability import ServiceError, estimate_tokens, execution
 from ..core.usage_governance import UsageGovernance, provider_account
 
 
@@ -56,9 +56,17 @@ class RerankerClient:
             "top_n": top_n,
         }
         started = time.monotonic()
-        attempt = await self.governance.reserve(provider_account(self.settings.reranker_url, secret),
-                                                "reranker", estimate_tokens(payload))
+        cost = estimate_tokens(payload)
+        context = execution.get()
+        call_id = await context.reserve(cost) if context else None
+        try:
+            attempt = await self.governance.reserve(provider_account(self.settings.reranker_url, secret), "reranker", cost)
+        except ServiceError:
+            if call_id:
+                await context.db.execute("UPDATE call_attempts SET outcome='not_sent_budget' WHERE id=?", (call_id,))
+            raise
         settled = False
+        outcome = 'unknown'
         try:
             async with asyncio.timeout(self.settings.reranker_timeout_seconds):
                 response = await self.client.post(self.settings.reranker_url, json=payload, headers=headers)
@@ -66,7 +74,8 @@ class RerankerClient:
                 usage_body = response.json()
             except ValueError:
                 usage_body = None
-            await self.governance.settle(attempt, f"http_{response.status_code}", usage_body)
+            outcome = f"http_{response.status_code}"
+            await self.governance.settle(attempt, outcome, usage_body)
             settled = True
             response.raise_for_status()
             body = response.json()
@@ -79,6 +88,8 @@ class RerankerClient:
         finally:
             if not settled:
                 await asyncio.shield(self.governance.settle(attempt, "unknown"))
+            if call_id:
+                await context.db.execute("UPDATE call_attempts SET outcome=? WHERE id=?", (outcome, call_id))
             RERANKER_SECONDS.observe(time.monotonic() - started)
 
         try:

@@ -62,7 +62,10 @@ test('isolated lifecycle faults recover accepted work and enforce stale-review r
     const stream=await page.request.get(`/api/research/runs/${interrupted.id}/events`,{headers});expect(stream.ok()).toBe(true)
     const events=(await stream.text()).split('\n').filter(line=>/^data:\s*\{/.test(line)).map(line=>JSON.parse(line.slice(5).trim()))
     expect(events.filter(event=>event.type==='done')).toHaveLength(1)
-    evidence.worker={run_id:interrupted.id,status:recovered.status,attempt_count:recovered.attempt_count,done_events:1,recovered_ms:Date.now()-killedAt}
+    const resumed = events.find(event => event.type === 'checkpoint_resume')?.data
+    expect(resumed).toMatchObject({attempt:2,strategy:'reuse_checkpoint',next:['planner']})
+    evidence.worker={run_id:interrupted.id,status:recovered.status,attempt_count:recovered.attempt_count,
+      checkpoint:resumed,done_events:1,recovered_ms:Date.now()-killedAt}
     writeFileSync(resolve(directory,'progress.json'),JSON.stringify(evidence,null,2))
 
     await docker('stop','-t','1','redis')

@@ -117,6 +117,7 @@ def bind_target_verification(verdict: TargetVerification, claims: list[dict]) ->
         checks.append({"index": index, "supported": bool(row and row.supported is not False and not error),
                        "atomic_checks": atoms, "unsupported_parts": row.unsupported_parts if row else [],
                        "omitted_conditions": row.omitted_conditions if row else [],
+                       "confirmed_replacements": row.confirmed_replacements if row else [],
                        "reason": row.reason if row else "核验尚未完成",
                        "verification_complete": not bool(error), "format_error": error})
     return normalize_verification(Verification.model_validate({"checks": checks}),

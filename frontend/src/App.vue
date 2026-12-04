@@ -9,6 +9,7 @@ import { completeLogin, configureAuth, currentUser, login, logout, register, typ
 import ImageAttachments from './ImageAttachments.vue'
 import ReportReader from './ReportReader.vue'
 import ReportCoverage from './ReportCoverage.vue'
+import ReportVerification from './ReportVerification.vue'
 import ResearchPreflight from './ResearchPreflight.vue'
 import EvidenceExcerpt from './EvidenceExcerpt.vue'
 import AttachmentImage from './AttachmentImage.vue'
@@ -42,6 +43,10 @@ const runs = ref<Run[]>([]), selected = ref<Run|null>(null), events = ref<EventI
 const publishedReports = ref<Publication[]>([]), pendingReports = ref<Publication[]>([]), archivedReports = ref<Publication[]>([])
 const reportCursors = ref({published:'',pending:'',archived:''}), loadingReportPage = ref(false)
 const selectedPublication = ref<Publication|null>(null), reviewReason = ref('')
+const reviewRequirement = ref(''), reviewCategory = ref('review_rejected')
+const reviewCategories:Record<string,string> = {
+  retrieval_miss:'漏召回', insufficient_evidence:'证据不足', incorrect_claim:'结论错误', review_rejected:'人工驳回',
+}
 const topic = ref(''), mode = ref('auto'), error = ref(''), busy = ref(false)
 const status = ref<any>(null), memories = ref<any[]>([]), metrics = ref<any>(null)
 const preference = ref(''), editingMemory = ref(''), source = ref<Source|null>(null)
@@ -54,6 +59,11 @@ function showSource(item:Source) {
   evidenceGroup.value = []
   evidenceClaim.value = null
   source.value = item
+}
+function showReportSource(id:string, formal = false) {
+  const report = formal ? selectedPublication.value : selected.value
+  const item = report?.sources.find(source => source.id === id)
+  if (item) showSource(item)
 }
 function showClaim(id:string, formal = false) {
   const report = formal ? selectedPublication.value : selected.value
@@ -226,7 +236,7 @@ async function openPublication(id:string){
   const epoch=++publicationGeneration,workspaceId=workspace.value?.id
   const report=await api<Publication>(`/api/reports/${id}`)
   if(epoch!==publicationGeneration||workspace.value?.id!==workspaceId)return
-  selectedPublication.value=report;reviewReason.value=''
+  selectedPublication.value=report;reviewReason.value='';reviewRequirement.value='';reviewCategory.value='review_rejected'
 }
 async function openRevisionRun(id:string){await safely(async()=>{
   const run=await api<Run>(`/api/research/runs/${encodeURIComponent(id)}`)
@@ -244,8 +254,10 @@ async function reviewPublication(action:'approve'|'reject'|'withdraw'){
   if((action!=='approve'||selectedPublication.value.validation.quality==='partial')&&!reviewReason.value.trim())return
   await safely(async()=>{
     const id=selectedPublication.value!.id
+    const feedback = action==='reject' && reviewRequirement.value
+      ? {requirement_id:reviewRequirement.value, category:reviewCategory.value} : undefined
     selectedPublication.value=await api<Publication>(`/api/reports/${id}/${action}`,{
-      method:'POST',...(action==='approve'&&!reviewReason.value.trim()?{}:{body:JSON.stringify({reason:reviewReason.value.trim()})})})
+      method:'POST',...(action==='approve'&&!reviewReason.value.trim()?{}:{body:JSON.stringify({reason:reviewReason.value.trim(),feedback})})})
     reviewReason.value='';await refreshPublications()
     if(selected.value?.id===selectedPublication.value?.source_run_id)await refreshRun(selected.value.id,generation)
   })
@@ -579,14 +591,36 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
           <p v-if="terminal(selected.status)" class="result-quality" role="status">{{draftQuality(selected)}}</p><p v-if="selected.error_info?.action" class="inline-warning">{{selected.error_info.action}}</p><p class="current-turn"><strong>研究问题</strong><span>{{selected.topic}}</span></p>
           <div class="attachment-previews"><AttachmentImage v-for="item in selected.attachments||[]" :key="item.id" :id="item.id" :name="item.name"/></div><p v-if="selected.validation?.reasons?.length" class="inline-warning">{{selected.validation.reasons.map(reasonLabel).join("；")}}</p><div class="run-layout"><div class="report-column">
             <div class="progress-card"><div class="progress-heading"><div><LoaderCircle v-if="!terminal(selected.status)" class="spin" :size="18"/><Check v-else-if="selected.status==='completed'" :size="18"/><Compass v-else :size="18"/><strong>{{stateLabel(selected.status)}}</strong></div><button v-if="!terminal(selected.status)" class="text-button" @click="cancel" :disabled="serviceCapabilities?.read_only"><Square :size="12"/>停止</button><button v-else-if="selected.can_resume" class="text-button" @click="resume" :disabled="serviceCapabilities?.read_only">从检查点继续</button><button class="text-button" :aria-expanded="logOpen" @click="logOpen=!logOpen">{{logOpen?'收起研究过程':'展开研究过程'}}</button></div><div v-if="logOpen" class="node-track"><div v-for="node in nodes" :key="node[0]" :class="['node',nodeState(node[0])]"><i><Check v-if="nodeState(node[0])==='done'" :size="11"/><LoaderCircle v-else-if="nodeState(node[0])==='running'" class="spin" :size="11"/></i>{{node[1]}}</div></div><div v-if="plan&&!selected.report" class="plan-summary"><strong>{{plan.title}}</strong><p>{{plan.scope}}</p><ol><li v-for="question in plan.questions" :key="question">{{question}}</li></ol></div><div v-if="logOpen" class="event-log"><div v-for="event in events" :key="event.id"><time>{{new Date(event.created_at).toLocaleTimeString()}}</time><span v-if="event.type==='agent_start'">{{event.data.label}}启动 · 工具：{{event.data.tools.join('、')}}</span><span v-else-if="event.type==='agent_handoff'">{{nodeName(event.data.from)}}交接给{{event.data.to.map(nodeName).join('、')||'完成'}}</span><span v-else-if="event.type==='node_start'">{{nodeName(event.data.node)}}开始</span><span v-else-if="event.type==='node_end'">{{nodeName(event.data.node)}}完成 · {{event.data.duration_ms}} ms</span><span v-else-if="event.type==='retrieval_status'">{{event.data.message||reasonLabel(event.data.outcome)}}</span><span v-else-if="event.type==='vision_result'">图片理解完成 · 可读 {{event.data.readable}} / {{event.data.count}} 张</span><span v-else-if="event.type==='reflection'">补搜：{{event.data.reason}}</span><span v-else-if="event.type==='sources_found'">{{event.data.kind==='web'?'网络':'本地'}}取得 {{event.data.count}} 条来源</span><span v-else>{{event.data.message||event.type}}</span></div></div></div>
-            <div v-if="selected.error" class="inline-warning" role="alert">{{selected.error}}</div>
+            <details v-if="logOpen && events.some(event => event.type === 'research_tasks')" class="technical-details">
+              <summary>子题取证记录</summary>
+              <section v-for="event in events.filter(row => row.type === 'research_tasks')" :key="event.id">
+                <h4>{{event.data.round ? `第 ${event.data.round} 轮补搜` : '初次取证'}}</h4>
+                <ul>
+                  <li v-for="task in event.data.tasks" :key="task.id">
+                    <strong>{{task.query}}</strong>
+                    <span v-if="!task.questions.length"> · 共享查询</span>
+                    <ul v-else><li v-for="item in task.questions" :key="item.id">{{item.text}}</li></ul>
+                  </li>
+                </ul>
+              </section>
+              <p v-for="event in events.filter(row => row.type === 'checkpoint_resume')" :key="event.id">
+                第 {{event.data.attempt}} 次执行 ·
+                {{event.data.strategy === 'restart_graph' ? '重新编排' : event.data.next.length
+                  ? `复用检查点，继续${event.data.next.map(nodeName).join('、')}` : '复用已完成结果'}}
+              </p>
+            </details>
+            <div v-if="selected.error" class="inline-warning" role="alert">
+              <strong v-if="selected.error_info?.stage">{{nodeName(selected.error_info.stage)}} · </strong>{{selected.error}}
+            </div>
             <div v-if="selected.related_run_id" class="coverage-actions">
               <button class="text-button" @click="openRevisionRun(selected.related_run_id)">查看原研究</button>
               <span v-if="selected.supplement_requirement_id && selected.status === 'failed'">原结果仍可查看。该项尚未完成补查。</span>
             </div><div v-if="selected.sources.some(item=>item.kind==='web'&&item.access==='summary')" class="inline-warning">此历史报告含未取得可读正文的候选链接，可能已失效、需要登录或需要付费。请重新运行后再将结论用于决策。</div><details v-if="warnings.length" class="warnings"><summary>{{warnings.length}} 条研究提示</summary><p v-for="warning in warnings" :key="warning">{{warning}}</p></details>
             <article v-if="selected.report" class="report-card"><div class="report-toolbar"><span><FileText :size="16"/>研究报告 · {{selected.publication?.status==='published'?'已发布':selected.publication?.status==='pending'?'待人工审核':selected.publication?.status==='rejected'?'已驳回':selected.publication?.status==='withdrawn'?'已撤回':selected.report_submitted?'审核记录已清理':'未提交审核'}}</span><button class="text-button" @click="revealDetails($event, '.report-metrics')">核验与用量 <ChevronRight :size="14"/></button></div><ReportCoverage :key="selected.id" :run-id="selected.id" :coverage="selected.validation" :policy="selected.data_policy"
                 :can-work="canWrite && !active && !supplementBusy && !selected.publication && !selected.validation.kind && selected.validation.supplement?.merged !== false"
-                @claim="jumpClaim" @supplement="supplement" @documents="openSupplementDocuments" @adjust="adjustScope(false)"/>
+                @claim="jumpClaim" @source="showReportSource" @supplement="supplement" @documents="openSupplementDocuments" @adjust="adjustScope(false)"/>
+              <ReportVerification :checks="selected.validation.checks" :claims="selected.validation.claim_links"
+                @claim="showClaim" @source="showReportSource"/>
               <ReportReader ref="draftReader" :html="reportHtml" :claims="selected.validation.claim_links"
                 @inspect="inspectCitation" @claim="showClaim"/><div class="report-actions"><button v-if="selected.status==='completed'" class="text-button" @click="saveRunMemory"><Brain :size="15"/>保存到研究记忆</button><button v-if="!selected.report_submitted&&!selected.publication" class="text-button review-submit" :disabled="serviceCapabilities?.read_only||(!!reviewSubmissionReason)" @click="submitPublication">提交人工审核</button><button v-if="selected.publication" class="text-button" @click="safely(()=>openPublication(selected!.publication!.id).then(()=>{view='reports'}))">查看审核记录</button><button class="text-button" @click="downloadRun(selected)"><Download :size="15"/>导出 Markdown</button>
               <button v-if="selected.validation.claim_links?.length" class="text-button" @click="downloadDecision(selected.id, false)">下载决策摘要</button></div><p v-if="reviewSubmissionReason" class="review-guidance">{{reviewSubmissionReason}}</p><p v-else-if="selected.validation?.quality==='partial'&&!selected.report_submitted&&!selected.publication" class="review-guidance">这是一份部分结果。可以送人工审核，但未回答的问题及删除的结论会保留在正式快照中，管理员批准时须说明发布范围。</p><p v-if="selected.publication?.review_reason" class="review-guidance">{{selected.publication.status==='published'?'批准说明':'驳回原因'}}：{{selected.publication.review_reason}}</p><p v-if="selected.publication?.withdrawal_reason" class="review-guidance">撤回原因：{{selected.publication.withdrawal_reason}}</p><details class="technical-details report-metrics"><summary>核验与用量（引用、来源、调用次数）</summary><div class="metrics-grid"><span>引用检查 {{selected.validation.supported_claims||0}} / {{selected.validation.checked_claims||0}} 条结论</span><span>来源 {{selected.validation.evidence_metrics?.source_count||0}} · 域名 {{selected.validation.evidence_metrics?.unique_web_domains||0}}</span><span>模型调用 {{selected.usage.llm_calls||0}} 次</span><span>搜索 {{selected.usage.search_calls||0}} 次</span></div></details></article>
@@ -630,9 +664,15 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
             :can-work="canWrite && !supplementBusy && selectedPublication.status === 'published' && selectedPublication.is_current !== false &&
               (workspace?.role === 'admin' || selectedPublication.author_subject === currentUser()?.id)"
             @claim="id=>jumpClaim(id, true)" @supplement="(id, query, url)=>supplement(id, query, url, true)"
-            @documents="id=>openSupplementDocuments(id, true)" @adjust="adjustScope(true)"/>
+            @source="id=>showReportSource(id, true)" @documents="id=>openSupplementDocuments(id, true)" @adjust="adjustScope(true)"/>
+          <ReportVerification :checks="selectedPublication.validation.checks" :claims="selectedPublication.validation.claim_links"
+            @claim="id=>showClaim(id, true)" @source="id=>showReportSource(id, true)"/>
           <div v-if="selectedPublication.validation.quality==='partial'" class="publication-limits"><strong>限定范围报告：仍有未完整回答或未保留的结论。</strong><p>{{selectedPublication.validation.unanswered_questions?.length?'以下问题尚未完整回答，请留意报告的局限与审核说明。':'仍有未通过核验或未保留的内容，可用范围以现有证据与审核意见为准。'}}</p><details class="technical-details"><summary>查看核验数量</summary><p>已核验 {{selectedPublication.validation.supported_claims||0}} 条；未通过或删除 {{selectedPublication.validation.removed_claims||0}} 条。管理员批准时须说明可发布范围。</p></details> </div>
           <p v-if="selectedPublication.review_reason" class="publication-review-note">{{selectedPublication.status==='published'?'批准说明':'驳回原因'}}：{{selectedPublication.review_reason}}</p>
+          <p v-if="selectedPublication.review_feedback" class="publication-review-note">
+            {{reviewCategories[selectedPublication.review_feedback.category]}} ·
+            {{selectedPublication.validation.requirements?.find((item: {id:string}) => item.id === selectedPublication?.review_feedback?.requirement_id)?.text}}
+          </p>
           <p v-if="selectedPublication.withdrawal_reason" class="publication-review-note">撤回原因：{{selectedPublication.withdrawal_reason}}</p>
           <ReportLifecycle :key="`${workspace?.id}:${selectedPublication.id}`" :report="selectedPublication" :role="serviceCapabilities?.read_only ? 'viewer' : workspace?.role || ''" :subject="currentUser()?.id" @open="id=>safely(()=>openPublication(id))" @run="openRevisionRun" @claim="id=>showClaim(id, true)" @evidence="value=>{if(selectedPublication)selectedPublication.evidence_status=value}"/>
           <p v-if="selectedPublication.status==='pending' && reviewBlocked(selectedPublication)" class="inline-warning">资料依据或核验规则已更新，请重新研究并提交审核；当前版本不能直接批准。</p>
@@ -643,6 +683,16 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
           <details class="publication-meta technical-details"><summary>版本与审核（作者、审核人、内容指纹）</summary><div>作者 {{selectedPublication.author_subject}} · 提交 {{new Date(selectedPublication.submitted_at).toLocaleString()}}<br>内容 SHA-256：<code>{{selectedPublication.content_sha256}}</code><template v-if="selectedPublication.reviewed_by"><br>审核人 {{selectedPublication.reviewed_by}} · {{new Date(selectedPublication.reviewed_at).toLocaleString()}}</template></div></details>
           <SourceRechecks v-if="selectedPublication.sources.some(item=>item.kind==='web')" :report-id="selectedPublication.id" :can-write="canWrite" :sources="selectedPublication.sources"
             :claims="selectedPublication.validation.claim_links" @claim="id=>showClaim(id, true)" @changed="safely(()=>openPublication(selectedPublication!.id))"/>
+          <div v-if="selectedPublication.status==='pending' && workspace?.role==='admin' &&
+            selectedPublication.author_subject!==currentUser()?.id && selectedPublication.validation.requirements?.length" class="review-actions">
+            <label>驳回关联的问题<select v-model="reviewRequirement">
+              <option value="">整份报告</option>
+              <option v-for="item in selectedPublication.validation.requirements" :key="item.id" :value="item.id">{{item.text}}</option>
+            </select></label>
+            <label v-if="reviewRequirement">问题类型<select v-model="reviewCategory">
+              <option v-for="(label, value) in reviewCategories" :key="value" :value="value">{{label}}</option>
+            </select></label>
+          </div>
           <div class="review-actions"><button v-if="selectedPublication.status==='published'" class="text-button" @click="safely(()=>saveMarkdown(`/api/reports/${selectedPublication!.id}/download`,`report-${selectedPublication!.id.slice(0,8)}.md`))"><Download :size="15"/>下载正式版本</button><button v-if="selectedPublication.status==='published'" class="text-button"
             @click="downloadDecision(selectedPublication.id, true)">下载决策摘要</button><template v-if="workspace?.role==='admin'"><p v-if="selectedPublication.status==='pending'&&selectedPublication.author_subject===currentUser()?.id" class="inline-warning">报告作者不能审核自己的报告，请由另一位管理员处理。</p><label v-if="(selectedPublication.status==='pending'&&selectedPublication.author_subject!==currentUser()?.id)||selectedPublication.status==='published'">{{selectedPublication.status==='published'?'撤回原因':'审核意见（部分结果批准时必填）'}}<textarea v-model="reviewReason" maxlength="1000" placeholder="说明可发布范围、尚未回答的问题或驳回原因"></textarea></label><button v-if="selectedPublication.status==='pending'&&selectedPublication.author_subject!==currentUser()?.id" class="primary" :disabled="serviceCapabilities?.read_only||(reviewBlocked(selectedPublication)||(selectedPublication.validation.quality==='partial'&&!reviewReason.trim()))" @click="reviewPublication('approve')">批准发布</button><button v-if="selectedPublication.status==='pending'&&selectedPublication.author_subject!==currentUser()?.id" class="text-button" :disabled="serviceCapabilities?.read_only||(!reviewReason.trim())" @click="reviewPublication('reject')">驳回</button><button v-if="selectedPublication.status==='published'" class="text-button" :disabled="serviceCapabilities?.read_only||(!reviewReason.trim())" @click="reviewPublication('withdraw')">撤回正式版本</button><button v-if="['rejected','withdrawn'].includes(selectedPublication.status)" class="text-button" @click="deletePublication" :disabled="serviceCapabilities?.read_only">清理审核记录</button></template></div>
         </article>
