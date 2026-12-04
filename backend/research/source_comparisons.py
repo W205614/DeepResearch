@@ -1,4 +1,10 @@
+import re
+
 from .coverage import text_id
+
+
+QUOTED_PASSAGE = re.compile(r'“([^”\n]+)”|"([^"\n]+)"|「([^」\n]+)」')
+SUPERSESSION = re.compile(r'替代|取代|废止|替换|supersed|replac|repeal', re.I)
 
 
 def comparison_key(row):
@@ -45,6 +51,26 @@ def _is_original(passage, sources):
             and bool(passage['quote'].strip()) and passage['quote'] in source['text'])
 
 
+def _confirmed_basis(comparison, claim, source_ids, sources):
+    if not source_ids <= set(claim['source_ids']):
+        return None
+    given = comparison['replacement']
+    if given and given['source_id'] in claim['source_ids'] and given['quote'] in claim['text']:
+        return given
+    # Judge and validator run independently. Recover an omitted candidate only from an
+    # exact quote in the independently confirmed claim and a single compared source.
+    candidates = {}
+    for groups in QUOTED_PASSAGE.findall(claim['text']):
+        quote = next(part for part in groups if part)
+        if not SUPERSESSION.search(quote):
+            continue
+        for source_id in source_ids:
+            passage = {'source_id': source_id, 'quote': quote}
+            if _is_original(passage, sources):
+                candidates[(source_id, quote)] = passage
+    return next(iter(candidates.values())) if len(candidates) == 1 else None
+
+
 def comparison_results(comparisons, requirements, claims, sources, verified_replacements):
     result = []
     for comparison in comparisons:
@@ -54,11 +80,13 @@ def comparison_results(comparisons, requirements, claims, sources, verified_repl
             continue
         related = [claim for claim in claims if ids.intersection(claim['source_ids'])
                    and any(passage['quote'] in claim['text'] for passage in passages)]
-        replacement = comparison['replacement']
-        basis = next((claim for claim in claims if replacement
-                      and comparison['id'] in verified_replacements.get(text_id(claim['text']), ())
-                      and replacement['quote'] in claim['text']
-                      and (ids | {replacement['source_id']}) <= set(claim['source_ids'])), None)
+        basis = replacement = None
+        for claim in claims:
+            if comparison['id'] in verified_replacements.get(text_id(claim['text']), ()):
+                replacement = _confirmed_basis(comparison, claim, ids, sources)
+                if replacement:
+                    basis = claim
+                    break
         claim_ids = [text_id(claim['text']) for claim in ([basis] if basis else related)]
         requirement = next((row for row in requirements if row['id'] == comparison['requirement_id']), None)
         if requirement is None and claim_ids:

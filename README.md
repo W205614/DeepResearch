@@ -14,6 +14,8 @@
 
 **前置条件。** 以下命令面向 Windows PowerShell 和 Docker Desktop 的 Linux/amd64 引擎。准备 Git、Python 3.11.5 至 3.13、uv 和支持 Compose v2 语法的 `docker compose`。首次安装需要联网下载并构建 Milvus、MinIO 等依赖。Docker 引擎需能访问镜像仓库、固定上游源码、Go 模块代理和 ClamAV 特征库。已有部署请沿用原项目名和覆盖文件，先核对[升级与恢复条件](docs/deployment-security-operations.md#现有数据升级)。正式发布的应用镜像平台为 Linux/amd64。[v0.1.10 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)
 
+如果该标签尚未发布，请从[最新正式版本](https://github.com/W205614/DeepResearch/releases/latest)进入该标签的 README，再按其中的命令安装。
+
 1. **配置。** 检出发布标签并初始化本机配置。
 
    ```powershell

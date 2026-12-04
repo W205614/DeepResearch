@@ -224,6 +224,31 @@ def test_numeric_evidence_normalizes_spacing_and_thousands_without_substring_mat
     assert not validate_claim('根据所提供资料，上限1100美元。',local('上限1100元。'))[0]
     assert not validate_claim('根据所提供资料，比例20%。',local('比例0.2。'))[0]
 
+def test_verified_replacement_recovers_literal_basis_when_first_judge_omits_it():
+    from backend.research.coverage import text_id
+    from backend.research.source_comparisons import comparison_results
+
+    old = '北区正式员工每6小时巡检一次。'
+    clause = '第2版自4月1日起明确替代第1版，历史工单仍按第1版。'
+    new = '北区正式员工每8小时巡检一次。' + clause
+    claim = {'text': f'北区正式员工按第2版每8小时巡检，原文为：“{clause}”',
+             'source_ids': ['old', 'new']}
+    sources = {key: {'text': body, 'access': 'fulltext'} for key, body in [('old', old), ('new', new)]}
+    comparison = {'id': 'standard', 'requirement_id': 'q', 'question': '按哪个标准巡检？', 'replacement': None,
+                  'evidence': [{'source_id': 'old', 'quote': old}, {'source_id': 'new', 'quote': new}]}
+
+    [row] = comparison_results([comparison], [], [claim], sources, {text_id(claim['text']): ['standard']})
+    assert row['status'] == 'superseded'
+    assert row['replacement'] == {'source_id': 'new', 'quote': clause}
+
+    [unconfirmed] = comparison_results([comparison], [], [claim], sources, {})
+    assert unconfirmed['status'] == 'unresolved'
+    unsupported_quote = {**claim, 'text': claim['text'].replace('4月1日', '4月2日')}
+    [unsupported] = comparison_results([comparison], [], [unsupported_quote], sources,
+                                       {text_id(unsupported_quote['text']): ['standard']})
+    assert unsupported['status'] == 'unresolved'
+
+
 def test_numbered_web_source_title_is_not_a_fact_in_its_body():
     from backend.research.evidence_policy import validate_claim
 
