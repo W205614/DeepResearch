@@ -94,8 +94,8 @@ def merge_supplement(base, result):
         previous["source_ids"] = list(dict.fromkeys(previous["source_ids"] + claim["source_ids"]))
     retained = [all_claims[claim["id"]] for claim in prior_links]
     added_ids = {text_id(claim["text"]) for claim in additions}
-    comparisons = {row["id"] for row in prior_links + incoming.get("claim_links", []) if row["comparison"]}
-    links = claim_links(list(all_claims.values()), [i for i, key in enumerate(all_claims) if key in comparisons])
+    comparison_claim_ids = {row["id"] for row in prior_links + incoming.get("claim_links", []) if row["comparison"]}
+    links = claim_links(list(all_claims.values()), [i for i, key in enumerate(all_claims) if key in comparison_claim_ids])
     coverage = [dict(row) for row in original["requirements"]]
     item = next(row for row in coverage if row["id"] == target["id"])
     old_status = item["status"]
@@ -124,7 +124,8 @@ def merge_supplement(base, result):
             report.extend(f"- [{passage['source_id']}] {md_text(passage['quote'])}" for passage in row['evidence'])
             if row['replacement']:
                 report.append(md_text(row['replacement']['quote']))
-    limitations = list(dict.fromkeys(gaps + original.get("limitations", []) + incoming.get("limitations", [])))
+    limitations = list(dict.fromkeys(gaps + incoming.get("limitations", [])))
+    limitations.extend('补查前原研究记录：' + note for note in original.get('limitations', []) if note not in limitations)
     if limitations:
         report.extend(["## 研究局限", "\n".join("- " + md_text(note) for note in limitations)])
 

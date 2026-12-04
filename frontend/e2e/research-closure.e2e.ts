@@ -115,6 +115,8 @@ test('isolated research closure evaluates fixed cases and records their full res
     expect(supplementResponse.status()).toBe(202)
     const supplement = await supplementResponse.json()
     const draft = await terminalRun(page, author, supplement.id)
+    evidence.workflow = {supplement_run:draft.id, status:draft.status, error:draft.error_info, draft:draft.validation}
+    save()
     expect(draft.validation.supplement).toMatchObject({target_id:target.id, merged:true})
     expect(draft.validation.source_comparisons[0]).toMatchObject({status:'superseded', requirement_id:target.id})
     const submitted = await request(page, author, 'POST', `/api/research/runs/${draft.id}/publication`, undefined, 201)

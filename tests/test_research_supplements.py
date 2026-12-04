@@ -53,6 +53,7 @@ def test_targeted_merge_updates_only_the_selected_requirement():
     assert result["validation"]["supplement"]["added_source_ids"] == ["W-2"]
     assert "甲支持全文索引。" in result["report"] and "乙支持过滤查询。" in result["report"]
     assert "没有实测" in result["report"]
+    assert json.loads(json.dumps(result['validation']))['source_comparisons'] == []
 
 
 def test_supplement_with_only_unrelated_evidence_returns_the_selected_gap():
