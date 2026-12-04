@@ -14,6 +14,7 @@ services:
   backend:
     environment:
       OIDC_ISSUER: http://localhost:18480/realms/deepresearch
+      ALLOW_INTERNAL_MODEL_PROCESSING: "true"
   agent:
     command: ["uvicorn", "scripts.component_fixture:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
     environment: &fixture-environment
