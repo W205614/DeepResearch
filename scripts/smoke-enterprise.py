@@ -12,6 +12,7 @@ import urllib.request
 COMPOSE = ["docker", "compose"]
 WEB_BASE_URL = os.environ.get("SMOKE_BASE_URL", "http://127.0.0.1:8080").rstrip("/")
 KEYCLOAK_BASE_URL = os.environ.get("SMOKE_KEYCLOAK_BASE_URL", "http://127.0.0.1:8180").rstrip("/")
+GRAFANA_BASE_URL = os.environ.get("SMOKE_GRAFANA_BASE_URL", "http://127.0.0.1:3000").rstrip("/")
 
 
 def run(*arguments: str, capture: bool = False) -> str:
@@ -77,7 +78,7 @@ def telemetry_records_ready() -> None:
     run("exec", "-T", "agent", "python", "-c", command, capture=True)
 
 def targets_ready() -> None:
-    payload = read_json("http://127.0.0.1:3000/api/health")
+    payload = read_json(f"{GRAFANA_BASE_URL}/api/health")
     if payload.get("database") != "ok":
         raise RuntimeError("Grafana database is not ready")
     command = (
