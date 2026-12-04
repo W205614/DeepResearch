@@ -85,7 +85,7 @@ test('isolated research closure evaluates fixed cases and records their full res
     await page.reload()
     await page.getByText('查看冲突原文', {exact:true}).click()
     await page.getByRole('button', {name:/查看来源 W-/}).first().click()
-    await expect(page.getByRole('heading', {name:/北区巡检手册/})).toBeVisible()
+    await expect(page.getByRole('dialog').getByRole('heading', {name:/北区巡检手册/})).toBeVisible()
     await page.keyboard.press('Escape')
     await page.getByText('逐条结论核验', {exact:true}).click()
     await expect(page.getByText('直接通过', {exact:true})).toHaveCount(2)
@@ -103,9 +103,17 @@ test('isolated research closure evaluates fixed cases and records their full res
     }, 202)
     const sameQuestion = await terminalRun(page, author, replay.id)
     const target = sameQuestion.validation.requirements[0]
-    const supplement = await request(page, author, 'POST', `/api/research/runs/${sameQuestion.id}/supplements`, {
-      client_request_id:randomUUID(), requirement_id:target.id, query:'closure-authority',
-    }, 202)
+    await page.evaluate(id => localStorage.setItem('dr-thread', id), sameQuestion.thread_id)
+    await page.reload()
+    const coverage = page.locator(`[data-requirement="${target.id}"]`)
+    await coverage.getByRole('button', {name:'仅补查此项'}).click()
+    await coverage.getByLabel('检索词').fill('closure-authority')
+    const [supplementResponse] = await Promise.all([
+      page.waitForResponse(response => response.url().endsWith(`/api/research/runs/${sameQuestion.id}/supplements`)),
+      coverage.getByRole('button', {name:'开始补查'}).click(),
+    ])
+    expect(supplementResponse.status()).toBe(202)
+    const supplement = await supplementResponse.json()
     const draft = await terminalRun(page, author, supplement.id)
     expect(draft.validation.supplement).toMatchObject({target_id:target.id, merged:true})
     expect(draft.validation.source_comparisons[0]).toMatchObject({status:'superseded', requirement_id:target.id})

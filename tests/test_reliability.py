@@ -37,6 +37,7 @@ async def test_expired_task_and_recovery_cap_do_not_requeue(runtime, monkeypatch
     assert runtime.schedule.await_count == 0
     row = await runtime.db.owned_run(run["id"], "alice")
     assert row["error_info"]["code"] == "budget_exhausted" and not row["can_resume"]
+    assert '研究草稿' in row['report'] and not row['sources']
     with pytest.raises(ServiceError):
         await runtime.resume(run["id"], "alice")
 
@@ -61,6 +62,33 @@ async def test_retry_attempts_share_durable_budget(runtime, monkeypatch):
     await runtime.db.execute("UPDATE runs SET status='failed' WHERE id=?", (run["id"],))
     with pytest.raises(ServiceError):
         await runtime.resume(run["id"], "alice")
+
+
+async def test_reranker_respects_shared_call_budget_before_sending(runtime, monkeypatch):
+    run = await held_run(runtime, monkeypatch, data_policy='public')
+    await runtime.db.execute("UPDATE runs SET status='running',attempt_count=1 WHERE id=?", (run['id'],))
+    runtime.settings.max_run_call_attempts = 1
+    runtime.settings.reranker_enabled = True
+    runtime.settings.reranker_url = 'https://reranker.test/rerank'
+    runtime.settings.reranker_model = 'fixture'
+    requests = []
+
+    def respond(request):
+        requests.append(request)
+        return httpx.Response(200, json={'results': [{'index': 0, 'relevance_score': 0.9}]})
+
+    await runtime.reranker.client.aclose()
+    runtime.reranker.client = httpx.AsyncClient(transport=httpx.MockTransport(respond))
+    token = execution.set(Execution(runtime.db, runtime.settings, run['id'], 1))
+    try:
+        assert await runtime.reranker.rerank('question', [{'id': 'source', 'text': 'evidence'}], 1) == [(0, 0.9)]
+        with pytest.raises(ServiceError) as failure:
+            await runtime.reranker.rerank('second question', [{'id': 'source', 'text': 'evidence'}], 1)
+    finally:
+        execution.reset(token)
+    assert failure.value.code == 'budget_exhausted'
+    assert len(requests) == 1
+    assert await runtime.db.rows('SELECT outcome FROM call_attempts WHERE run_id=?', (run['id'],)) == [{'outcome': 'http_200'}]
 
 
 async def test_auth_failure_breaks_circuit_without_repeated_calls(runtime, external_mock_scope):

@@ -679,6 +679,9 @@ class ResearchGraph:
         return {"local_results": evidence, "local_outcomes": outcomes}
 
     async def judge(self, state):
+        prior_text = {row['id']: row['text'] for row in state.get('supplement_sources', [])}
+        if any(row['id'] in prior_text and prior_text[row['id']] != row['text'] for row in state['web_results']):
+            raise ServiceError('原报告引用的网页正文已变化，请发起证据修订', code='source_changed', retryable=False)
         candidates = merge_evidence(state.get("evidence", []) + state.get("attachment_evidence", [])
                                     + state.get('supplement_sources', []) + state["web_results"] + state["local_results"])
         if not candidates:

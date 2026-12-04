@@ -6,6 +6,7 @@ import pytest
 from backend.core.reliability import ServiceError
 from backend.domain.models import QuestionCoverage
 from backend.research.coverage import claim_links, coverage_items, text_id
+from backend.research.graph import ResearchGraph
 from backend.research.verification_contract import VERIFICATION_CONTRACT, VERIFICATION_WIRE
 from backend.services.research_supplements import merge_supplement, supplement_context
 
@@ -99,3 +100,12 @@ async def test_inherited_document_content_must_still_match_the_base(runtime):
     await runtime.db.execute("UPDATE documents SET hash='new version' WHERE id=?", (document["id"],))
     with pytest.raises(ServiceError, match="引用资料已删除、变化或缺少版本记录"):
         await supplement_context(runtime.db, child)
+
+
+async def test_supplement_stops_on_a_changed_original_conflict_source(runtime):
+    graph = ResearchGraph(runtime.settings, runtime.db, runtime.providers, runtime.vectors, runtime.documents)
+    original = {'id': 'W-original', 'text': '原巡检间隔为6小时。'}
+    current = {'id': original['id'], 'text': '原巡检间隔已调整为8小时。'}
+    with pytest.raises(ServiceError) as error:
+        await graph.judge({'supplement_sources': [original], 'web_results': [current]})
+    assert error.value.code == 'source_changed'
