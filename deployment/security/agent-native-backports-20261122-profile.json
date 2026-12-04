@@ -6,16 +6,16 @@
   "os": "linux",
   "scanner": "0.75.0",
   "source_review_evidence": {
-    "path": "deployment/security/agent-native-backports-20261122-evidence.json",
-    "sha256": "fcf6cc34342d8d708f8e65815117f514a15c873268009fa24010bf21207abdc2"
+    "path": "deployment/security/agent-liblzma-20261204-evidence.json",
+    "sha256": "0553ae3f7dab2ba19aa20a64d3768b4ae6f214cb4f5de2634004349de1ee677f"
   },
   "native_elf_closure": {
     "files": 514,
-    "sha256": "dc198b94b0e4c6e68980c18e9221902513a1702fb1bbf355de082f79b8295d71"
+    "sha256": "911f80cb520ab5d7f1038aafdbc7f029bf6b36bf75937b6bce16e0663e2b9428"
   },
   "python_source_closure": {
-    "files": 5981,
-    "sha256": "3dced5d24b572c1e57b1cbb2b3baeacbb0b3af501ff2eb1abe5a96134bcd6945"
+    "files": 5982,
+    "sha256": "26300964738759f366c07541457ac9dea5401703f1abc75eb4943087443d5565"
   },
   "official_glibc_payload": [
     {
@@ -3268,7 +3268,7 @@
         "version": "3.5.7-1~deb13u3",
         "package_id": "libssl3t64@3.5.7-1~deb13u3",
         "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64&distro=debian-13.7",
-        "severity": "UNKNOWN",
+        "severity": "LOW",
         "status": "affected",
         "data_source": {
           "ID": "debian",
@@ -3279,6 +3279,66 @@
       "disposition": "FIXED_IN_VERIFIED_UPSTREAM_SOURCE",
       "fix_commit_3_5": "d48c5f13ade12430eb6ada25224ba04261310c41",
       "upstream": "https://openssl-library.org/news/vulnerabilities-3.5/#CVE-2026-120666"
+    },
+    {
+      "tuple": {
+        "class": "os-pkgs",
+        "type": "debian",
+        "id": "TEMP-0000000-071C74",
+        "package": "liblzma5",
+        "version": "5.8.5-1",
+        "package_id": "liblzma5@5.8.5-1",
+        "purl": "pkg:deb/debian/liblzma5@5.8.5-1?arch=amd64&distro=debian-13.7",
+        "severity": "UNKNOWN",
+        "status": "affected",
+        "data_source": {
+          "ID": "debian",
+          "Name": "Debian Security Tracker",
+          "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+        }
+      },
+      "disposition": "FIXED_IN_VERIFIED_UPSTREAM_SOURCE",
+      "upstream": "https://github.com/tukaani-project/xz/security/advisories/GHSA-vhhh-g38j-pr8q"
+    },
+    {
+      "tuple": {
+        "class": "os-pkgs",
+        "type": "debian",
+        "id": "TEMP-0000000-6EAC3E",
+        "package": "liblzma5",
+        "version": "5.8.5-1",
+        "package_id": "liblzma5@5.8.5-1",
+        "purl": "pkg:deb/debian/liblzma5@5.8.5-1?arch=amd64&distro=debian-13.7",
+        "severity": "UNKNOWN",
+        "status": "affected",
+        "data_source": {
+          "ID": "debian",
+          "Name": "Debian Security Tracker",
+          "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+        }
+      },
+      "disposition": "FIXED_IN_VERIFIED_UPSTREAM_SOURCE",
+      "upstream": "https://github.com/tukaani-project/xz/security/advisories/GHSA-6237-3fq8-r2hg"
+    },
+    {
+      "tuple": {
+        "class": "os-pkgs",
+        "type": "debian",
+        "id": "TEMP-0000000-BA0480",
+        "package": "liblzma5",
+        "version": "5.8.5-1",
+        "package_id": "liblzma5@5.8.5-1",
+        "purl": "pkg:deb/debian/liblzma5@5.8.5-1?arch=amd64&distro=debian-13.7",
+        "severity": "UNKNOWN",
+        "status": "affected",
+        "data_source": {
+          "ID": "debian",
+          "Name": "Debian Security Tracker",
+          "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+        }
+      },
+      "disposition": "FIXED_IN_VERIFIED_UPSTREAM_SOURCE",
+      "upstream": "https://github.com/tukaani-project/xz/security/advisories/GHSA-jvh7-x64f-69mg"
     }
   ],
   "review_scope": "Exact rebuilt Linux/amd64 Agent with the fixed libc, libstdc++ and OpenSSL payloads; Debian scanner metadata retained verbatim.",
@@ -3424,11 +3484,11 @@
       "class": "os-pkgs",
       "type": "debian",
       "name": "liblzma5",
-      "version": "5.8.1",
-      "purl": "pkg:deb/debian/liblzma5@5.8.1-1%2Bdeb13u2?arch=amd64&distro=debian-13.7",
+      "version": "5.8.5",
+      "purl": "pkg:deb/debian/liblzma5@5.8.5-1?arch=amd64&distro=debian-13.7",
       "architecture": "amd64",
       "source": "xz-utils",
-      "source_version": "5.8.1",
+      "source_version": "5.8.5",
       "file_path": null
     },
     {

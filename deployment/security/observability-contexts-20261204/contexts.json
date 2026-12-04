@@ -1,0 +1,23 @@
+{
+  "schema": "current-source-context-index-20261115-v1",
+  "contexts": {
+    "otel": {
+      "graph": "deployment/security/observability-contexts-20261204/otel.json.gz",
+      "graph_sha256": "7305f38c68dc24fd8efdb2ac40ae7d99bd3290bf4b56f234fb7226caed22e723",
+      "receipt": "deployment/security/observability-contexts-20261204/otel.receipt.json",
+      "receipt_sha256": "8161d830a48e94d11cefdc800f79ebb5c6ca768ec871360c09d046ae847fd61e"
+    },
+    "tempo": {
+      "graph": "deployment/security/observability-contexts-20261204/tempo.json.gz",
+      "graph_sha256": "0917b4e6c0f4bf1c9db9777770bbd3d256fc23f250697142b556a51e7f6e58b1",
+      "receipt": "deployment/security/observability-contexts-20261204/tempo.receipt.json",
+      "receipt_sha256": "21d7ef7f95a92998643bde55db373d0130585468845c0ff09088a8670a0f5cbf"
+    },
+    "loki": {
+      "graph": "deployment/security/observability-contexts-20261204/loki.json.gz",
+      "graph_sha256": "8a3e7d1aad2a14a71afc942feea33408bedfe9ecb40424f0fd8318db91cd9558",
+      "receipt": "deployment/security/observability-contexts-20261204/loki.receipt.json",
+      "receipt_sha256": "b147b2c37f14fc4a405f2812a18dc34badd589406e3a7fd4dda388bc409d3036"
+    }
+  }
+}

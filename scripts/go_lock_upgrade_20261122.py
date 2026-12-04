@@ -8,13 +8,13 @@ from scripts.go_stdlib_rebuild_20261112 import require
 
 PREVIOUS = '083fe5272cd0670e13d198bf5d774bfa5267248c'
 LOCKS = {
-    'deployment/vendors/loki/go.mod': '4134c323575b638cd97080145da7605b75acab79d382c3d96add05ab7b84cfc5',
-    'deployment/vendors/loki/go.sum': 'b3e413303cad64eabc611094a3fda9712564e2b3d9c545191d7635281cab3e7e',
+    'deployment/vendors/loki/go.mod': '0ca2c046c2ff7d75b29420c2a8c2cd87d63f257b22c6a8aa584bc3ed8620e585',
+    'deployment/vendors/loki/go.sum': '275a02c13e542067cb32a2a305c3d6a10990aa456b241e18a6c4ef7ae22607bf',
     'deployment/vendors/minio-otel-20261115/go.mod': '6d109fe3da24d6e00ef492b1635994d2fd257c115acddfa1d5a3a78593560d58',
     'deployment/vendors/minio-otel-20261115/go.sum': '93782b93e2f24a993e757ce066fb87726b1a0c6608eb1be5b45137b6deda18f9',
 }
 SCAN_INVENTORIES = {
-    'deployment/vendors/loki/go.mod': 'c70c8336f2b8d07029e6dd1a6d4afa233f7ada818adfa134f259e5e1323b746e',
+    'deployment/vendors/loki/go.mod': 'dea607840095a604dd26ab9f4fe2455f0c7b9eb66894bb8e0071ddd71bb044b5',
     'deployment/vendors/minio-otel-20261115/go.mod': '44366d7d704d675e9fe375ec81509cf2301ae2c9110a756be80a293d57987794',
 }
 

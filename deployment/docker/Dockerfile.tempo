@@ -9,6 +9,8 @@ RUN git init && git remote add origin https://github.com/grafana/tempo.git \
     && test "$(git rev-parse 'refs/tags/v2.10.10^{commit}')" = f317720e7e5191a7f282e8f7d6fe5387ae6015b4 \
     && git checkout --detach f317720e7e5191a7f282e8f7d6fe5387ae6015b4
 COPY deployment/vendors/tempo/go.mod deployment/vendors/tempo/go.sum /source/
+COPY deployment/vendors/tempo/otlp-http-metadata.patch /tmp/otlp-http-metadata.patch
+RUN git apply /tmp/otlp-http-metadata.patch
 RUN --mount=type=cache,target=/go/pkg/mod,id=dr-telemetry-go-mod-20261028 \
     --mount=type=cache,target=/root/.cache/go-build,id=dr-telemetry-go-build-20261028 \
     test "$(go list -mod=readonly -m -f '{{.Version}}' go.opentelemetry.io/collector/exporter/exporterhelper)" = v0.164.0 \
@@ -37,5 +39,5 @@ COPY --from=build /out/tempo /tempo
 COPY --from=build /source/LICENSE /usr/share/licenses/tempo/LICENSE
 COPY --from=timezone-package /runtime-overlay/ /
 LABEL org.opencontainers.image.source="https://github.com/W205614/DeepResearch" \
-      org.opencontainers.image.version="2.10.10-security-20261202" \
+      org.opencontainers.image.version="2.10.10-security-20261204" \
       org.opencontainers.image.description="Tempo 2.10.10 maintainer rebuild with locked security dependencies"

@@ -132,6 +132,11 @@ def prepare(stem):
                     shutil.copyfile(path, dest)
                     inputs[path.relative_to(ROOT).as_posix()] = sha(path)
     inputs[(vendor / "source.lock.json").relative_to(ROOT).as_posix()] = sha(vendor / "source.lock.json")
+    if stem == "tempo":
+        patch = vendor / "otlp-http-metadata.patch"
+        subprocess.run(["git", "init", "-q"], cwd=source, check=True, capture_output=True)
+        subprocess.run(["git", "apply", str(patch)], cwd=source, check=True, capture_output=True)
+        inputs[patch.relative_to(ROOT).as_posix()] = sha(patch)
     recipe = "deployment/docker/Dockerfile." + component
     inputs[recipe] = sha(ROOT / recipe)
     if stem in ["am", "prometheus"]:

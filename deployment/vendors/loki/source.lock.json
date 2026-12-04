@@ -146,5 +146,16 @@
     "fixed_go_version": "1.27.4",
     "application_locks_unchanged": true,
     "validation": "Actual image compilation and complete scan are required; not claimed by this source pin."
+  },
+  "dependency_security_refresh_20261204": {
+    "advisories": [
+      "https://github.com/advisories/GHSA-6m9p-4h64-m6vh",
+      "https://github.com/moby/moby/security/advisories/GHSA-6jhp-7446-hf7f"
+    ],
+    "fixed_module": "github.com/moby/moby/v2@v2.0.0-beta.29",
+    "files": {
+      "go.mod": "0ca2c046c2ff7d75b29420c2a8c2cd87d63f257b22c6a8aa584bc3ed8620e585",
+      "go.sum": "275a02c13e542067cb32a2a305c3d6a10990aa456b241e18a6c4ef7ae22607bf"
+    }
   }
 }

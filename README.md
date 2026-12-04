@@ -34,7 +34,7 @@
    python scripts/local.py check --compose-file deployment/compose/compose.packages.yaml
    uv run --frozen --no-dev python scripts/build_minio_alpine_20261121.py
    python scripts/build_milvus_legacy.py
-   docker compose --parallel 1 @composeFiles build postgres keycloak-postgres etcd milvus keycloak storage-init clamav alert-token-init
+   docker compose --parallel 1 @composeFiles build postgres keycloak-postgres etcd milvus keycloak redis storage-init clamav alert-token-init
    docker compose @composeFiles pull agent backend web
    docker compose @composeFiles up -d --no-build --wait --wait-timeout 600
    ```

@@ -46,6 +46,12 @@ OPENFGA_RETAINED_LOCKS = {
     'deployment/vendors/grafana/main/go.mod': '3d7b62d54be5a271c339355f9203eec32b7fdaa715d946b00bdd62af7317523d',
 }
 
+OPENPGP_CONTEXTS = {
+    'deployment/vendors/loki/go.mod': 'loki',
+    'deployment/vendors/otel-collector/source/go.mod': 'otel',
+    'deployment/vendors/tempo/go.mod': 'tempo',
+}
+
 
 def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
             source_commit, tracked_clean, historical, historical_root, root):
@@ -71,16 +77,20 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
                     and inventories['uv.lock'] == '283c667e69da74e1743fc3b8e6c87be79a3da48c5a6d3559d6f7ec48ab80a75b',
                     'The reviewed FastAPI lock or preceding UV inventory differs')
     inventories['uv.lock'] = '67e4c98c77914f59ecbb587abef0940698a82524911ccade81f90727a43bba91'
+    frontend_lock = 'frontend/package-lock.json'
+    current.require(current.digest(root / frontend_lock) == '39c8df6e06ed2bd87db1b0d7d30d8be2b9b75779282a22a12536b709499affdb',
+                    'The reviewed DOMPurify lock changed')
+    inventories[frontend_lock] = '47df1cbed5628a77fcd121a7786a805ea3e1a66fd95b5bd6f634fce36991b6b4'
     updated_go_locks = {
         'deployment/vendors/otel-collector/source/go.mod': (
-            '95abce5536000e35fbd2b65149a8b5393b7d71fdb4d3b42f266eb09a67436e7f',
-            'ad42805fe02dabb4f02180ec0ec56bc488568011b80d5ed2bc64d3327fd21dd3',
-            '793e0cbefaba4ed7a0ef45707f646016c0c1397ba30801f100a1661cdc463731',
+            'bc52dbbadf3ec6c50c1da2daef42bcfff88a2467c763ab9d2733fe535bcd9c5d',
+            'd00fe9a0a2a8285668dacbb31624ac47ee529ae5c29cb184f8190aa7fc09cebd',
+            '4a159e84687c43dde6925cfa72379e55adbda27e18dbe86f26742335cf1d3340',
         ),
         'deployment/vendors/tempo/go.mod': (
-            '9b0bad944f73b2271d98f21983c77f81b746846c1f4d5474788e7de3a91bbb70',
-            'd25556d52b79a0fdf016455a927c3d9abc02b00aa91e0b944f6311dd57e4a3f2',
-            '7f2582fff7650e316a83b7a69a525bbcb3164c45e3f55e3f4a16ebd567797f93',
+            '0e844381fe4c7a0bfd51457e218ee3e6803973f9c299a3cbe49c13244473e42b',
+            'fc13a0160c9752621e311ac0857b46ccd9d14a5c9d8f9cdd055d9dbcb3f6c1a9',
+            '0e7c5801a1078f0b2bd9d72f1fb2d4e79ee735a1180a972f957f8182e06ddc91',
         ),
     }
     for target, (manifest_sha, checksum_sha, inventory_sha) in updated_go_locks.items():
@@ -104,6 +114,16 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
                 'findings': [row for row in review['findings']
                              if prior_build.finding_key(row) not in SOURCE_ONLY_FINDINGS] + openfga_rows}
     verify_observed(observed, expected)
+    from scripts.check_go_runtime_20261115 import load_observability_context
+
+    for path, component in OPENPGP_CONTEXTS.items():
+        context, graph = load_observability_context(component, root)
+        current.require(path in context['source_inputs']
+                        and any(row.get('Module', {}).get('Path') == 'golang.org/x/crypto'
+                                and row['Module'].get('Version') == 'v0.58.0' for row in graph.values())
+                        and not any(package == 'golang.org/x/crypto/openpgp'
+                                    or package.startswith('golang.org/x/crypto/openpgp/') for package in graph),
+                        'The retained OpenPGP finding lacks a complete source build context: ' + path)
     now = datetime.now(timezone.utc)
     _, scope, _ = prior.old.load_scope(root, prior.old.POLICY, now)
     scope = deepcopy(scope)

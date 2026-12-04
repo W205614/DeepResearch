@@ -486,7 +486,8 @@ services:
     networks: [identity-db]
   redis:
     <<: *service-defaults
-    image: redis:7.4.11-alpine@sha256:57e4255cc971b1c8d6f8a6ca283ac01bc3ecdd914273ef6bfaede87aaecd6541
+    image: deepresearch-redis:7.4.12-alpine3.22-security-20261204
+    build: {context: ., dockerfile: deployment/docker/Dockerfile.redis}
     platform: linux/amd64
     command: redis-server --appendonly yes --maxmemory 384mb --maxmemory-policy noeviction --auto-aof-rewrite-percentage 100 --auto-aof-rewrite-min-size 64mb
     volumes: [redis-data:/data]
@@ -516,7 +517,7 @@ services:
     networks: [retrieval]
   otel-collector:
     <<: *service-defaults
-    image: deepresearch-otel-collector:0.163.2-security-20261202
+    image: deepresearch-otel-collector:0.163.2-security-20261204
     platform: linux/amd64
     build:
       context: .
@@ -532,7 +533,7 @@ services:
     networks: [telemetry]
   tempo:
     <<: *service-defaults
-    image: deepresearch-tempo:2.10.10-security-20261202
+    image: deepresearch-tempo:2.10.10-security-20261204
     platform: linux/amd64
     build:
       context: .

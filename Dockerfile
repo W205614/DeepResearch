@@ -91,9 +91,12 @@ COPY --from=uv /uv /usr/local/bin/uv
 # the same SONAME and needs libc >=2.38 (the pinned Debian 13 runtime has 2.41).
 ADD --checksum=sha256:7789bf0b2338b781de388d83d7c473f9386c9ef638af110b5c1b3d1debb36f00 https://deb.debian.org/debian/pool/main/s/sqlite3/libsqlite3-0_3.54.1-2_amd64.deb /tmp/sqlite.deb
 ADD --checksum=sha256:8506ce550a81ac14b047608e0df121037d9cbb10c3cc28446f68cf8c1d9d31ce https://deb.debian.org/debian/pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.2-4_amd64.deb /tmp/zlib.deb
-RUN dpkg -i /tmp/sqlite.deb /tmp/zlib.deb \
+# Debian's fixed liblzma retains the SONAME and requires glibc >=2.38.
+ADD --checksum=sha256:90a74c66778460125de9ad0858edb122567177f60c0a6d7ec37bbb563a392dc4 https://deb.debian.org/debian/pool/main/x/xz-utils/liblzma5_5.8.5-1_amd64.deb /tmp/liblzma.deb
+RUN dpkg -i /tmp/sqlite.deb /tmp/zlib.deb /tmp/liblzma.deb \
     && test "$(dpkg-query -W -f='${Version}' libsqlite3-0)" = '3.54.1-2' \
     && test "$(dpkg-query -W -f='${Version}' zlib1g)" = '1:1.3.dfsg+really1.3.2-4' \
+    && test "$(dpkg-query -W -f='${Version}' liblzma5)" = '5.8.5-1' \
     && python3 -c 'import sqlite3,zlib; assert sqlite3.sqlite_version == "3.54.1"; assert zlib.ZLIB_RUNTIME_VERSION == "1.3.2"'
 RUN apt-get update && apt-get upgrade -y \
     && cd /tmp && apt-get download ca-certificates=20250419+deb13u1 \
@@ -134,6 +137,7 @@ COPY --from=runtime-package /runtime-root/ /
 COPY --from=builder /usr/local /usr/local
 COPY --from=builder /opt/venv /opt/venv
 COPY --from=builder /runtime/ /
+COPY --from=builder /usr/share/doc/liblzma5/copyright /usr/share/doc/liblzma5/copyright
 COPY deployment/security/agent-glibc-runtime-20261110.json /usr/local/share/deepresearch-glibc-source.json
 COPY deployment/vendors/agent-native-20261122/source.lock.json /usr/local/share/deepresearch-agent-native-source.json
 COPY --from=builder --chown=10001:10001 /data /data

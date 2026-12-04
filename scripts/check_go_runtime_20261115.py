@@ -33,11 +33,11 @@ TARGETS = {
     'tempo': {'tempo': 'tempo'},
 }
 OBSERVABILITY_CONTEXTS = (
-    'deployment/security/observability-contexts-20261202/contexts.json',
-    'ec2a543d539ff0eb05eadc14d23a1ad6a0368f52170c0435f5b6d97df6d7bbe7',
+    'deployment/security/observability-contexts-20261204/contexts.json',
+    '00000e9265433d27005ecb3b0d0ceb2f377769fa4520b7e8c23fbe2c5783a7f2',
 )
-TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261202-proof.json'
-TEMPO_PROOF_SHA256 = 'b016ebc1b2ffbbc2c277f4d290f075317d833d548738e117ae4474f36b0d8a82'
+TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261204-proof.json'
+TEMPO_PROOF_SHA256 = '34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8'
 
 
 def module_identity(module):
@@ -136,7 +136,11 @@ def load_observability_context(profile, root=ROOT):
             and shared.digest(graph_path) == spec['graph_sha256'],
             'Current observability graph or receipt changed')
     receipt = json.loads(receipt_path.read_bytes())
-    arguments = ['-tags=grpcnotrace', '.'] if profile == 'otel' else ['./cmd/tempo']
+    arguments = {
+        'otel': ['-tags=grpcnotrace', '.'],
+        'loki': ['-tags=netgo', './cmd/loki'],
+        'tempo': ['./cmd/tempo'],
+    }[profile]
     require(receipt['profile'] == profile and receipt['exit_code'] == 0
             and receipt['command'] == ['go', 'list', '-deps', '-json', '-mod=readonly', '-buildvcs=false', *arguments]
             and receipt['environment'] == {'GOOS': 'linux', 'GOARCH': 'amd64', 'GOAMD64': 'v1',
@@ -152,9 +156,13 @@ def load_observability_context(profile, root=ROOT):
                            if path.is_file() and (path.suffix == '.go' or path.name in {'go.mod', 'go.sum'})}
         required_inputs.update({'deployment/vendors/otel-collector/source.lock.json',
                                 'deployment/docker/Dockerfile.otel-collector'})
-    else:
+    elif profile == 'tempo':
         required_inputs = {'deployment/vendors/tempo/go.mod', 'deployment/vendors/tempo/go.sum',
-                           'deployment/vendors/tempo/source.lock.json', 'deployment/docker/Dockerfile.tempo'}
+                           'deployment/vendors/tempo/source.lock.json', 'deployment/docker/Dockerfile.tempo',
+                           'deployment/vendors/tempo/otlp-http-metadata.patch'}
+    else:
+        required_inputs = {'deployment/vendors/loki/go.mod', 'deployment/vendors/loki/go.sum',
+                           'deployment/vendors/loki/source.lock.json', 'deployment/docker/Dockerfile.loki'}
     require(required_inputs <= receipt['source_inputs'].keys(), 'A shipped observability source input is unbound')
     for name, expected in receipt['source_inputs'].items():
         require(shared.digest(shared.checked(root, name)) == expected, 'Current Go source input changed: ' + name)
@@ -320,17 +328,11 @@ def run(args):
         subprocess.run(['docker', 'pull', TOOLCHAIN], check=True)
     native = capture_native(facts['image_id'], expected, out / 'native')
     graphs = {}
-    context_root = ROOT
-    if args.component == 'loki':
-        from scripts import go_lock_upgrade_20261122 as lock_upgrade
-
-        lock_upgrade.verify_locks(ROOT)
-        context_root = lock_upgrade.previous_source(ROOT)
     for target, profile in targets.items():
-        if profile in {'otel', 'tempo'}:
-            receipt, packages = load_observability_context(profile, context_root)
+        if profile in {'otel', 'tempo', 'loki'}:
+            receipt, packages = load_observability_context(profile)
         else:
-            receipt, packages = load_current_context(profile, context_root)
+            receipt, packages = load_current_context(profile)
         actual = native[target]['native']
         verify_graph(actual, receipt, packages)
         graphs[target] = packages, actual

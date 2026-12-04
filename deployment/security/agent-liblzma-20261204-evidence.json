@@ -1,0 +1,167 @@
+{
+  "schema": "deepresearch-agent-native-backports-review-v1",
+  "date": "2026-12-04",
+  "risk_acceptance": false,
+  "additional_evidence_files": [
+    {
+      "path": "Dockerfile",
+      "sha256": "b2b244b8fe01c33ab72ed5b9cd43b6a91b68552ffeb27d76e6b24c8ba69ffe81"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/source.lock.json",
+      "sha256": "5ef0e200384d368bf59c2c34dedf437b6b39244533ec461b15a1b1d1661e7d1b"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/CVE-2026-121482.patch",
+      "sha256": "7651cd82b10cc9f883a64ea62c9af0a6cf5b9bd38d4a103877052bf5e1bb5571"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/CVE-2026-84786.patch",
+      "sha256": "9c0a23afa0b674a2507cd8f4ff8e6dd3bc5f6d53649cf636c6a56e17af485c37"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/CVE-2026-95690.patch",
+      "sha256": "132ed8a61a5e9d2c6f16c2a0c6bcf6d0da53d3859dd82d3642ffa591cca61503"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/gcc-filebuf-production-only.patch",
+      "sha256": "47823358764d185e0627d6c310184cf0770756a2263cbdcc2c044a82a0d38e84"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/glibc-iso2022-production-only.patch",
+      "sha256": "6b0cde363ccf8dfb51d3fe75bafaef8cdb002df8d2a7adf7e70adc48aeb59748"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/glibc-local-production-only.patch",
+      "sha256": "f6ec85f16fdf638b61830b9b0da8fc5b8393124e571740e9a4a920db6536b93d"
+    },
+    {
+      "path": "deployment/security/agent-gap-coverage-20261115-profile.json",
+      "sha256": "022d9d00981867e926fd6212eb6b59277c0a0147c78b05f4adf7080960b3098c"
+    },
+    {
+      "path": "deployment/security/agent-gap-coverage-20261115-review.json",
+      "sha256": "aae1fae2fd66dfc2418e5163eab7e0e4501cc0409317ca0ef69c1943a08c01cf"
+    },
+    {
+      "path": "deployment/security/agent-glibc-runtime-20261110.json",
+      "sha256": "96eb6108bab0e1e270bec93655ff600f7ac198d852093b2b5af2448a643eea2e"
+    },
+    {
+      "path": "deployment/vendors/python311/build-python.sh",
+      "sha256": "9362351cb2f5babe65e0622453abafa9ae9c9970c1bf5a37b3248e398202e42d"
+    },
+    {
+      "path": "deployment/vendors/python311/source-lock.json",
+      "sha256": "a43caad4115939b3ed05a54d595cadb72a31c7cb4cdaad0dddd014904e2c45dc"
+    },
+    {
+      "path": "scripts/prepare_python_runtime.py",
+      "sha256": "08a44b72f09e03e7ef3bd3b1fd571a9361bd81a7abf8814a980866d54caa7e80"
+    },
+    {
+      "path": "scripts/agent_full_scope_probe.py",
+      "sha256": "ae725f53ec1d962b12197c2aef160be253f7b1fe6b4ea2a79dc6b0e7b5bc2aec"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/CVE-2026-107494.patch",
+      "sha256": "c1726a50d589b2dc289727865c184382c2bd846733ddb139427062713ebeb5bd"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch",
+      "sha256": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298"
+    },
+    {
+      "path": "deployment/security/agent-native-backports-20261122-evidence.json",
+      "sha256": "fcf6cc34342d8d708f8e65815117f514a15c873268009fa24010bf21207abdc2"
+    }
+  ],
+  "previous_profile_sha256": "b833c8c7bb47279a22392b8922d8cbfc7f37a8a546ed08becc52a6e1c5adddea",
+  "raw_review_scan_sha256": "e9971e34b5206812fee4437bcc69ac909ecf0b16f38733bab0cae3339960f840",
+  "source_package": {
+    "url": "https://deb.debian.org/debian/pool/main/x/xz-utils/liblzma5_5.8.5-1_amd64.deb",
+    "sha256": "90a74c66778460125de9ad0858edb122567177f60c0a6d7ec37bbb563a392dc4",
+    "source_release": "https://github.com/tukaani-project/xz/releases/tag/v5.8.5",
+    "package_verification": "Debian sid InRelease verified with sqv and the Debian archive keyring; the signed amd64 index SHA-256 and package SHA-256 match.",
+    "advisories": {
+      "TEMP-0000000-071C74": "GHSA-vhhh-g38j-pr8q",
+      "TEMP-0000000-6EAC3E": "GHSA-6237-3fq8-r2hg",
+      "TEMP-0000000-BA0480": "GHSA-jvh7-x64f-69mg"
+    },
+    "runtime_verification": "The staged package provides the only liblzma.so.5 target, liblzma.so.5.8.5. The isolated non-root Python LZMA round trip passed."
+  },
+  "openssl_classification": "Only the severity of CVE-2026-120666 changed from UNKNOWN to LOW. The OpenSSL 3.5.10 runtime and previous fix proof remain bound. The rebuilt Python SSL extension uses the current Debian OpenSSL development headers.",
+  "v019_native_elf_delta": [
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.1",
+      "before": "7ca392e92ebb94b6f8ee094cbd5243185e4452377b94acc657f7ba8c8f9dda2c",
+      "after": null
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.5",
+      "before": null,
+      "after": "896687b8eb68cf939c1ffcae47231f3952696638bf1e3556c762468368e39ad0"
+    },
+    {
+      "path": "/usr/local/lib/python3.11/lib-dynload/_ssl.cpython-311-x86_64-linux-gnu.so",
+      "before": "05ce9a57fb8d457c7fc3d7603e5e673598a7ec26e5948ea776c5343e5fd73f91",
+      "after": "aa9826cba621325bb72ad7a1a96d56fad307dfa618513cc73e82e4293863b2ec"
+    }
+  ],
+  "v019_python_source_delta": [
+    {
+      "path": "/app/backend/domain/models.py",
+      "before": "f6a104a6a7ace2dbe3ef0681abb715c0bc7659984179838b6d697b3b09580b18",
+      "after": "87a051210b23e9d5e21e42735677a05ca10b8224fd42ee5eeb68c2268029126d"
+    },
+    {
+      "path": "/app/backend/infrastructure/reranker.py",
+      "before": "aec14379d15111641168bedacfab9364e96d6dd0be329db98df7da24f1dcc29a",
+      "after": "20ad6f1250393bf29a7ca236b6ea5b4ad3e24c110982d2c469e721712d249278"
+    },
+    {
+      "path": "/app/backend/research/evidence_policy.py",
+      "before": "811aa5ebb4d39944410ec45c9153d41996a243fa3c418ce32ec196a456675e14",
+      "after": "e2aef215bc4998e22914d2a76680e7b2b1b92cd36f3ed7b0ad8b056d2ca0d4e7"
+    },
+    {
+      "path": "/app/backend/research/graph.py",
+      "before": "41598ec1462bf7f31dc1111c9888c7a099475dd83c9cf11f91cc0b3051c5e038",
+      "after": "1e20bef8d6d8fa7bb4fdbad9a0d161841ec0a6bb82e48916436cc1ecac330729"
+    },
+    {
+      "path": "/app/backend/research/search_policy.py",
+      "before": "d681706b9d5048d20b20e893b870093ae27117a2d15b940fbabb9eff38b13f12",
+      "after": "27b7a28ef4a900b88b374272bc11b044370364b632d70b7698d42b0e7289400c"
+    },
+    {
+      "path": "/app/backend/research/source_comparisons.py",
+      "before": null,
+      "after": "c9db5c6b2bc7bf625fd69c1951664937f25df2e06b2a193e003801d500e1d872"
+    },
+    {
+      "path": "/app/backend/research/verification_contract.py",
+      "before": "e32e2ec8d55f84647aa5dd4802156e59891291ef02338ed466b05b4313791cc2",
+      "after": "d94044c1cabd14725854b283769338820251486261f93c48c1b0d45bc4e1ef0e"
+    },
+    {
+      "path": "/app/backend/services/documents.py",
+      "before": "114520b2ae4523ac458737af8540acd800c1f9bce297d7374bba27db8d8d94e8",
+      "after": "5c4924601300c2180ae30cc977efbe4102acf19c0d44ac50eea6912de609ce43"
+    },
+    {
+      "path": "/app/backend/services/research_supplements.py",
+      "before": "35f6b0800621e409c40495567ce45e23bbd5582c3b83972550fe6d5c21ef8402",
+      "after": "6c88597c68e7be19f0830da07f93e1e054ae608e3132737e5f79b8f44799cb23"
+    },
+    {
+      "path": "/app/backend/services/runtime.py",
+      "before": "0ec3745efa48af09261489e7ba1e122e01c12f3bb2cee707e2a4293e9be7645d",
+      "after": "6fe5cc66a1774dcf23f73209453725dafe6a3c144ca73a4426990446067ae1a7"
+    }
+  ]
+}

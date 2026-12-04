@@ -1,0 +1,14 @@
+diff --git a/modules/distributor/receiver/shim.go b/modules/distributor/receiver/shim.go
+--- a/modules/distributor/receiver/shim.go
++++ b/modules/distributor/receiver/shim.go
+@@ -258,8 +258,8 @@ func newReceiverShim(
+ 		case "otlp":
+ 			otlpRecvCfg := cfg.(*otlpreceiver.Config)
+ 
+-			if otlpRecvCfg.HTTP.HasValue() {
+-				otlpRecvCfg.HTTP.Get().ServerConfig.IncludeMetadata = true
++			if otlpRecvCfg.Protocols.HTTP.HasValue() {
++				otlpRecvCfg.Protocols.HTTP.Get().ServerConfig.IncludeMetadata = true
+ 				cfg = otlpRecvCfg
+ 			}
+ 

@@ -3,7 +3,7 @@
   "basis_release": "v0.163.2",
   "distribution": "DeepResearch OTLP Collector",
   "module": "deepresearch/otelcol",
-  "version": "0.163.2-security-20261202",
+  "version": "0.163.2-security-20261204",
   "generator": {
     "asset": "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/cmd%2Fbuilder%2Fv0.163.2/ocb_0.163.2_windows_amd64.exe",
     "asset_sha256": "88029af9f72b5ea2c39dc045d592bb489a9a478bdfc2b0204decb4e6012819d2",
@@ -51,15 +51,15 @@
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "manifest.yaml": "902ff3d71631de044dd2821bb1f2ec9b62bbd3e2ae7ba453b48ca7297fd56c23",
     "source/components.go": "a566bb1ec54a371deada7ee420423709396b94fe612f22fcba6c63869c4c7139",
-    "source/go.mod": "95abce5536000e35fbd2b65149a8b5393b7d71fdb4d3b42f266eb09a67436e7f",
-    "source/go.sum": "ad42805fe02dabb4f02180ec0ec56bc488568011b80d5ed2bc64d3327fd21dd3",
+    "source/go.mod": "bc52dbbadf3ec6c50c1da2daef42bcfff88a2467c763ab9d2733fe535bcd9c5d",
+    "source/go.sum": "d00fe9a0a2a8285668dacbb31624ac47ee529ae5c29cb184f8190aa7fc09cebd",
     "source/main.go": "e6f7833ff71b03da33efd2e5493ea4d17ab25792edff466f0566e1a6b1dfcdf6",
     "source/main_others.go": "0cd81e903710b93f8d16d205678aaeed914f334aaf63a2fda77eae845c7e5bd7",
     "source/main_windows.go": "1e941b0fb681f58969660b0fc85d905f3c15a735e1212a25c76c336b604ade2c"
   },
   "validation_boundary": "Go1.27.3 offline linux/amd64 production dependency graph resolves with readonly locks:172 modules, x/net0.62.0, no go-jose. Actual ELF and complete configuration validation remain remote CI requirements.",
   "recipe_path": "deployment/docker/Dockerfile.otel-collector",
-  "recipe_sha256": "2ac24d7048ceb7eab9027d33dd7c1bd58abd617123fff3ec863f625084543ee9",
+  "recipe_sha256": "962c65be906c257713403567b45221b79f5d3e7c7f466c0525ede9fa98118b3b",
   "dependency_security_refresh_20261114": {
     "reason": "CVE-2026-128085 (go.opentelemetry.io/otel/trace, sdk, sdk/log) is fixed in v1.47.0; the otel module family was regenerated with go get against the pinned upstream source and rebuilt with go build -mod=readonly.",
     "otel": "v1.47.0",
@@ -83,6 +83,17 @@
     "files": {
       "source/go.mod": "95abce5536000e35fbd2b65149a8b5393b7d71fdb4d3b42f266eb09a67436e7f",
       "source/go.sum": "ad42805fe02dabb4f02180ec0ec56bc488568011b80d5ed2bc64d3327fd21dd3"
+    }
+  },
+  "dependency_security_refresh_20261204": {
+    "advisory": "https://github.com/open-telemetry/opentelemetry-collector/security/advisories/GHSA-vf52-ppm4-c35w",
+    "fixed_modules": {
+      "go.opentelemetry.io/collector/config/configgrpc": "v1.71.0",
+      "go.opentelemetry.io/collector/config/confighttp": "v1.71.0"
+    },
+    "files": {
+      "source/go.mod": "bc52dbbadf3ec6c50c1da2daef42bcfff88a2467c763ab9d2733fe535bcd9c5d",
+      "source/go.sum": "d00fe9a0a2a8285668dacbb31624ac47ee529ae5c29cb184f8190aa7fc09cebd"
     }
   }
 }
