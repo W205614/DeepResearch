@@ -10,11 +10,12 @@ ENV SOURCE_DATE_EPOCH=1796169600 TZ=UTC LC_ALL=C
 FROM native-toolchain AS glibc-security
 WORKDIR /input
 RUN origin=https://snapshot.ubuntu.com/ubuntu/20261201T000000Z/pool/main/g/glibc \
-    && curl --fail --location --retry 2 --retry-all-errors --max-time 120 --retry-max-time 180 \
+    && curl --fail --fail-early --location --retry 2 --retry-all-errors --max-time 120 --retry-max-time 180 \
          --remote-name "$origin/glibc_2.39-0ubuntu8.12.dsc" \
          --remote-name "$origin/glibc_2.39.orig.tar.xz" \
-         --remote-name "$origin/glibc_2.39.orig.tar.xz.asc" \
          --remote-name "$origin/glibc_2.39-0ubuntu8.12.debian.tar.xz" \
+    && curl --fail --location --retry 2 --retry-all-errors --max-time 60 \
+         --remote-name https://archive.ubuntu.com/ubuntu/pool/main/g/glibc/glibc_2.39.orig.tar.xz.asc \
     && printf '%s\n' \
          '2dd63e1aef4623627bd67c1b8479baa585a68e98f27d2d4fe60d7cde57bcf7fc  glibc_2.39-0ubuntu8.12.dsc' \
          'f77bd47cf8170c57365ae7bf86696c118adb3b120d3259c64c502d3dc1e2d926  glibc_2.39.orig.tar.xz' \
