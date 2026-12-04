@@ -130,9 +130,18 @@ test('isolated research closure evaluates fixed cases and records their full res
     expect(archived.content_sha256).toBe(rejected.content_sha256)
     expect(archived.status).toBe('rejected')
     expect(readBack.sources.map((row:any) => row.content_hash)).toEqual(approved.sources.map((row:any) => row.content_hash))
+    const budget = await request(page, author, 'POST', '/api/research/runs', {
+      topic:'冷启动实测结果是什么？', mode:'deep', data_policy:'public', client_request_id:randomUUID(),
+    }, 202)
+    const stopped = await terminalRun(page, author, budget.id)
+    expect(stopped.error_info.code).toBe('budget_exhausted')
+    expect(stopped.validation.verification_pending).toBe(true)
+    expect(stopped.report).toContain('预算已耗尽')
+    expect(stopped.sources).toHaveLength(0)
     evidence.workflow = {conflict_run:conflict.id, feedback:archived.review_feedback, same_question:replay.id,
       supplement_run:draft.id, draft:draft.validation, published:approved.id, rejected:archived.id,
-      published_sha:approved.content_sha256, rejected_sha:archived.content_sha256, self_review_http:403}
+      published_sha:approved.content_sha256, rejected_sha:archived.content_sha256, self_review_http:403,
+      budget:{run_id:budget.id, status:stopped.status, stage:stopped.error_info.stage, report:stopped.report, usage:stopped.usage}}
     save()
   } finally {
     await Promise.all([authorContext.close(), reviewerContext.close()])

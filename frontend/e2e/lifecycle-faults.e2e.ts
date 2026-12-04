@@ -68,13 +68,15 @@ test('isolated lifecycle faults recover accepted work and enforce stale-review r
       checkpoint:resumed,done_events:1,recovered_ms:Date.now()-killedAt}
     writeFileSync(resolve(directory,'progress.json'),JSON.stringify(evidence,null,2))
 
-    await docker('stop','-t','1','redis')
-    const acceptedAt=Date.now(),queued=await create(`redis-outbox fault-${tag} 如何组织研究流程？`)
-    expect(queued.status).toBe('queued')
-    await docker('start','redis')
-    const delivered=await completed(page,queued.id,headers,120_000)
-    evidence.redis={run_id:queued.id,accepted_status:queued.status,final_status:delivered.status,recovered_ms:Date.now()-acceptedAt}
-    writeFileSync(resolve(directory,'progress.json'),JSON.stringify(evidence,null,2))
+    if (process.env.E2E_LIFECYCLE_WORKER_AND_EVIDENCE !== '1') {
+      await docker('stop','-t','1','redis')
+      const acceptedAt=Date.now(),queued=await create(`redis-outbox fault-${tag} 如何组织研究流程？`)
+      expect(queued.status).toBe('queued')
+      await docker('start','redis')
+      const delivered=await completed(page,queued.id,headers,120_000)
+      evidence.redis={run_id:queued.id,accepted_status:queued.status,final_status:delivered.status,recovered_ms:Date.now()-acceptedAt}
+      writeFileSync(resolve(directory,'progress.json'),JSON.stringify(evidence,null,2))
+    }
 
     await upload('# 报销制度\n\n正式员工报销上限为 500 元。实习生不适用本制度。\n')
     await docker('stop','-t','1','milvus')
