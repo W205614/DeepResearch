@@ -33,8 +33,8 @@ TARGETS = {
     'tempo': {'tempo': 'tempo'},
 }
 OBSERVABILITY_CONTEXTS = (
-    'deployment/security/observability-contexts-20261204/contexts.json',
-    '00000e9265433d27005ecb3b0d0ceb2f377769fa4520b7e8c23fbe2c5783a7f2',
+    'deployment/security/observability-contexts-20261205/contexts.json',
+    '74f1a6cda197d506d57356301e5661cf79ecac22cb1ffdcfa0c9956f95b8b887',
 )
 TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261204-proof.json'
 TEMPO_PROOF_SHA256 = '34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8'
