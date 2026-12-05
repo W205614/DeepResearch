@@ -25,7 +25,7 @@ def sha(path):
 
 
 def write(path, value):
-    Path(path).write_text(json.dumps(value, indent=2) + "\n", encoding="utf8", newline="\n")
+    Path(path).write_text(json.dumps(value, indent=2) + "\n", encoding="utf8")
 
 
 def checked_run(command, cwd, env, stem):

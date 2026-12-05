@@ -30,6 +30,8 @@ BACKEND_INVENTORY_REVIEW_SHA256 = '568958dc206ba8065080cb38fb7c6721232d19ab8c465
 SOURCE_ONLY_FINDINGS = {
     ('CVE-2026-95839', 'deployment/vendors/loki/go.mod', 'github.com/containerd/containerd/v2', 'v2.2.9', 'HIGH'):
         ('loki',),
+    ('GO-2026-5932', 'deployment/vendors/otel-collector/source/go.mod', 'golang.org/x/crypto', 'v0.58.0', 'UNKNOWN'):
+        ('otel',),
     **{(identifier, MINIO_TARGET, 'github.com/nats-io/nats-server/v2', 'v2.11.15', severity):
        ('minio_silo', 'minio_mcli') for identifier, severity in (
            ('CVE-2026-58208', 'MEDIUM'), ('CVE-2026-58209', 'MEDIUM'), ('CVE-2026-58210', 'HIGH'),
@@ -47,9 +49,9 @@ OPENFGA_RETAINED_LOCKS = {
 }
 
 OPENPGP_CONTEXTS = {
-    'deployment/vendors/loki/go.mod': 'loki',
-    'deployment/vendors/otel-collector/source/go.mod': 'otel',
-    'deployment/vendors/tempo/go.mod': 'tempo',
+    'deployment/vendors/loki/go.mod': ('loki', 'v0.58.0'),
+    'deployment/vendors/otel-collector/source/go.mod': ('otel', 'v0.59.0'),
+    'deployment/vendors/tempo/go.mod': ('tempo', 'v0.58.0'),
 }
 
 
@@ -83,9 +85,9 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     inventories[frontend_lock] = 'fd0836474ca1e96fdf70da20d45a1bf2c151e8125c47b4820d900e1b77764df0'
     updated_go_locks = {
         'deployment/vendors/otel-collector/source/go.mod': (
-            'bc52dbbadf3ec6c50c1da2daef42bcfff88a2467c763ab9d2733fe535bcd9c5d',
-            'd00fe9a0a2a8285668dacbb31624ac47ee529ae5c29cb184f8190aa7fc09cebd',
-            '4a159e84687c43dde6925cfa72379e55adbda27e18dbe86f26742335cf1d3340',
+            'f0bf632485c4d696dfde3e3855035960a42e12bcd4d759f62500a1231cc8b10a',
+            'dcebdfc7c4caf14de651af1651bcc98b567a17215c1f7f08d05df94a7747b776',
+            'cc3b1e1af6341e062ab47dea5e7cae3f85c33013388c3882de00ff17f51fc8e5',
         ),
         'deployment/vendors/tempo/go.mod': (
             '0e844381fe4c7a0bfd51457e218ee3e6803973f9c299a3cbe49c13244473e42b',
@@ -116,14 +118,14 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     verify_observed(observed, expected)
     from scripts.check_go_runtime_20261115 import load_observability_context
 
-    for path, component in OPENPGP_CONTEXTS.items():
+    for path, (component, version) in OPENPGP_CONTEXTS.items():
         context, graph = load_observability_context(component, root)
         current.require(path in context['source_inputs']
                         and any(row.get('Module', {}).get('Path') == 'golang.org/x/crypto'
-                                and row['Module'].get('Version') == 'v0.58.0' for row in graph.values())
+                                and row['Module'].get('Version') == version for row in graph.values())
                         and not any(package == 'golang.org/x/crypto/openpgp'
                                     or package.startswith('golang.org/x/crypto/openpgp/') for package in graph),
-                        'The retained OpenPGP finding lacks a complete source build context: ' + path)
+                        'The OpenPGP review lacks a matching source build context: ' + path)
     now = datetime.now(timezone.utc)
     _, scope, _ = prior.old.load_scope(root, prior.old.POLICY, now)
     scope = deepcopy(scope)
@@ -149,7 +151,8 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     legacy = historical['expected']['source_scan']
     retained_keys = set(map(prior_build.finding_key, legacy['reviewed_findings']))
     actual_keys = set(map(prior_build.finding_key, observed['findings']))
-    current.require(retained_keys <= actual_keys, 'An original reviewed finding disappeared or changed')
+    current.require(retained_keys - SOURCE_ONLY_FINDINGS.keys() <= actual_keys,
+                    'An original reviewed finding disappeared or changed without a verified source update')
     retained = {'scan_targets': legacy['scan_targets'],
                 'target_inventory_sha256': legacy['target_inventory_sha256'],
                 'findings': legacy['reviewed_findings']}
