@@ -5,6 +5,10 @@ from pathlib import Path
 import re
 import shlex
 
+import pytest
+
+from scripts import build_milvus_legacy as legacy
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -13,6 +17,40 @@ def instructions():
     source = (ROOT / 'Dockerfile.milvus').read_text(encoding='utf-8')
     source = source.replace('\\\n', ' ')
     return [line.strip() for line in source.splitlines() if line.strip() and not line.lstrip().startswith('#')]
+
+
+def test_legacy_recipe_uses_host_archive_and_keeps_frozen_checksum():
+    source = json.loads(legacy.SOURCE_LOCK.read_bytes())['source']['source.json']
+    recipe = legacy.snapshot_recipe(source)
+    assert 'COPY --from=milvus-source /source.tar.gz /source/source.tar.gz' in recipe
+    assert source['url'] not in recipe
+    assert f"'{source['sha256']}  source.tar.gz' | sha256sum -c -" in recipe
+    with pytest.raises(ValueError, match='must match the frozen recipe'):
+        legacy.snapshot_recipe({**source, 'sha256': '0' * 64})
+
+
+@pytest.mark.parametrize('valid', [True, False])
+def test_legacy_source_cache_accepts_only_complete_locked_bytes(tmp_path, monkeypatch, valid):
+    body = b'locked Milvus archive'
+    source = {'url': 'https://codeload.github.com/milvus-io/milvus/tar.gz/locked',
+              'sha256': hashlib.sha256(body).hexdigest()}
+    directory = tmp_path / 'source'
+    calls = []
+
+    def download(command, *, check):
+        assert check and command[-1] == source['url']
+        Path(command[command.index('--output') + 1]).write_bytes(body if valid else body[:-1])
+        calls.append(command)
+
+    monkeypatch.setattr(legacy.subprocess, 'run', download)
+    if not valid:
+        with pytest.raises(ValueError, match='SHA-256 differs'):
+            legacy.prepare_source(directory, source)
+        assert not (directory / legacy.SOURCE_ARCHIVE).exists()
+        return
+    legacy.prepare_source(directory, source)
+    legacy.prepare_source(directory, source)
+    assert (directory / legacy.SOURCE_ARCHIVE).read_bytes() == body and len(calls) == 1
 
 
 def test_final_image_copies_filtered_runtime_without_inheriting_sample_key_layers():

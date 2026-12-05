@@ -140,3 +140,38 @@ def test_only_locked_alpine_apk_can_use_official_mirror_after_404(tmp_path, monk
     assert calls == [origin, origin, mirror_url]
     assert result['locked_url'] == origin and result['final_url'] == mirror_url
     assert (tmp_path / name).read_bytes() == payload
+
+
+@pytest.mark.parametrize('invalid', [None, 'range', 'checksum'])
+@pytest.mark.parametrize('name', ['gcc-15.2.0-r5.apk', 'g++-15.2.0-r5.apk', 'openssl-libs-static-3.5.10-r0.apk'])
+def test_alpine_apk_range_recovery_verifies_the_original_pin(tmp_path, monkeypatch, invalid, name):
+    url = 'https://dl-cdn.alpinelinux.org/alpine' + transport.ALPINE_APK_PATH + name
+    row = {**source(b'compiler'), 'name': name, 'url': url}
+    for attempt, partial in enumerate((b'comp', b'co', b'com'), start=1):
+        (tmp_path / f'{name}.attempt-{attempt}.failed.body').write_bytes(partial)
+
+    calls = []
+
+    def open_response(request, timeout):
+        assert request.full_url == url and request.get_header('Range') == 'bytes=4-7'
+        assert timeout == 30
+        calls.append(1)
+        body = b'il' if len(calls) == 1 else b'fake' if invalid == 'checksum' else b'iler'
+        response = Response(body)
+        response.status = 206
+        response.headers = {'Content-Range': 'bytes 3-6/8' if invalid == 'range' else 'bytes 4-7/8'}
+        response.geturl = lambda: url
+        return response
+
+    monkeypatch.setattr(transport, 'urlopen', open_response)
+    destination = tmp_path / name
+    if invalid:
+        with pytest.raises(ValueError, match='byte range' if invalid == 'range' else 'SHA-256'):
+            transport.resume_locked_alpine_apk(row, destination, tmp_path)
+        assert not destination.exists()
+        assert len(calls) == (1 if invalid == 'range' else 2)
+    else:
+        result = transport.resume_locked_alpine_apk(row, destination, tmp_path)
+        assert destination.read_bytes() == b'compiler'
+        assert result['actual_sha256'] == row['sha256'] and len(calls) == 2
+        assert result['ranges'][0]['error_type'] == 'IncompleteRead'

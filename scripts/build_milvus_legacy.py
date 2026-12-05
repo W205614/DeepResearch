@@ -1,10 +1,15 @@
 """Build the frozen Jammy Milvus input using Ubuntu's immutable package snapshot."""
 from pathlib import Path
 import hashlib
+import json
+import os
 import subprocess
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_RECIPE_SHA256 = '1d84d19b692bd043584c6792773eb2fd44f0c3effc682046b2cda24a1e3d2ee5'
+SOURCE_LOCK = ROOT / 'deployment/vendors/milvus/source.lock.json'
+SOURCE_ARCHIVE = 'source.tar.gz'
 VERSION = '2.1.27+dfsg2-3ubuntu1.2'
 ENCODED_VERSION = VERSION.replace('+', '%2B')
 SNAPSHOTS = (
@@ -22,11 +27,15 @@ LEGACY_PERL = 'perl-base=5.34.0-3ubuntu1.10'
 JAMMY_PERL = 'perl-base=5.34.0-3ubuntu1.11'
 
 
-def snapshot_recipe():
+def snapshot_recipe(source):
     original = (ROOT / 'Dockerfile.milvus').read_bytes()
     if hashlib.sha256(original).hexdigest() != LEGACY_RECIPE_SHA256:
         raise ValueError('The frozen legacy Milvus build recipe changed')
     recipe = original.decode('utf-8')
+    source_add = f"ADD --checksum=sha256:{source['sha256']} {source['url']} /source/{SOURCE_ARCHIVE}\n"
+    if recipe.count(source_add) != 1:
+        raise ValueError('The locked Milvus source must match the frozen recipe')
+    recipe = recipe.replace(source_add, f'COPY --from=milvus-source /{SOURCE_ARCHIVE} /source/{SOURCE_ARCHIVE}\n', 1)
     sasl_stage, suffix = recipe.split('FROM build AS rdkafka-build\n', maxsplit=1)
     before, after = suffix.split('RUN apt-get ', maxsplit=1)
     if after.count(LEGACY_APT) != 1:
@@ -42,6 +51,28 @@ def snapshot_recipe():
             + f'COPY --from=milvus-sasl-packages {filenames} /tmp/\n'
             + f"RUN printf '%s\\n' {checksums} | sha256sum -c -\n"
             + 'RUN apt-get ' + after)
+
+
+def archive_matches(archive, digest):
+    with archive.open('rb') as file:
+        return hashlib.file_digest(file, 'sha256').hexdigest() == digest
+
+
+def prepare_source(directory, source):
+    directory.mkdir(parents=True, exist_ok=True)
+    archive = directory / SOURCE_ARCHIVE
+    if archive.is_file() and archive_matches(archive, source['sha256']):
+        return
+    # Download on the host so a transport retry does not restart the BuildKit build.
+    with TemporaryDirectory(dir=directory.parent) as scratch:
+        pending = Path(scratch) / SOURCE_ARCHIVE
+        curl = 'curl.exe' if os.name == 'nt' else 'curl'
+        subprocess.run([curl, '--fail', '--proto', '=https', '--retry', '2', '--retry-all-errors',
+                        '--connect-timeout', '20', '--max-time', '120', '--retry-max-time', '240',
+                        '--silent', '--show-error', '--output', str(pending), source['url']], check=True)
+        if not archive_matches(pending, source['sha256']):
+            raise ValueError('Downloaded Milvus source SHA-256 differs from the lock')
+        pending.replace(archive)
 
 
 def prepare_packages(directory):
@@ -67,12 +98,16 @@ def prepare_packages(directory):
 
 
 def main():
+    source = json.loads(SOURCE_LOCK.read_bytes())['source']['source.json']
     output = ROOT / '.cache/eval/milvus-legacy-snapshot/Dockerfile'
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(snapshot_recipe().encode('utf-8'))
+    output.write_bytes(snapshot_recipe(source).encode('utf-8'))
+    source_directory = output.parent / 'source'
+    prepare_source(source_directory, source)
     packages = output.parent / 'packages'
     prepare_packages(packages)
     subprocess.run(['docker', 'build', '--platform', 'linux/amd64', '-f', str(output),
+                    '--build-context', f'milvus-source={source_directory}',
                     '--build-context', f'milvus-sasl-packages={packages}',
                     '-t', 'deepresearch-milvus-legacy:20261122', '.'], cwd=ROOT, check=True)
 

@@ -39,6 +39,15 @@ ALPINE_ARCHIVE_MIRRORS = (
 )
 
 
+class NativeTransferExhausted(ValueError):
+    pass
+
+
+def retryable_transport(error):
+    return (not isinstance(error, URLError)
+            or isinstance(error.reason, (ssl.SSLEOFError, TimeoutError, ConnectionError)))
+
+
 def fetch_one(row, directory, evidence):
     destination = directory / row['name']
     if row['name'] == VENDORED_KEY['name']:
@@ -130,8 +139,7 @@ def fetch_url(row, url, destination, evidence):
                 raise ValueError('Unexpected redirect on native input 404') from error
             raise
         except (IncompleteRead, TimeoutError, ConnectionError, URLError) as error:
-            if isinstance(error, URLError) and not isinstance(
-                    error.reason, (ssl.SSLEOFError, TimeoutError, ConnectionError)):
+            if not retryable_transport(error):
                 raise
             transport_error = error
             receipt.update(error_type=type(error).__name__, error=str(error))
@@ -145,7 +153,8 @@ def fetch_url(row, url, destination, evidence):
         if transport_error is not None:
             body.rename(body.with_suffix('.failed.body'))
             if attempt == 3:
-                raise ValueError('Native full GET exhausted three EOF/timeout attempts: ' + detail) from transport_error
+                raise NativeTransferExhausted(
+                    'Native full GET exhausted three EOF/timeout attempts: ' + detail) from transport_error
             continue
         if receipt['actual_bytes'] != row['bytes'] or receipt['actual_sha256'] != row['sha256']:
             body.rename(body.with_suffix('.failed.body'))
@@ -153,6 +162,58 @@ def fetch_url(row, url, destination, evidence):
         shutil.copyfile(body, destination)
         return receipt
     raise AssertionError('Unreachable bounded transport loop')
+
+
+def resume_locked_alpine_apk(row, destination, evidence):
+    name = row['name']
+    url = 'https://dl-cdn.alpinelinux.org/alpine' + ALPINE_APK_PATH + name
+    if row['url'] != url or not name.endswith('.apk'):
+        raise ValueError('Range recovery requires a locked Alpine CDN package')
+
+    total = row['bytes']
+    prefix = max((evidence / f'{name}.attempt-{attempt}.failed.body' for attempt in range(1, 4)),
+                 key=lambda path: path.stat().st_size)
+    start = prefix.stat().st_size
+    receipt_path = evidence / f'{name}.range-recovery.json'
+    receipt = {'name': name, 'url': url, 'prefix': prefix.name, 'prefix_bytes': start, 'ranges': []}
+    assembled = evidence / f'{name}.range-recovery.body'
+    try:
+        with prefix.open('rb') as original, assembled.open('xb') as target:
+            shutil.copyfileobj(original, target)
+            while start < total:
+                end = min(start + 4 * 1024 * 1024, total) - 1
+                request = Request(url, headers={'Accept-Encoding': 'identity', 'Range': f'bytes={start}-{end}'})
+                for attempt in range(1, 4):
+                    step = {'start': start, 'end': end, 'attempt': attempt}
+                    receipt['ranges'].append(step)
+                    try:
+                        with urlopen(request, timeout=30) as response:
+                            step['http_status'] = response.status
+                            if (response.geturl() != url or response.status != 206
+                                    or response.headers.get('Content-Range') != f'bytes {start}-{end}/{total}'
+                                    or response.headers.get('Content-Encoding', 'identity') != 'identity'):
+                                raise ValueError('Unexpected response for locked Alpine APK byte range')
+                            length = end - start + 1
+                            data = response.read(length + 1)
+                            if len(data) < length:
+                                raise IncompleteRead(data, length - len(data))
+                            if len(data) != length:
+                                raise ValueError('Unexpected length for locked Alpine APK byte range')
+                    except (IncompleteRead, TimeoutError, ConnectionError, URLError) as error:
+                        step['error_type'] = type(error).__name__
+                        if isinstance(error, HTTPError) or not retryable_transport(error) or attempt == 3:
+                            raise
+                    else:
+                        target.write(data)
+                        break
+                start = end + 1
+        receipt.update(actual_bytes=assembled.stat().st_size, actual_sha256=frozen.digest(assembled))
+        if receipt['actual_bytes'] != total or receipt['actual_sha256'] != row['sha256']:
+            raise ValueError('Recovered Alpine APK length or SHA-256 differs from its lock')
+        shutil.copyfile(assembled, destination)
+        return receipt
+    finally:
+        receipt_path.write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
 
 
 def fetch(directory, evidence, lock):

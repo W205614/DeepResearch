@@ -50,11 +50,15 @@ GO_PAYLOAD_SHA256 = {
 
 
 def fetch_curl_input(row, directory, evidence):
+    name = row['name']
+    alpine_url = 'https://dl-cdn.alpinelinux.org/alpine' + transport.ALPINE_APK_PATH + name
     try:
         return transport.fetch_one(row, directory, evidence)
+    except transport.NativeTransferExhausted:
+        if not name.endswith('.apk') or row['url'] != alpine_url:
+            raise
+        return transport.resume_locked_alpine_apk(row, directory / name, evidence)
     except HTTPError as error:
-        name = row['name']
-        alpine_url = 'https://dl-cdn.alpinelinux.org/alpine' + transport.ALPINE_APK_PATH + name
         if error.code != 404 or row['url'] != alpine_url or not name.endswith('.apk'):
             raise ValueError(f'Locked curl input failed: {name} (HTTP {error.code})') from error
 
