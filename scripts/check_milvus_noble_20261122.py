@@ -11,9 +11,9 @@ from scripts.go_stdlib_rebuild_20261112 import require
 
 
 NOBLE_RECIPE = 'deployment/docker/Dockerfile.milvus-noble-20261122'
-NOBLE_RECIPE_SHA256 = '1b5a8295bb7ed48a9e0443d0063b38130bd14042c0d224d663af59003a82f296'
+NOBLE_RECIPE_SHA256 = '92fb747482c38a2eeb1079629553bbf25606e9315b33c917da1d14a9ea0dd372'
 NATIVE_RECIPE = 'deployment/docker/Dockerfile.milvus-native-20261205'
-NATIVE_RECIPE_SHA256 = 'c1e9c7ea5804f996b218f899d40d374687a54ce9d8a5a9f1cba472a053e6b27f'
+NATIVE_RECIPE_SHA256 = '391170ca12d889fc3ec2a76bd589acddada1c0eca9e5bd9342b813630cc29762'
 NATIVE_SOURCE_DIR = 'deployment/vendors/milvus/runtime-20261205'
 NATIVE_STAGE_SHA256 = 'd4150d791387cd02cf9cbfa96211d8731e1c8ba65f681048554ad2070b485398'
 GCC_SIGNER = b'[GNUPG:] VALIDSIG D3A93CAD751C2AF4F8C7AD516C35B99309B5FA62 '
@@ -138,6 +138,12 @@ def verify_rebuilt_cpp_libraries(archive, rows, elf_paths):
             and b'libzstd.so.1 =>' in loader and b'not found' not in loader and b'undefined symbol' not in loader
             and legacy.resolve_owned_path('/milvus/lib/libzstd.so.1', rows)['resolved_path'] == f'{LIB_PATH}/libzstd.so.1.6.0',
             'The installed RocksDB does not use the reviewed shared Zstandard runtime')
+    rust_linkage = archive.extractfile('usr/share/deepresearch/milvus-rust-zstd.txt').read().splitlines()
+    require(rust_linkage[:1] == [b'1.6.0']
+            and b'cargo:rustc-link-search=native=/opt/deepresearch/zstd-1.6.0/lib' in rust_linkage
+            and {b'cargo:rustc-link-lib=zstd', b'cargo:rustc-link-lib=dylib=zstd'}.intersection(rust_linkage)
+            and b'cargo:rustc-link-lib=static=zstd' not in rust_linkage,
+            'The installed Rust components did not build against the reviewed shared Zstandard runtime')
 
 
 def verify(facts, scan, rootfs):

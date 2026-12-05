@@ -23,6 +23,10 @@
     "boost_1_83_0.tar.bz2": {
       "url": "https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.bz2",
       "sha256": "6478edfe2f3305127cffe8caf73ea0176c53769f4bf1585be237eb30798c3b8e"
+    },
+    "zstd-1.6.0.tar.gz": {
+      "url": "https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz",
+      "sha256": "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8"
     }
   },
   "vendored_sha256": {

@@ -180,7 +180,7 @@ RUN echo '87a27363c9be038b49b6121dea98b5b6c86b2cb36ee14d3f2185ff2a840481bb  /usr
 COPY --from=rebuilt-native /milvus/lib/ /incoming-native/
 COPY --from=rebuilt-native /usr/lib/x86_64-linux-gnu/ /incoming-gcc/
 COPY --from=rebuilt-native /usr/share/doc/deepresearch/gcc-14/ /usr/share/doc/deepresearch/gcc-14/
-COPY --from=rebuilt-native /usr/share/deepresearch/milvus-rocksdb-dynamic.txt /usr/share/deepresearch/milvus-rocksdb-exports.txt /usr/share/deepresearch/milvus-rocksdb-build.sha256 /usr/share/deepresearch/
+COPY --from=rebuilt-native /usr/share/deepresearch/milvus-rocksdb-dynamic.txt /usr/share/deepresearch/milvus-rocksdb-exports.txt /usr/share/deepresearch/milvus-rocksdb-build.sha256 /usr/share/deepresearch/milvus-rust-zstd.txt /usr/share/deepresearch/
 COPY deployment/vendors/milvus/runtime-20261205/source.lock.json /usr/share/doc/deepresearch/gcc-14/source.lock.json
 RUN --mount=type=bind,source=deployment/vendors/milvus/runtime-20261205/stage-native.sh,target=/stage-native.sh,readonly \
     bash /stage-native.sh

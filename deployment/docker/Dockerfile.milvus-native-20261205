@@ -33,16 +33,27 @@ RUN make -j6 all-gcc all-target-libgcc all-target-libstdc++-v3 all-target-libgom
     && mkdir -p /out/usr/share/doc/deepresearch/gcc-14 \
     && cp /downloads/gcc-signature.txt /downloads/debian/changelog /source/COPYING3 /source/COPYING.RUNTIME /out/usr/share/doc/deepresearch/gcc-14/
 
+FROM compiler AS zstd
+WORKDIR /zstd
+COPY --from=milvus-native-inputs /zstd-1.6.0.tar.gz .
+RUN echo '2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8  zstd-1.6.0.tar.gz' | sha256sum -c - \
+    && tar -xzf zstd-1.6.0.tar.gz --strip-components=1 \
+    && make -j4 -C lib PREFIX=/opt/deepresearch/zstd-1.6.0 install-pc install-shared install-includes
+
 FROM milvusdb/milvus-env@sha256:46786e61911aff3f4d0e1e49c0181112a52790f6a9dffa5229340e1e33f80fee AS native
 USER root
 COPY --from=compiler /out/opt/deepresearch/gcc-14/ /opt/deepresearch/gcc-14/
+COPY --from=zstd /opt/deepresearch/zstd-1.6.0/ /opt/deepresearch/zstd-1.6.0/
 ENV PATH=/opt/deepresearch/gcc-14/bin:/root/.cargo/bin:/usr/local/go/bin:$PATH
 ENV CC=/opt/deepresearch/gcc-14/bin/gcc CXX=/opt/deepresearch/gcc-14/bin/g++ CONAN_HOME=/root/.conan2-deepresearch
 ENV GOPROXY="https://proxy.golang.org|https://goproxy.cn|direct" GOSUMDB=sum.golang.org
-RUN printf '%s\n' /opt/deepresearch/gcc-14/lib64 /opt/deepresearch/gcc-14/lib > /etc/ld.so.conf.d/deepresearch-gcc14.conf \
+ENV ZSTD_SYS_USE_PKG_CONFIG=1 PKG_CONFIG_PATH=/opt/deepresearch/zstd-1.6.0/lib/pkgconfig
+RUN printf '%s\n' /opt/deepresearch/gcc-14/lib64 /opt/deepresearch/gcc-14/lib /opt/deepresearch/zstd-1.6.0/lib > /etc/ld.so.conf.d/deepresearch-native.conf \
     && ldconfig \
     && test "$(gcc -dumpfullversion)" = 14.4.0 \
-    && test "$(g++ -print-file-name=libstdc++.so)" != libstdc++.so
+    && test "$(g++ -print-file-name=libstdc++.so)" != libstdc++.so \
+    && test "$(pkg-config --modversion libzstd)" = 1.6.0 \
+    && test ! -e /opt/deepresearch/zstd-1.6.0/lib/libzstd.a
 COPY --from=milvus-source /source.tar.gz /input/source.tar.gz
 RUN echo '1dd3a0ff960af532f04172b2aebdb9716b1244cad2fb81781b27641f67216cf9  /input/source.tar.gz' | sha256sum -c - \
     && mkdir /source \
@@ -87,7 +98,13 @@ RUN mkdir -p /runtime/usr/share/deepresearch \
     && grep -F 'Shared library: [libzstd.so.1]' /runtime/usr/share/deepresearch/milvus-rocksdb-dynamic.txt \
     && nm -D --defined-only "$rocksdb" > /runtime/usr/share/deepresearch/milvus-rocksdb-exports.txt \
     && ! grep -F ' ZSTD_versionNumber' /runtime/usr/share/deepresearch/milvus-rocksdb-exports.txt \
-    && sha256sum "$rocksdb" > /runtime/usr/share/deepresearch/milvus-rocksdb-build.sha256
+    && sha256sum "$rocksdb" > /runtime/usr/share/deepresearch/milvus-rocksdb-build.sha256 \
+    && report=/runtime/usr/share/deepresearch/milvus-rust-zstd.txt \
+    && pkg-config --modversion libzstd > "$report" \
+    && find /source -type f -path '*/zstd-sys-*/output' -exec grep -hE '^cargo:(rustc-link-lib=.*zstd|rustc-link-search=native=/opt/deepresearch/zstd-1.6.0/lib)$' '{}' + >> "$report" \
+    && grep -Fx 'cargo:rustc-link-search=native=/opt/deepresearch/zstd-1.6.0/lib' "$report" \
+    && grep -Ex 'cargo:rustc-link-lib=(dylib=)?zstd' "$report" \
+    && ! grep -F 'cargo:rustc-link-lib=static=zstd' "$report"
 
 FROM scratch
 COPY --from=native /runtime/ /
