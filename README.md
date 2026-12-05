@@ -14,7 +14,7 @@
 
 **前置条件。** 以下命令面向 Windows PowerShell 和 Docker Desktop 的 Linux/amd64 引擎。准备 Git、Python 3.11.5 至 3.13、uv 和 Compose v2。首次安装需要联网下载并构建 Milvus、MinIO 等依赖。Docker 引擎需能访问镜像仓库、固定上游源码、Go 模块代理和 ClamAV 特征库。正式发布的镜像平台为 Linux/amd64。原生 arm64 和其他宿主系统的完整安装未验。已有部署请沿用原项目名和覆盖文件，先核对[升级与恢复条件](docs/deployment-security-operations.md#现有数据升级)。
 
-三个公开镜像已匿名拉取并通过隔离核心冒烟。发布标签从空引擎原样安装时，MinIO 的固定 Alpine 构建包下载截断，安装未到达首次启动。当前安装状态及镜像摘要见 [v0.1.10 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)。
+三个公开镜像已匿名拉取并通过隔离核心冒烟。发布标签从空引擎原样安装时，MinIO 的固定 Alpine 构建包下载截断，安装未到达首次启动。下方常见问题中的后续下载修复已单独通过启动和首次业务验收。当前安装状态及镜像摘要见 [v0.1.10 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)。
 
 1. **配置。** 检出发布标签并初始化本机配置。
 
@@ -46,6 +46,13 @@
 5. **首次使用。** 注册或登录业务账号，创建个人空间并[发起第一条研究](#启动后的第一条研究)。
 
 6. **常见问题。** 镜像路线用 `docker compose @composeFiles ps` 检查状态，用 `docker compose @composeFiles stop --timeout 60` 暂停。源码路线用 `python scripts/local.py stop` 暂停。两种方式都会保留配置和数据卷。若 Docker 报 `all predefined address pools have been fully subnetted`，用 `docker network ls` 和 `docker network inspect` 核对当前网段，为本项目单独配置未使用的网段。若在构建或 ClamAV 首次下载时出现 `unexpected EOF`，检查 Docker 引擎访问对应源站的网络，再从失败步骤继续。[开发、测试与排错](#开发测试与排错)
+
+   若 `v0.1.10` 的 MinIO 固定包或 Milvus 源码归档反复截断，可在全新检出目录切到已验证的下载修复，再从配置步骤继续。依赖构建使用该提交，应用镜像继续使用 `v0.1.10`。独立 Linux/amd64 引擎中的复验覆盖依赖构建、镜像匿名拉取、注册与 OIDC 登录、创建并读回工作区和研究会话。记录对应当时的 Milvus 配方。[下载修复](https://github.com/W205614/DeepResearch/commit/e169dd6c726bd3608cb3e90a22c9b67ec86a2bab)
+
+   ```powershell
+   git fetch origin main
+   git switch --detach e169dd6c726bd3608cb3e90a22c9b67ec86a2bab
+   ```
 
 ## 可以做什么
 
