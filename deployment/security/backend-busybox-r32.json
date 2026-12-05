@@ -4,6 +4,15 @@
     "bytes": 825088,
     "sha256": "ee2de21ff75b2d1a32975887c216e26f8f219afdcd98f5e5ca9e1e6b833b02d3"
   },
+  "build_packages_20261205": {
+    "previous": "xz-libs-5.8.4-r0",
+    "rebuilt": "xz-libs-5.8.5-r0",
+    "file": {
+      "bytes": 1279,
+      "sha256": "c0b6411772244a500fcd322c470bbe580262e6e00db1d89c68d59532ff9a328d"
+    },
+    "scope": "Only the build package receipt changed. All 66 other legal and corresponding source files and the exact r32 BusyBox executable were byte-identical."
+  },
   "legal_source_files": {
     "corresponding-source/alpine-patches/0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch": {
       "bytes": 2187,

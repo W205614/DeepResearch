@@ -19,7 +19,17 @@ from scripts.go_native_database_transport_20261112 import prepare_database  # no
 REMOVED_PACKAGES = {'apk-tools', 'libapk', 'ssl_client', 'openssl', 'libcrypto3', 'libssl3', 'ca-certificates'}
 REMOVED_FILES = {'apk', 'ssl_client', 'openssl', 'libcrypto.so.3', 'libssl.so.3'}
 BUSYBOX_R32 = ROOT / 'deployment/security/backend-busybox-r32.json'
-BUSYBOX_R32_SHA256 = '48add610d3b1c25183922cbd6457d491404ed46afe06814771222b6741035781'
+BUSYBOX_R32_SHA256 = '50e349cafbac298997c5a03427043964dc67c2243b5acc906153137c6ab62084'
+
+
+def verify_legal_source(archive, current):
+    actual = busybox.archive_files(archive)
+    expected = current['legal_source_files']
+    package_receipt = 'metadata/build-packages.txt'
+    rebuilt_receipt = current['build_packages_20261205']['file']
+    if actual.get(package_receipt) == rebuilt_receipt:
+        expected = {**expected, package_receipt: rebuilt_receipt}
+    busybox.require(actual == expected, 'Backend BusyBox legal and source closure differs')
 
 
 def verify_full_inventory(container, report, sbom, profile, output):
@@ -65,8 +75,7 @@ def verify_full_inventory(container, report, sbom, profile, output):
     busybox.require(busybox.link_target(shell) == '/bin/busybox', 'Backend shell does not use the fixed BusyBox')
     archive = native.run(['docker', 'cp', container + ':' + busybox.LEGAL_ROOT + '/.', '-'])
     (output / 'legal-source.tar').write_bytes(archive)
-    expected = current['legal_source_files']
-    busybox.require(busybox.archive_files(archive) == expected, 'Backend BusyBox legal and source closure differs')
+    verify_legal_source(archive, current)
 
     findings = Counter((row['vulnerability']['id'], row['artifact']['name'], row['artifact']['version'],
                         row['artifact']['type'], row['vulnerability']['severity'], row['vulnerability']['namespace'])
