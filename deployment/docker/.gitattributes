@@ -5,3 +5,6 @@ Dockerfile.grafana-20261114.dockerignore text eol=lf
 
 Dockerfile.minio-otel-20261115 text eol=lf
 Dockerfile.minio-otel-20261115.dockerignore -text -eol whitespace=cr-at-eol
+
+Dockerfile.milvus-native-20261205 text eol=lf
+Dockerfile.milvus-noble-20261122 text eol=lf
