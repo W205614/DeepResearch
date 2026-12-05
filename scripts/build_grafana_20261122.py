@@ -1,4 +1,4 @@
-"""Build Grafana 13.2.6 with the thirteen verified bundled backends."""
+"""Build Grafana 13.2.7 with the thirteen verified bundled backends."""
 from __future__ import annotations
 
 import argparse
@@ -21,18 +21,38 @@ from scripts.verify_grafana_source_archive_20261122 import verify as verify_sour
 IMAGE = 'deepresearch-grafana-source:20261122'
 PROFILE = 'grafana-source-20261122'
 DOCKERFILE = 'deployment/docker/Dockerfile.grafana-20261122'
-VERSION = '13.2.6'
-COMMIT = '45abbd2943cd6767cca037a5c554a6ec9c3fbf5e'
+VERSION = '13.2.7'
+COMMIT = '19c0190bc45d13529e1a986a20247c832d469895'
 SOURCE_URL = 'https://codeload.github.com/grafana/grafana/tar.gz/' + COMMIT
 MODULES = {
     'github.com/!azure/azure-sdk-for-go': 'v68.0.0+incompatible',
+    'github.com/!roaring!bitmap/roaring/v2': 'v2.14.5',
     'github.com/blevesearch/geo': 'v0.2.5',
+    'github.com/blevesearch/zapx/v11': 'v11.4.3',
+    'github.com/bwmarrin/snowflake': 'v0.3.0',
+    'github.com/cloudflare/circl': 'v1.6.5',
+    'github.com/dlmiddlecote/sqlstats': 'v1.0.2',
+    'github.com/fullstorydev/grpchan': 'v1.1.2',
+    'github.com/go-openapi/testify/enable/yaml/v2': 'v2.8.0',
+    'github.com/grafana/alerting': 'v0.0.0-20261006175250-7f02604ca93b',
+    'github.com/grafana/alerting/apps/historian': 'v0.0.0-20260729133334-340f1168af6c',
     'github.com/olekukonko/ll': 'v0.1.8',
+    'github.com/pressly/goose/v3': 'v3.29.0',
     'github.com/prometheus/prometheus': 'v0.313.0',
+    'github.com/thomaspoignant/go-feature-flag': 'v1.42.0',
+    'github.com/ua-parser/uap-go': 'v0.0.0-20251207011819-db9adb27a0b8',
+    'github.com/urfave/cli/v2': 'v2.27.7',
+    'github.com/youmark/pkcs8': 'v0.0.0-20240726163527-a2c0da244d78',
+    'go.opentelemetry.io/collector/pdata': 'v1.60.0',
+    'gocloud.dev': 'v0.45.0',
+    'google.golang.org/api': 'v0.288.0',
+    'google.golang.org/genproto': 'v0.0.0-20260519071638-aa98bba5eb94',
+    'google.golang.org/grpc': 'v1.84.0',
+    'k8s.io/client-go': 'v0.36.2',
 }
 MAIN = 'usr/share/grafana/bin/grafana'
-MAIN_SHA256 = '998198bfb1de216112259bbda8241b813d5b86af24f864d52e0cc94c16ecd8e3'
-EVIDENCE_PATH = 'usr/share/deepresearch/grafana-13.2.6-candidate/'
+MAIN_SHA256 = 'e274db3f8d17ede787f577553b49eca799486de7265f3f526a431cb752ddf1d9'
+EVIDENCE_PATH = 'usr/share/deepresearch/grafana-13.2.7-candidate/'
 EMPTY_LAYER = 'sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef'
 
 
@@ -43,9 +63,22 @@ def fetch_module(context, item):
     for ext in ('.info', '.mod', '.zip'):
         name = version + ext
         url = 'https://proxy.golang.org/' + quote(module, safe='/') + '/@v/' + name
-        subprocess.run(['curl', '--fail', '--location', '--proto', '=https', '--proto-redir', '=https',
-                        '--retry', '2', '--retry-all-errors', '--max-time', '180',
-                        '--silent', '--show-error', url, '--output', str(path / name)], check=True)
+        command = ['curl', '--fail', '--location', '--proto', '=https', '--proto-redir', '=https',
+                   '--max-time', '180', '--silent', '--show-error']
+        if ext != '.zip':
+            subprocess.run([*command, '--retry', '2', '--retry-all-errors',
+                            url, '--output', str(path / name)], check=True)
+            continue
+        # Large signed module transfers can close midstream. Retain the received
+        # prefix for HTTP resume. The readonly Go build verifies the module h1.
+        temporary = path / (name + '.partial')
+        for attempt in range(5):
+            result = subprocess.run([*command, '--continue-at', '-', url, '--output', str(temporary)], check=False)
+            if result.returncode == 0:
+                temporary.rename(path / name)
+                break
+            if attempt == 4 or result.returncode not in (18, 28, 35, 52, 56):
+                result.check_returncode()
 
 
 def prepare(output, source_archive, module_transport):
@@ -102,7 +135,7 @@ def verify_image(output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output-dir', type=Path, default=ROOT / '.cache/eval' / ('grafana-1326-' + uuid.uuid4().hex))
+    parser.add_argument('--output-dir', type=Path, default=ROOT / '.cache/eval' / ('grafana-1327-' + uuid.uuid4().hex))
     parser.add_argument('--source-archive', type=Path)
     parser.add_argument('--module-transport', type=Path)
     parser.add_argument('--no-build', action='store_true')

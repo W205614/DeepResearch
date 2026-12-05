@@ -41,7 +41,7 @@ python scripts/local.py stop
 
 ## 运行依赖如何获取
 
-`v0.1.11` 的源码启动器使用 `scripts/build_minio_alpine_20261121.py` 准备 `deepresearch-minio-alpine:20261121`，用 `scripts/build_milvus_legacy.py` 从固定 Ubuntu 快照取得三个原版 Jammy SASL 构建包并构建 `deepresearch-milvus-legacy:20261122`，并从固定的 Milvus 与 GCC 源码构建 `deepresearch-milvus-native:20261205`。Compose 使用两份本地输入组装 Milvus。编译器签名、补丁和依赖归档摘要见[原生构建锁定清单](../deployment/vendors/milvus/runtime-20261205/source.lock.json)。启用观测时，启动器还会准备 Grafana 的固定源码输入，并执行 `scripts/build_grafana_20261122.py`。使用公开应用镜像时，按 [v0.1.11 核心栈快速上手](../README.md#v0111-快速上手)准备运行依赖。
+`v0.1.11` 的源码启动器使用 `scripts/build_minio_alpine_20261121.py` 准备 `deepresearch-minio-alpine:20261121`，用 `scripts/build_milvus_legacy.py` 从固定 Ubuntu 快照取得三个原版 Jammy SASL 构建包并构建 `deepresearch-milvus-legacy:20261122`，并从固定的 Milvus 与 GCC 源码构建 `deepresearch-milvus-native:20261205`。Compose 使用两份本地输入组装 Milvus。编译器签名、补丁和依赖归档摘要见[原生构建锁定清单](../deployment/vendors/milvus/runtime-20261205/source.lock.json)。启用观测时，启动器还会执行 `scripts/build_grafana_20261122.py`，按固定的 Grafana 13.2.7 源码和同版前端构建。使用公开应用镜像时，按 [v0.1.11 核心栈快速上手](../README.md#v0111-快速上手)准备运行依赖。
 
 ### v0.1.4 及更早版本的依赖记录
 

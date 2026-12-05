@@ -1,4 +1,4 @@
-"""Enforce complete, unfiltered security checks for the Grafana 13.2.6 image."""
+"""Enforce complete, unfiltered security checks for the Grafana 13.2.7 image."""
 from __future__ import annotations
 
 import argparse
@@ -19,12 +19,12 @@ from scripts import go_lock_upgrade_20261122 as lock_upgrade  # noqa: E402
 from scripts.check_native_jvm import validate_source  # noqa: E402
 from scripts.go_stdlib_rebuild_20261112 import require  # noqa: E402
 
-EVIDENCE = ROOT / 'deployment/security/grafana-1326-20261122-security.json'
+EVIDENCE = ROOT / 'deployment/security/grafana-1327-20261205-security.json'
 BUSYBOX_SHA256 = '68dba7ae251db2ecca77e6ef405bf781111dc41f87c93c30205745fdbe2c697e'
 OPENPGP = 'golang.org/x/crypto/openpgp'
 OPENFGA = 'github.com/openfga/openfga'
-MAIN_NATIVE_SHA256 = 'd23b4cd72c15d5ef84908287c07337c562eb8d740254ad527818719f25cef447'
-MAIN_GRAPH_CONTENT_SHA256 = 'd8baf77397d0c58b7d951179c3e97716b7745bae41a6eaac8e8dc3e8b05d36ec'
+MAIN_NATIVE_SHA256 = '44efc6de1d0dec9eea6079044a6b2c23acfc720094884b82d44b45c585e0ede3'
+MAIN_GRAPH_CONTENT_SHA256 = '96c3f25ec4fcff1737be82fb5853bcdbabe64908e48a7c9e737511b10f287bc5'
 
 
 def verify_native(build_dir, receipt, findings, proof):
@@ -79,7 +79,9 @@ def verify_native(build_dir, receipt, findings, proof):
 
 def assess(args):
     proof = scans.read(EVIDENCE)
-    require(proof['schema'] == 'grafana-1326-exact-security-v1', 'Unexpected Grafana security review')
+    require(proof['schema'] == 'grafana-1327-exact-security-v1'
+            and proof['upstream']['version'] == runtime.VERSION and proof['upstream']['revision'] == runtime.COMMIT,
+            'Unexpected Grafana security review')
     receipt = scans.read(args.build_dir / 'build-receipt.json')
     inspection = scans.read(args.build_dir / 'image-inspect.json')
     trivy, grype, sbom = (scans.read(path) for path in (args.trivy, args.grype, args.sbom))
@@ -108,6 +110,8 @@ def assess(args):
             'Grafana native scanner controls changed')
     scans.bind_matches(grype, sbom)
     grype_rows = scans.grype_rows(grype)
+    require(not any(row['id'] == 'CVE-2026-88960' for row in [*trivy_rows, *grype_rows]),
+            'The Grafana upgrade must remove CVE-2026-88960 from the raw image scans')
     require(scans.row_counter(grype_rows) == scans.row_counter(proof['grype_findings']),
             'The exact Grafana Grype findings differ')
     require({row['id'] for row in grype_rows if row['package'] == 'github.com/grafana/tempo'}

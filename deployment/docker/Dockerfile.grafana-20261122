@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 FROM deepresearch-grafana-source:20261114 AS reviewed
-FROM grafana/grafana@sha256:1dd8c8bcad8e1e1993f13b2f2e172276a26d6aa51e725326bb43707339193944 AS upstream-release
+FROM grafana/grafana@sha256:6a18782a9a4b67d468f98775c0e8ef6074c1f9f6e2556c3e21f15f326d4bcd79 AS upstream-release
 FROM python:3.13.18-slim-bookworm@sha256:f3dac913ab53b78c64f26d5518fcd7043d5a1a46522d6a493b598c3ed12f62a6 AS python-tools
 FROM python-tools AS source-archive
 COPY --from=grafana-source /source.tar.gz /tmp/source.tar.gz
@@ -37,7 +37,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     && test "$(go list -mod=readonly -m -f '{{.Version}}' github.com/openfga/openfga)" = v1.23.0 \
     && go test -mod=readonly ./pkg/plugins/manager/signature -run TestMaintainerReviewedBackendIntegrity -count=1 \
     && go build -mod=readonly -buildvcs=false -trimpath \
-      -ldflags='-s -w -X main.version=13.2.6 -X main.commit=45abbd2943cd6767cca037a5c554a6ec9c3fbf5e -X main.buildBranch=maintainer-security-20261121' \
+      -ldflags='-s -w -X main.version=13.2.7 -X main.commit=19c0190bc45d13529e1a986a20247c832d469895 -X main.buildBranch=maintainer-security-20261121' \
       -o /out/grafana ./pkg/cmd/grafana \
     && go version -m -json /out/grafana > /out/native.json \
     && go list -mod=readonly -deps -json ./pkg/cmd/grafana > /out/main-graph.json \
@@ -57,7 +57,7 @@ RUN cp /bin/busybox /tmp/reviewed-busybox \
 COPY --from=upstream-release /usr/share/grafana/public/ /usr/share/grafana/public/
 COPY --from=upstream-release /usr/share/grafana/conf/defaults.ini /usr/share/grafana/conf/defaults.ini
 COPY --from=build /out/grafana /usr/share/grafana/bin/grafana
-COPY --from=build /out/native.json /out/main-graph.json /out/go.mod /out/go.sum /out/go.work /out/go.work.sum /generated/rebuild-provenance.json /usr/share/deepresearch/grafana-13.2.6-candidate/
+COPY --from=build /out/native.json /out/main-graph.json /out/go.mod /out/go.sum /out/go.work /out/go.work.sum /generated/rebuild-provenance.json /usr/share/deepresearch/grafana-13.2.7-candidate/
 
 FROM scratch
 COPY --from=runtime / /
@@ -66,8 +66,8 @@ ENV PATH=/usr/share/grafana/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bi
     GF_PATHS_LOGS=/var/log/grafana GF_PATHS_PLUGINS=/var/lib/grafana/plugins \
     GF_PATHS_PROVISIONING=/etc/grafana/provisioning
 LABEL org.opencontainers.image.source="https://github.com/grafana/grafana" \
-    org.opencontainers.image.version="13.2.6-source-maintenance-20261122" \
-    org.deepresearch.upstream.grafana_revision="45abbd2943cd6767cca037a5c554a6ec9c3fbf5e" \
+    org.opencontainers.image.version="13.2.7-source-maintenance-20261122" \
+    org.deepresearch.upstream.grafana_revision="19c0190bc45d13529e1a986a20247c832d469895" \
     org.deepresearch.binary-redistribution-approved="false"
 USER 472
 WORKDIR /usr/share/grafana

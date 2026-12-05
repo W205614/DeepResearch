@@ -8,7 +8,7 @@ import sys
 import tarfile
 
 
-TREE_SHA256 = '2d9a503adcce2c8d5037dbfcfef1a1b75402e6991d9947b6a65587f217ded570'
+TREE_SHA256 = '62337d470772f960dbb85e47513627aa7ff18504652bed43576e70c0d6a8a7e9'
 
 
 def tree_fingerprint(path):

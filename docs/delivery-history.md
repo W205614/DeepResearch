@@ -2,6 +2,12 @@
 
 这些记录描述对应日期的验收，不代表当前版本的自动验证结果。当前使用方法见 [README](../README.md)。
 
+## 2026-12-05 v0.1.11
+
+固定 MinIO 和 Milvus 的首次安装下载输入。Milvus 以 GCC 14.4.0 重建原生组件，RocksDB 和两个 Rust 构建使用同一份 Zstandard 1.6.0 共享库。OpenTelemetry Collector 使用 `golang.org/x/crypto v0.59.0`。
+
+观测模式使用 Grafana 13.2.7 修复 `CVE-2026-88960`，同时保留 OpenFGA 1.23.0 和 13 个已核验的内置后端。固定源码、镜像摘要与该版本的验收范围见版本页。[Grafana 公告](https://grafana.com/security/security-advisories/cve-2026-88960/) · [v0.1.11 版本页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.11)
+
 ## 2026-12-05 v0.1.10 发布制品复验
 
 正式源码 `ee3f8d53fbcf89e50d0c77752416261d75ad584e` 对应三个 Linux/amd64 应用摘要。该提交的 CI 4 项、Security 22 项和 Packages 发布均通过。三个发布摘要再次完成扫描，使用 2026-12-04 扫描库，结果与发布记录逐项一致。Agent 保留 89 条原始发现，沿用该制品既有的逐项适用性结论。Backend、Web 原始漏洞发现和三个应用的密钥发现均为 0。[发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10) · [CI](https://github.com/W205614/DeepResearch/actions/runs/47336020439) · [Security](https://github.com/W205614/DeepResearch/actions/runs/47336020592) · [Packages](https://github.com/W205614/DeepResearch/actions/runs/47347892188)
