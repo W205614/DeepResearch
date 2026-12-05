@@ -2,6 +2,14 @@
 
 这些记录描述对应日期的验收，不代表当前版本的自动验证结果。当前使用方法见 [README](../README.md)。
 
+## 2026-12-05 v0.1.10 发布制品复验
+
+正式源码 `ee3f8d53fbcf89e50d0c77752416261d75ad584e` 对应三个 Linux/amd64 应用摘要。该提交的 CI 4 项、Security 22 项和 Packages 发布均通过。三个发布摘要再次完成扫描，使用 2026-12-04 扫描库，结果与发布记录逐项一致。Agent 保留 89 条原始发现，沿用该制品既有的逐项适用性结论。Backend、Web 原始漏洞发现和三个应用的密钥发现均为 0。[发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10) · [CI](https://github.com/W205614/DeepResearch/actions/runs/47336020439) · [Security](https://github.com/W205614/DeepResearch/actions/runs/47336020592) · [Packages](https://github.com/W205614/DeepResearch/actions/runs/47347892188)
+
+用三个发布摘要，配合已验证的核心依赖镜像，在独立测试环境完成首次 OIDC 登录、合成资料上传和索引、真实嵌入检索、研究及报告读回。`gpt-6.1-sol` 6 次调用、`text-embedding-3-large` 2 次调用均返回 HTTP 200。报告三条结论获得支持，引用可定位到上传资料，原始问题已回答。资料未指明具体年月，报告质量标记为 `partial`。匿名访问工作区返回 HTTP 401。
+
+公开标签的原样安装曾在 MinIO 固定 Alpine 包下载阶段因传输截断失败。该结果与使用已验证核心依赖镜像的实测分别记录。[发布页的原样安装复验](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)
+
 ## 2026-11-12 真实模型复验与版本入口整理
 
 复用正式 `v0.1.3` 的同一 Agent/Backend/Web 镜像，在隔离环境完成真实官方模型与嵌入研究。常规问法结果为 `insufficient`，另一个明确表达约束的场景通过 1 个浏览器检查、0 跳过；研究状态 completed、2 条事实支持，但报告仍为 partial、`original_request_answered=false`。累计 23 次 HTTP（22 次 200、1 次 400），所有请求外发前完整上界累计预留 2.373213 USD，未超过本次新授权的 5 USD。失败、未知用量预留与原账本保留，不重新评价为全套通过。具体路径、费用边界、默认问法问题和真实截图见[本次验收](evidence/release-20261112/README.md)。

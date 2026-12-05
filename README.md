@@ -12,9 +12,9 @@
 
 ## v0.1.10 快速上手
 
-**前置条件。** 以下命令面向 Windows PowerShell 和 Docker Desktop 的 Linux/amd64 引擎。准备 Git、Python 3.11.5 至 3.13、uv 和支持 Compose v2 语法的 `docker compose`。首次安装需要联网下载并构建 Milvus、MinIO 等依赖。Docker 引擎需能访问镜像仓库、固定上游源码、Go 模块代理和 ClamAV 特征库。已有部署请沿用原项目名和覆盖文件，先核对[升级与恢复条件](docs/deployment-security-operations.md#现有数据升级)。正式发布的应用镜像平台为 Linux/amd64。[v0.1.10 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)
+**前置条件。** 以下命令面向 Windows PowerShell 和 Docker Desktop 的 Linux/amd64 引擎。准备 Git、Python 3.11.5 至 3.13、uv 和 Compose v2。首次安装需要联网下载并构建 Milvus、MinIO 等依赖。Docker 引擎需能访问镜像仓库、固定上游源码、Go 模块代理和 ClamAV 特征库。正式发布的镜像平台为 Linux/amd64。原生 arm64 和其他宿主系统的完整安装未验。已有部署请沿用原项目名和覆盖文件，先核对[升级与恢复条件](docs/deployment-security-operations.md#现有数据升级)。
 
-如果该标签尚未发布，请从[最新正式版本](https://github.com/W205614/DeepResearch/releases/latest)进入该标签的 README，再按其中的命令安装。
+三个公开镜像已匿名拉取并通过隔离核心冒烟。发布标签从空引擎原样安装时，MinIO 的固定 Alpine 构建包下载截断，安装未到达首次启动。当前安装状态及镜像摘要见 [v0.1.10 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)。
 
 1. **配置。** 检出发布标签并初始化本机配置。
 
@@ -26,7 +26,7 @@
 
 2. 在 `.env` 中填写 `LLM_API_KEY` 和 `EMBEDDING_API_KEY`。使用重排时填写 `RERANKER_API_KEY`，否则设置 `RERANKER_ENABLED=false`。初始化会生成其余服务凭据。
 
-3. **启动。** 在同一 PowerShell 会话逐条执行以下命令。首次启动时 ClamAV 还会下载病毒特征库。
+3. **启动。** 在同一 PowerShell 会话逐条执行以下命令，每条成功后再执行下一条。首次启动时 ClamAV 还会下载病毒特征库。
 
    ```powershell
    $env:DEEPRESEARCH_PACKAGE_VERSION = 'v0.1.10'
