@@ -1,4 +1,4 @@
-"""Build the frozen Jammy Milvus input using Ubuntu's immutable package snapshot."""
+"""Build the fixed Milvus inputs used by the Noble runtime recipe."""
 from pathlib import Path
 import hashlib
 import json
@@ -9,6 +9,9 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_RECIPE_SHA256 = '1d84d19b692bd043584c6792773eb2fd44f0c3effc682046b2cda24a1e3d2ee5'
 SOURCE_LOCK = ROOT / 'deployment/vendors/milvus/source.lock.json'
+NATIVE_LOCK = ROOT / 'deployment/vendors/milvus/runtime-20261205/source.lock.json'
+NATIVE_RECIPE = ROOT / 'deployment/docker/Dockerfile.milvus-native-20261205'
+NATIVE_IMAGE = 'deepresearch-milvus-native:20261205'
 SOURCE_ARCHIVE = 'source.tar.gz'
 VERSION = '2.1.27+dfsg2-3ubuntu1.2'
 ENCODED_VERSION = VERSION.replace('+', '%2B')
@@ -97,6 +100,38 @@ def prepare_packages(directory):
         pending.replace(package)
 
 
+def build_native(directory, source_directory):
+    lock = json.loads(NATIVE_LOCK.read_bytes())
+    for name, digest in lock['vendored_sha256'].items():
+        if not archive_matches(NATIVE_LOCK.parent / name, digest):
+            raise ValueError('Vendored Milvus compiler input differs from the lock: ' + name)
+    directory.mkdir(parents=True, exist_ok=True)
+    curl = 'curl.exe' if os.name == 'nt' else 'curl'
+    for name, record in lock['downloads'].items():
+        if Path(name).name != name or not record['url'].startswith('https://'):
+            raise ValueError('Invalid Milvus native input: ' + name)
+        archive = directory / name
+        if archive.is_file() and archive_matches(archive, record['sha256']):
+            continue
+        with TemporaryDirectory(dir=directory.parent) as scratch:
+            pending = Path(scratch) / name
+            for _ in range(3):
+                result = subprocess.run([curl, '--fail', '--location', '--proto', '=https',
+                                         '--proto-redir', '=https', '--continue-at', '-',
+                                         '--connect-timeout', '20', '--max-time', '150',
+                                         '--silent', '--show-error', '--output', str(pending), record['url']])
+                if pending.is_file() and archive_matches(pending, record['sha256']):
+                    pending.replace(archive)
+                    break
+            else:
+                result.check_returncode()
+                raise ValueError('Downloaded Milvus native input SHA-256 differs: ' + name)
+    subprocess.run(['docker', 'build', '--platform', 'linux/amd64', '-f', str(NATIVE_RECIPE),
+                    '--build-context', f'milvus-source={source_directory}',
+                    '--build-context', f'milvus-native-inputs={directory}',
+                    '-t', NATIVE_IMAGE, '.'], cwd=ROOT, check=True)
+
+
 def main():
     source = json.loads(SOURCE_LOCK.read_bytes())['source']['source.json']
     output = ROOT / '.cache/eval/milvus-legacy-snapshot/Dockerfile'
@@ -110,6 +145,7 @@ def main():
                     '--build-context', f'milvus-source={source_directory}',
                     '--build-context', f'milvus-sasl-packages={packages}',
                     '-t', 'deepresearch-milvus-legacy:20261122', '.'], cwd=ROOT, check=True)
+    build_native(output.parent / 'native-inputs', source_directory)
 
 
 if __name__ == '__main__':

@@ -6,20 +6,20 @@
 
 正式交付状态、镜像和最终验收以[最新版本页](https://github.com/W205614/DeepResearch/releases/latest)为准。下文带日期的验证段落保留提交时的阶段记录；后续版本不会改写旧失败或旧截图。
 
-- 部署：[v0.1.10 快速上手](#v0110-快速上手) · [选择启动方式](#选择启动方式) · [v0.1.10 镜像摘要与部署说明](docs/container-packages.md#v0110-启动入口)。
+- 部署：[v0.1.11 快速上手](#v0111-快速上手) · [选择启动方式](#选择启动方式) · [v0.1.11 镜像摘要与部署说明](docs/container-packages.md#v0111-启动入口)。
 - 理解项目：[架构与目录](#架构与目录) · [源码调用路径](docs/project-structure.md) · [Java／Python 职责](docs/java-python-ownership.md)。
 - 维护：[贡献指南](CONTRIBUTING.md) · [升级与恢复](docs/deployment-security-operations.md) · [安全报告](SECURITY.md)。
 
-## v0.1.10 快速上手
+## v0.1.11 快速上手
 
 **前置条件。** 以下命令面向 Windows PowerShell 和 Docker Desktop 的 Linux/amd64 引擎。准备 Git、Python 3.11.5 至 3.13、uv 和 Compose v2。首次安装需要联网下载并构建 Milvus、MinIO 等依赖。Docker 引擎需能访问镜像仓库、固定上游源码、Go 模块代理和 ClamAV 特征库。正式发布的镜像平台为 Linux/amd64。原生 arm64 和其他宿主系统的完整安装未验。已有部署请沿用原项目名和覆盖文件，先核对[升级与恢复条件](docs/deployment-security-operations.md#现有数据升级)。
 
-三个公开镜像已匿名拉取并通过隔离核心冒烟。发布标签从空引擎原样安装时，MinIO 的固定 Alpine 构建包下载截断，安装未到达首次启动。下方常见问题中的后续下载修复已单独通过启动和首次业务验收。当前安装状态及镜像摘要见 [v0.1.10 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)。
+三个应用镜像的摘要和安装验证范围见 [v0.1.11 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.11)。首次构建 Milvus 时，安装脚本还会构建 GCC 14.4.0 运行库和 Milvus 的 C++ 依赖。安装期间可通过 Docker 构建输出查看进度。
 
 1. **配置。** 检出发布标签并初始化本机配置。
 
    ```powershell
-   git clone --config core.autocrlf=false --branch v0.1.10 https://github.com/W205614/DeepResearch.git
+   git clone --config core.autocrlf=false --branch v0.1.11 https://github.com/W205614/DeepResearch.git
    cd DeepResearch
    python scripts/local.py init
    ```
@@ -29,7 +29,7 @@
 3. **启动。** 在同一 PowerShell 会话逐条执行以下命令，每条成功后再执行下一条。首次启动时 ClamAV 还会下载病毒特征库。
 
    ```powershell
-   $env:DEEPRESEARCH_PACKAGE_VERSION = 'v0.1.10'
+   $env:DEEPRESEARCH_PACKAGE_VERSION = 'v0.1.11'
    $composeFiles = @('-f', 'compose.yaml', '-f', 'deployment/compose/compose.core.yaml', '-f', 'deployment/compose/compose.packages.yaml')
    python scripts/local.py check --compose-file deployment/compose/compose.packages.yaml
    uv run --frozen --no-dev python scripts/build_minio_alpine_20261121.py
@@ -39,20 +39,13 @@
    docker compose @composeFiles up -d --no-build --wait --wait-timeout 600
    ```
 
-   从源码重建应用时，完成前两步后运行 `uv run --frozen --no-dev python scripts/local.py start`。启动器会准备依赖并构建核心栈。镜像标签对应的三个固定摘要可在发布页核对。[v0.1.10 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)
+   从源码重建应用时，完成前两步后运行 `uv run --frozen --no-dev python scripts/local.py start`。启动器会准备依赖并构建核心栈。
 
 4. **访问。** 工作台在 `http://localhost:8080`，默认 Keycloak 管理台在 `http://localhost:8180/admin`。
 
 5. **首次使用。** 注册或登录业务账号，创建个人空间并[发起第一条研究](#启动后的第一条研究)。
 
 6. **常见问题。** 镜像路线用 `docker compose @composeFiles ps` 检查状态，用 `docker compose @composeFiles stop --timeout 60` 暂停。源码路线用 `python scripts/local.py stop` 暂停。两种方式都会保留配置和数据卷。若 Docker 报 `all predefined address pools have been fully subnetted`，用 `docker network ls` 和 `docker network inspect` 核对当前网段，为本项目单独配置未使用的网段。若在构建或 ClamAV 首次下载时出现 `unexpected EOF`，检查 Docker 引擎访问对应源站的网络，再从失败步骤继续。[开发、测试与排错](#开发测试与排错)
-
-   若 `v0.1.10` 的 MinIO 固定包或 Milvus 源码归档反复截断，可在全新检出目录切到已验证的下载修复，再从配置步骤继续。依赖构建使用该提交，应用镜像继续使用 `v0.1.10`。独立 Linux/amd64 引擎中的复验覆盖依赖构建、镜像匿名拉取、注册与 OIDC 登录、创建并读回工作区和研究会话。记录对应当时的 Milvus 配方。[下载修复](https://github.com/W205614/DeepResearch/commit/e169dd6c726bd3608cb3e90a22c9b67ec86a2bab)
-
-   ```powershell
-   git fetch origin main
-   git switch --detach e169dd6c726bd3608cb3e90a22c9b67ec86a2bab
-   ```
 
 ## 可以做什么
 
@@ -178,11 +171,11 @@ Java 管理公开接口、权限、任务准入、Outbox 和正式报告。Pytho
 
 | 目的 | 来源与入口 | 需要的工具 |
 | --- | --- | --- |
-| 获取预构建应用镜像 | [v0.1.10 快速上手](#v0110-快速上手)，应用镜像的身份见[发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10) | Git、Python 3.11.5 至 3.13、uv、Docker Linux/amd64、Compose v2 |
-| 从固定源码构建 | 检出 `v0.1.10` 并使用[快速上手](#v0110-快速上手)末尾的源码启动命令 | 同上，Java 和 Node 由 Docker 构建 |
+| 获取预构建应用镜像 | [v0.1.11 快速上手](#v0111-快速上手)，应用镜像的身份见[发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.11) | Git、Python 3.11.5 至 3.13、uv、Docker Linux/amd64、Compose v2 |
+| 从固定源码构建 | 检出 `v0.1.11` 并使用[快速上手](#v0111-快速上手)中的源码启动命令 | 同上，Java 和 Node 由 Docker 构建 |
 | 修改当前开发源码 | `main` + Python 容器热更新，或独立组件开发检查；[开发指南](CONTRIBUTING.md#开发环境) | 完整开发检查另需 Python／uv、JDK 21／Maven、Node.js 22／npm |
 
-使用 `v0.1.10` 的三个公开应用镜像时，首次安装仍需联网构建 MinIO 与 Milvus。完整观测栈另需准备 Grafana。依赖的固定输入和构建方式见[依赖获取说明](docs/source-release.md#运行依赖如何获取)。当前交付平台为 Linux/amd64，Windows 使用 Docker Desktop 的 Linux 容器。网络下载、外部账号和模型调用额度由使用者准备。
+使用 `v0.1.11` 的三个公开应用镜像时，首次安装仍需联网构建 MinIO 与 Milvus。完整观测栈另需准备 Grafana。依赖的固定输入和构建方式见[依赖获取说明](docs/source-release.md#运行依赖如何获取)。当前交付平台为 Linux/amd64，Windows 使用 Docker Desktop 的 Linux 容器。网络下载、外部账号和模型调用额度由使用者准备。
 
 从 `main` 构建时，`scripts/local.py start` 会先准备固定的 Silo 和 mcli，再构建 Alpine 存储镜像。日常 Compose 沿用 `/minio_data` 挂载，隔离组件测试使用 `/data`。Agent 从固定输入重新编译 glibc、libstdc++ 和 OpenSSL，[源码锁](deployment/vendors/agent-native-20261122/source.lock.json)记录归档摘要和补丁来源。Security 会用原始扫描的全部严重级别检查实际运行镜像。公开应用镜像按各版本页提供。
 
@@ -220,6 +213,7 @@ Java 管理公开接口、权限、任务准入、Outbox 和正式报告。Pytho
 
 | 对象 | 固定来源 | 获取与对应材料 |
 | --- | --- | --- |
+| `v0.1.11` | 修复依赖下载、Collector 加密库和 Milvus 原生依赖 | [版本页与应用镜像摘要](https://github.com/W205614/DeepResearch/releases/tag/v0.1.11) |
 | `v0.1.10` | 逐题取证、冲突和版本核验、定向补查与异人反馈 | [版本页与应用镜像摘要](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10) |
 | `v0.1.9` | Temurin 21.0.13.1+2、FastAPI 0.163.2、PostgreSQL 17.12 | [版本页与应用镜像摘要](https://github.com/W205614/DeepResearch/releases/tag/v0.1.9) |
 | 历史 `v0.1.8` | 源码与镜像分发来源 `9ea416dbfdc03d02984351353d9349892c484510` | [Release 与精确 digest](https://github.com/W205614/DeepResearch/releases/tag/v0.1.8) · [CI 4 项成功](https://github.com/W205614/DeepResearch/actions/runs/45959319200) · [Security 22 项成功](https://github.com/W205614/DeepResearch/actions/runs/45959319211) · [Packages 发布成功](https://github.com/W205614/DeepResearch/actions/runs/45965471588) |

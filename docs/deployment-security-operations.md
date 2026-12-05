@@ -4,7 +4,7 @@
 
 ## 固定镜像与安全判定
 
-新安装按 [v0.1.10 快速上手](../README.md#v0110-快速上手)操作。三个应用镜像的固定摘要、发布检查和首次安装的验证边界见 [v0.1.10 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)。完整观测栈的依赖准备见[源码启动说明](source-release.md#运行依赖如何获取)。
+新安装按 [v0.1.11 快速上手](../README.md#v0111-快速上手)操作。三个应用镜像的固定摘要、发布检查和首次安装的验证边界见 [v0.1.11 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.11)。完整观测栈的依赖准备见[源码启动说明](source-release.md#运行依赖如何获取)。
 
 ### 历史镜像基线
 

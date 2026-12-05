@@ -1,0 +1,32 @@
+{
+  "gcc_version": "14.4.0",
+  "gcc_signer_fingerprint": "D3A93CAD751C2AF4F8C7AD516C35B99309B5FA62",
+  "debian_security_package": "14.4.0-6",
+  "linux_amd64_native_builder": "milvusdb/milvus-env@sha256:46786e61911aff3f4d0e1e49c0181112a52790f6a9dffa5229340e1e33f80fee",
+  "downloads": {
+    "gcc-14.4.0.tar.xz": {
+      "url": "https://gcc.gnu.org/pub/gcc/releases/gcc-14.4.0/gcc-14.4.0.tar.xz",
+      "sha256": "752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9"
+    },
+    "gcc-14.4.0.tar.xz.sig": {
+      "url": "https://gcc.gnu.org/pub/gcc/releases/gcc-14.4.0/gcc-14.4.0.tar.xz.sig",
+      "sha256": "29c8798771c37fb13509dd06edfc16edefa78c262da5419ffa5621a41b130755"
+    },
+    "gcc-14_14.4.0-6.debian.tar.xz": {
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-14/gcc-14_14.4.0-6.debian.tar.xz",
+      "sha256": "0ebf379247f64b8166023e2262beaef52b79c0997dffb860f06327ed2289ba46"
+    },
+    "cmake-4.2.3-linux-x86_64.tar.gz": {
+      "url": "https://github.com/Kitware/CMake/releases/download/v4.2.3/cmake-4.2.3-linux-x86_64.tar.gz",
+      "sha256": "5bb505d5e0cca0480a330f7f27ccf52c2b8b5214c5bba97df08899f5ef650c23"
+    },
+    "boost_1_83_0.tar.bz2": {
+      "url": "https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.bz2",
+      "sha256": "6478edfe2f3305127cffe8caf73ea0176c53769f4bf1585be237eb30798c3b8e"
+    }
+  },
+  "vendored_sha256": {
+    "gcc-release-key.asc": "c9f8857fc834b0c575e3839fa5d1369e4f87beb2abc725d5e44215427fc9931b",
+    "gcc14-libstdcxx-security.patch": "5bd403d98797bec65f9fd1b07e7fa351ece8ae353e393eb8dd698192641972c8"
+  }
+}

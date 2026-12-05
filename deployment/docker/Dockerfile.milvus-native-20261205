@@ -1,0 +1,95 @@
+# syntax=docker/dockerfile:1.7
+FROM ubuntu:24.04@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a AS compiler
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential linux-libc-dev bison gawk python3 texinfo gpg gpgv curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends file flex libgmp-dev libmpfr-dev libmpc-dev zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+ENV SOURCE_DATE_EPOCH=1796169600 LC_ALL=C TZ=UTC
+WORKDIR /downloads
+COPY --from=milvus-native-inputs /gcc-14.4.0.tar.xz /gcc-14.4.0.tar.xz.sig /gcc-14_14.4.0-6.debian.tar.xz ./
+COPY deployment/vendors/milvus/runtime-20261205/gcc-release-key.asc deployment/vendors/milvus/runtime-20261205/gcc14-libstdcxx-security.patch ./
+RUN printf '%s\n' \
+      '0ebf379247f64b8166023e2262beaef52b79c0997dffb860f06327ed2289ba46  gcc-14_14.4.0-6.debian.tar.xz' \
+      '5bd403d98797bec65f9fd1b07e7fa351ece8ae353e393eb8dd698192641972c8  gcc14-libstdcxx-security.patch' \
+      | sha256sum -c - \
+    && mkdir /source /gnupg \
+    && chmod 0700 /gnupg \
+    && gpg --homedir /gnupg --batch --dearmor --output /gnupg/gcc.gpg gcc-release-key.asc \
+    && gpgv --homedir /gnupg --keyring /gnupg/gcc.gpg --status-fd 1 gcc-14.4.0.tar.xz.sig gcc-14.4.0.tar.xz > gcc-signature.txt \
+    && grep -F '[GNUPG:] VALIDSIG D3A93CAD751C2AF4F8C7AD516C35B99309B5FA62 ' gcc-signature.txt \
+    && tar -xJf gcc-14.4.0.tar.xz -C /source --strip-components=1 \
+    && tar -xf gcc-14_14.4.0-6.debian.tar.xz debian/patches/pr118099.diff debian/changelog \
+    && patch --batch --forward --fuzz=0 -p2 -d /source < gcc14-libstdcxx-security.patch \
+    && patch --batch --forward --fuzz=0 -p2 -d /source < debian/patches/pr118099.diff
+WORKDIR /build
+RUN /source/configure --prefix=/opt/deepresearch/gcc-14 --enable-languages=c,c++ \
+      --disable-bootstrap --disable-multilib --disable-nls --disable-analyzer --disable-libsanitizer \
+      --disable-libquadmath --disable-libvtv --enable-threads=posix --with-system-zlib
+RUN make -j6 all-gcc all-target-libgcc all-target-libstdc++-v3 all-target-libgomp all-target-libatomic \
+    && make install-gcc install-target-libgcc install-target-libstdc++-v3 install-target-libgomp install-target-libatomic DESTDIR=/out \
+    && test "$(/out/opt/deepresearch/gcc-14/bin/gcc -dumpfullversion)" = 14.4.0 \
+    && mkdir -p /out/usr/share/doc/deepresearch/gcc-14 \
+    && cp /downloads/gcc-signature.txt /downloads/debian/changelog /source/COPYING3 /source/COPYING.RUNTIME /out/usr/share/doc/deepresearch/gcc-14/
+
+FROM milvusdb/milvus-env@sha256:46786e61911aff3f4d0e1e49c0181112a52790f6a9dffa5229340e1e33f80fee AS native
+USER root
+COPY --from=compiler /out/opt/deepresearch/gcc-14/ /opt/deepresearch/gcc-14/
+ENV PATH=/opt/deepresearch/gcc-14/bin:/root/.cargo/bin:/usr/local/go/bin:$PATH
+ENV CC=/opt/deepresearch/gcc-14/bin/gcc CXX=/opt/deepresearch/gcc-14/bin/g++ CONAN_HOME=/root/.conan2-deepresearch
+ENV GOPROXY="https://proxy.golang.org|https://goproxy.cn|direct" GOSUMDB=sum.golang.org
+RUN printf '%s\n' /opt/deepresearch/gcc-14/lib64 /opt/deepresearch/gcc-14/lib > /etc/ld.so.conf.d/deepresearch-gcc14.conf \
+    && ldconfig \
+    && test "$(gcc -dumpfullversion)" = 14.4.0 \
+    && test "$(g++ -print-file-name=libstdc++.so)" != libstdc++.so
+COPY --from=milvus-source /source.tar.gz /input/source.tar.gz
+RUN echo '1dd3a0ff960af532f04172b2aebdb9716b1244cad2fb81781b27641f67216cf9  /input/source.tar.gz' | sha256sum -c - \
+    && mkdir /source \
+    && tar -xzf /input/source.tar.gz -C /source --strip-components=1
+WORKDIR /source
+# Conan accepts the GCC major version. Only recipes are downloaded, so C++
+# packages used in these ELFs come from the patched compiler and headers.
+RUN sed -i 's/gcc -dumpversion/gcc -dumpversion | cut -d. -f1/; s/--index 0$/--index 0 --recipes-only/' scripts/3rdparty_build.sh \
+    && grep -F 'GCC_VERSION=`gcc -dumpversion | cut -d. -f1`' scripts/3rdparty_build.sh \
+    && grep -F -- '--index 0 --recipes-only' scripts/3rdparty_build.sh \
+    && sed -i '/"openssl\/\*\:shared"\: True,/a\        "zstd/*:shared": True,' internal/core/conanfile.py \
+    && test "$(grep -Fc '"zstd/*:shared": True,' internal/core/conanfile.py)" -eq 1 \
+    && test "$(grep -Fc 'zstd::libzstd_static' internal/core/src/CMakeLists.txt)" -eq 1 \
+    && sed -i 's/zstd::libzstd_static/zstd::libzstd_shared/' internal/core/src/CMakeLists.txt
+COPY --from=milvus-native-inputs /cmake-4.2.3-linux-x86_64.tar.gz /boost_1_83_0.tar.bz2 /verified/
+RUN --mount=type=cache,id=dr-v0110-native-conan,target=/root/.conan2-deepresearch,sharing=locked \
+    --mount=type=cache,id=dr-v0110-native-go,target=/go/pkg/mod,sharing=locked \
+    --mount=type=cache,id=deepresearch-milvus-20261205-cargo-registry,target=/root/.cargo/registry,sharing=locked \
+    --mount=type=cache,id=deepresearch-milvus-20261205-cargo-git,target=/root/.cargo/git,sharing=locked \
+    mkdir -p "$CONAN_HOME/deepresearch-verified-source-cache/s" \
+    && printf 'core.sources:download_cache=%s\n' "$CONAN_HOME/deepresearch-verified-source-cache" > "$CONAN_HOME/global.conf" \
+    && for file in \
+      '5bb505d5e0cca0480a330f7f27ccf52c2b8b5214c5bba97df08899f5ef650c23  cmake-4.2.3-linux-x86_64.tar.gz' \
+      '6478edfe2f3305127cffe8caf73ea0176c53769f4bf1585be237eb30798c3b8e  boost_1_83_0.tar.bz2'; do \
+        digest="${file%% *}"; name="${file##* }"; \
+        echo "$digest  /verified/$name" | sha256sum -c - || exit; \
+        cp "/verified/$name" "$CONAN_HOME/deepresearch-verified-source-cache/s/$digest" || exit; \
+      done \
+    && conan remote update conancenter --recipes-only \
+    && { jobs=4 GOMAXPROCS=4 make GIT_COMMIT=328df0cd2f323c2d3c50cef91bfc9f2c412bcb09 build-cpp > /tmp/milvus-native-build.log 2>&1; \
+         status=$?; tail -n 180 /tmp/milvus-native-build.log; exit "$status"; }
+RUN test -f internal/core/output/lib/libmilvus_core.so \
+    && mkdir -p /runtime/usr/lib/x86_64-linux-gnu \
+    && for library in libgcc_s.so.1 libstdc++.so.6 libgomp.so.1 libatomic.so.1; do \
+        source="$(realpath "$(g++ -print-file-name="$library")")"; \
+        case "$source" in /opt/deepresearch/gcc-14/*) ;; *) exit 1;; esac; \
+        install -m0755 "$source" "/runtime/usr/lib/x86_64-linux-gnu/$library" || exit; \
+      done
+RUN mkdir -p /runtime/usr/share/deepresearch \
+    && rocksdb=/source/internal/core/output/lib/librocksdb.so.6 \
+    && readelf -d "$rocksdb" > /runtime/usr/share/deepresearch/milvus-rocksdb-dynamic.txt \
+    && grep -F 'Shared library: [libzstd.so.1]' /runtime/usr/share/deepresearch/milvus-rocksdb-dynamic.txt \
+    && nm -D --defined-only "$rocksdb" > /runtime/usr/share/deepresearch/milvus-rocksdb-exports.txt \
+    && ! grep -F ' ZSTD_versionNumber' /runtime/usr/share/deepresearch/milvus-rocksdb-exports.txt \
+    && sha256sum "$rocksdb" > /runtime/usr/share/deepresearch/milvus-rocksdb-build.sha256
+
+FROM scratch
+COPY --from=native /runtime/ /
+COPY --from=native /source/internal/core/output/lib/ /milvus/lib/
+COPY --from=compiler /out/usr/share/doc/deepresearch/gcc-14/ /usr/share/doc/deepresearch/gcc-14/

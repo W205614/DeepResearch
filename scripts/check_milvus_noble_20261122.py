@@ -11,13 +11,35 @@ from scripts.go_stdlib_rebuild_20261112 import require
 
 
 NOBLE_RECIPE = 'deployment/docker/Dockerfile.milvus-noble-20261122'
-NOBLE_RECIPE_SHA256 = 'b2838913d6ae5e0d6dd4f77d81cb893fc9ff2867c96bbb79f79e6d1d6c5f6d1d'
+NOBLE_RECIPE_SHA256 = '1b5a8295bb7ed48a9e0443d0063b38130bd14042c0d224d663af59003a82f296'
+NATIVE_RECIPE = 'deployment/docker/Dockerfile.milvus-native-20261205'
+NATIVE_RECIPE_SHA256 = 'c1e9c7ea5804f996b218f899d40d374687a54ce9d8a5a9f1cba472a053e6b27f'
+NATIVE_SOURCE_DIR = 'deployment/vendors/milvus/runtime-20261205'
+NATIVE_STAGE_SHA256 = 'd4150d791387cd02cf9cbfa96211d8731e1c8ba65f681048554ad2070b485398'
+GCC_SIGNER = b'[GNUPG:] VALIDSIG D3A93CAD751C2AF4F8C7AD516C35B99309B5FA62 '
 CURL_SHA256 = '87a27363c9be038b49b6121dea98b5b6c86b2cb36ee14d3f2185ff2a840481bb'
 SIGNER = b'VALIDSIG C4493CB739F4A89F9852CBC20CBA08575F8372DF '
 OPENSSL_SIGNER = b'B146647E45A7B33947AB226B2A2C87D161692D40'
 EMPTY_LAYER = 'sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef'
 OS_INVENTORY_SHA256 = '72b5ec9e12df28706597b445ccc0f9851747aede9b3f692037c013133d010a72'
 LIB_PATH = 'usr/lib/x86_64-linux-gnu'
+GCC_RUNTIME_SHA256 = {
+    f'{LIB_PATH}/libgcc_s.so.1': '6c8bc82d696fc13fa2ded74ff870ec5c650338f56797711911d120bf7ab3242c',
+    f'{LIB_PATH}/libstdc++.so.6': '74a469bb7866fd5b27fbad2adfdb349b4efccbdb3e451d13cfc510f2e711fba7',
+    f'{LIB_PATH}/libgomp.so.1': '7f1f1640d8fa3d6deb9b76746335b7e89dbc0700a2f7252159ae6c338864f1f1',
+    f'{LIB_PATH}/libatomic.so.1': '20d4e56d66ec1a3d88421a658de8e2a9792913cfa1bbc7fd9f2a2f92029e6d21',
+}
+SUPERSEDED_CPP_SHA256 = {
+    '14a0082f5ef92c9ce3a93391fcdead53be9e974eba76982dd4206a742ec0575b',  # libfolly
+    '6f85ddc9eed69aeef08ef12ef6e70ffcb8ec6df69c358d174c6bfabb05b30665',  # libgrpc
+    '4392bb4c0e7dfba6e0e5db8c3f4744cdbdad6a759b3c6ca5b71d8ea1d5286248',  # libgrpc_unsecure
+    '9e343885a2c1ac545d7b5c4479059d4ad8b315a3d8e049f0010b6f1a478dc462',  # libknowhere
+    '3bf7868498dabccc1d4c243dd602c0fcf4dc397a729bc2316095ca54c8950c97',  # libmilvus-common
+    'da09040351490e96c22d10616d8e48d2a1186b833d3e9d4b9af85c994d6bcfe9',  # libmilvus-storage
+    'ecd7f14901b22ba518592c2fbc3db49438b71f42bc25760f9905802210545aac',  # libmilvus_core
+    '681f5ec0274ef3ced8fdb093756b9e03616aaf8019504963613bd78d4d3567fa',  # libprotobuf
+    'b94dc2c6e192fe7c205065a57f5a6fa74cf819bd845df8dff57087819fc799e3',  # librocksdb
+}
 NATIVE_PATHS = {
     'usr/bin/openssl',
     *(f'{LIB_PATH}/{name}' for name in (
@@ -48,6 +70,11 @@ OS_FINDINGS = {
        for advisory in ('CVE-2026-107493', 'CVE-2026-107496', 'CVE-2026-121482', 'CVE-2026-84786')},
     ('CVE-2026-124851', 'libzstd1', '1.5.5+dfsg2-2build1.1', 'MEDIUM', 'affected', ''):
         'FIXED_IN_VERIFIED_MILVUS_ZSTD_BUILD',
+    # Ubuntu package records remain independent of the replaced ELF payloads.
+    **{(advisory, package, '14.2.0-4ubuntu2~24.04.1', 'MEDIUM', 'affected', ''):
+       'FIXED_IN_VERIFIED_MILVUS_GCC_BUILD' for package in ('gcc-14-base', 'libgcc-s1', 'libatomic1', 'libgomp1', 'libstdc++6')
+       for advisory in ('CVE-2026-102010', 'CVE-2026-114690', 'CVE-2026-114691',
+                        'CVE-2026-115455', 'CVE-2026-115456', 'CVE-2026-125709')},
 }
 
 
@@ -78,8 +105,45 @@ def verify_native_libraries(archive, rows, elf_paths):
             'A superseded Milvus loader, OpenSSL provider or Zstandard library remains reachable')
 
 
+def verify_rebuilt_cpp_libraries(archive, rows, elf_paths):
+    documentation = 'usr/share/doc/deepresearch/gcc-14'
+    signature = archive.extractfile(f'{documentation}/gcc-signature.txt').read()
+    lock = legacy.ROOT / NATIVE_SOURCE_DIR / 'source.lock.json'
+    require(GCC_SIGNER in signature and b'BADSIG' not in signature
+            and archive.extractfile(f'{documentation}/source.lock.json').read() == lock.read_bytes(),
+            'GCC 14.4.0 build source identity differs')
+    observed = archive.extractfile('usr/share/deepresearch/milvus-gcc-payload.sha256').read().decode('ascii')
+    recorded = {path.removeprefix('/'): digest for digest, path in (line.split('  ', 1) for line in observed.splitlines())}
+    require(recorded == GCC_RUNTIME_SHA256 and all(path in elf_paths and rows[path]['sha256'] == digest
+                                                  for path, digest in recorded.items()),
+            'GCC 14.4.0 receipt differs from installed runtime ELFs')
+    require(not SUPERSEDED_CPP_SHA256.intersection(row['sha256'] for row in elf_paths.values()),
+            'A superseded Milvus C++ ELF remains in the scanned payload')
+    native = archive.extractfile('usr/share/deepresearch/milvus-native-payload.sha256').read().decode('ascii')
+    files = {path.removeprefix('/'): digest for digest, path in (line.split('  ', 1) for line in native.splitlines())}
+    resolved = {name: legacy.resolve_owned_path('/milvus/lib/' + name, rows)['resolved_path']
+                for name in ('libmilvus_core.so', 'libmilvus-storage.so', 'libmilvus-common.so',
+                             'libknowhere.so', 'librocksdb.so.6', 'libgrpc.so', 'libprotobuf.so', 'libfolly.so')}
+    require(set(resolved.values()) <= files.keys()
+            and files.keys() == {path for path in elf_paths if path.startswith('milvus/lib/')
+                                 and path.count('/') == 2 and '.so' in path}
+            and all(rows[path]['sha256'] == digest for path, digest in files.items()),
+            'The Milvus C++ receipt differs from the complete installed shared library payload')
+    rocksdb = archive.extractfile('usr/share/deepresearch/milvus-rocksdb-build.sha256').read().decode('ascii').split()
+    needed = archive.extractfile('usr/share/deepresearch/milvus-rocksdb-dynamic.txt').read()
+    symbols = archive.extractfile('usr/share/deepresearch/milvus-rocksdb-exports.txt').read()
+    loader = archive.extractfile('usr/share/deepresearch/milvus-rocksdb-loader.txt').read()
+    require(rocksdb == [files[resolved['librocksdb.so.6']], '/source/internal/core/output/lib/librocksdb.so.6']
+            and b'Shared library: [libzstd.so.1]' in needed and b' ZSTD_versionNumber' not in symbols
+            and b'libzstd.so.1 =>' in loader and b'not found' not in loader and b'undefined symbol' not in loader
+            and legacy.resolve_owned_path('/milvus/lib/libzstd.so.1', rows)['resolved_path'] == f'{LIB_PATH}/libzstd.so.1.6.0',
+            'The installed RocksDB does not use the reviewed shared Zstandard runtime')
+
+
 def verify(facts, scan, rootfs):
     require(hashlib.sha256((legacy.ROOT / NOBLE_RECIPE).read_bytes()).hexdigest() == NOBLE_RECIPE_SHA256
+            and hashlib.sha256((legacy.ROOT / NATIVE_RECIPE).read_bytes()).hexdigest() == NATIVE_RECIPE_SHA256
+            and hashlib.sha256((legacy.ROOT / NATIVE_SOURCE_DIR / 'stage-native.sh').read_bytes()).hexdigest() == NATIVE_STAGE_SHA256
             and hashlib.sha256((legacy.ROOT / 'Dockerfile.milvus').read_bytes()).hexdigest() == LEGACY_RECIPE_SHA256,
             'The reviewed Noble runtime recipe or retained Milvus application build changed')
     payload = legacy.collect_payload(rootfs, facts['runtime_manifest'], scan)
@@ -124,4 +188,5 @@ def verify(facts, scan, rootfs):
         signature = archive.extractfile('opt/milvus-krb5/lib/kerberos-signature.txt').read()
         require(SIGNER in signature and b'BADSIG' not in signature, 'Milvus Kerberos release signature is missing')
         verify_native_libraries(archive, rows, payload['complete_elf_payload'])
+        verify_rebuilt_cpp_libraries(archive, rows, payload['complete_elf_payload'])
     return {key: {'disposition': reason} for key, reason in OS_FINDINGS.items()}

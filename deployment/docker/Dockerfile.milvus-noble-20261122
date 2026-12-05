@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1.7
 FROM deepresearch-milvus-legacy:20261122 AS legacy-milvus
+FROM deepresearch-milvus-native:20261205 AS rebuilt-native
 FROM deepresearch-minio-alpine:20261121 AS health-client
 FROM ubuntu:24.04@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a AS native-toolchain
 RUN apt-get update \
@@ -175,6 +176,14 @@ RUN echo '87a27363c9be038b49b6121dea98b5b6c86b2cb36ee14d3f2185ff2a840481bb  /usr
          /usr/lib/x86_64-linux-gnu/ossl-modules/{legacy,fips}.so \
          > /usr/share/deepresearch/milvus-runtime-libs.sha256 \
     && install -d -o 999 -g 999 -m 0755 /var/lib/milvus
+
+COPY --from=rebuilt-native /milvus/lib/ /incoming-native/
+COPY --from=rebuilt-native /usr/lib/x86_64-linux-gnu/ /incoming-gcc/
+COPY --from=rebuilt-native /usr/share/doc/deepresearch/gcc-14/ /usr/share/doc/deepresearch/gcc-14/
+COPY --from=rebuilt-native /usr/share/deepresearch/milvus-rocksdb-dynamic.txt /usr/share/deepresearch/milvus-rocksdb-exports.txt /usr/share/deepresearch/milvus-rocksdb-build.sha256 /usr/share/deepresearch/
+COPY deployment/vendors/milvus/runtime-20261205/source.lock.json /usr/share/doc/deepresearch/gcc-14/source.lock.json
+RUN --mount=type=bind,source=deployment/vendors/milvus/runtime-20261205/stage-native.sh,target=/stage-native.sh,readonly \
+    bash /stage-native.sh
 
 FROM scratch
 COPY --from=noble-runtime / /
