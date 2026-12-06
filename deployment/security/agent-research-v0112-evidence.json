@@ -1,0 +1,52 @@
+{
+  "schema": "deepresearch-agent-native-backports-review-v1",
+  "date": "2026-12-06",
+  "risk_acceptance": false,
+  "additional_evidence_files": [
+    {
+      "path": "deployment/security/agent-liblzma-20261204-evidence.json",
+      "sha256": "9768954314b987ba7f40e8d759b2e0f14a3f8838403102e11e4a6f98e96252ba"
+    },
+    {
+      "path": "backend/domain/models.py",
+      "sha256": "f7a1d3f8919a4a8ce38522d8f39b284c04c7d21fbdd0f9964a80ab95690c8a30"
+    },
+    {
+      "path": "backend/infrastructure/providers.py",
+      "sha256": "393a31d92882fa9bcde24cf033a64531b92e7571556f8b18837e7ec23b1baa6e"
+    },
+    {
+      "path": "backend/research/evidence_policy.py",
+      "sha256": "b29c060ed1d438602f7402fd988ef9e8c88d97bf5f07358c425dd842d551e0f5"
+    },
+    {
+      "path": "backend/research/graph.py",
+      "sha256": "040face61184a3ecb9a325c17603d99e6704ed34712844c2442f7ee0a3ef372c"
+    },
+    {
+      "path": "backend/services/parser_process.py",
+      "sha256": "6773df3249af70122d662dfbb6d5a7ede528f7275c226391ef9f58821dca1530"
+    },
+    {
+      "path": "backend/services/research_supplements.py",
+      "sha256": "9e04b966c75c4298269da777eacfc23edf381aa2a652eb3e0dfc055801f85487"
+    }
+  ],
+  "scope": "PDF subprocess resource settings, public-source retrieval and report evidence decisions only. Review of the six changed application files found no change to the native library, dependency, CSS-selector, SQLite extension or locale applicability boundaries.",
+  "application_source_closure_before": {
+    "files": 5982,
+    "sha256": "26300964738759f366c07541457ac9dea5401703f1abc75eb4943087443d5565"
+  },
+  "application_source_closure_after": {
+    "files": 5982,
+    "sha256": "29f4b97179f087886ee74d3268d045cd64c1d9c98c84e9bc6265882f8d091c06"
+  },
+  "unchanged_native_elf_closure": {
+    "files": 514,
+    "sha256": "911f80cb520ab5d7f1038aafdbc7f029bf6b36bf75937b6bce16e0663e2b9428"
+  },
+  "unchanged_glibc_gconv_files": 290,
+  "validated_hosted_workflow": 47612559480,
+  "validated_hosted_job": 145965459863,
+  "raw_finding_count": 89
+}

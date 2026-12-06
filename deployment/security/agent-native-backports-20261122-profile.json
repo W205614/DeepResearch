@@ -6,8 +6,8 @@
   "os": "linux",
   "scanner": "0.75.0",
   "source_review_evidence": {
-    "path": "deployment/security/agent-liblzma-20261204-evidence.json",
-    "sha256": "9768954314b987ba7f40e8d759b2e0f14a3f8838403102e11e4a6f98e96252ba"
+    "path": "deployment/security/agent-research-v0112-evidence.json",
+    "sha256": "88babfc285c82e3338a336a466c2611cddada045c5af0f9e9ab58a2416e19a16"
   },
   "native_elf_closure": {
     "files": 514,
@@ -15,7 +15,7 @@
   },
   "python_source_closure": {
     "files": 5982,
-    "sha256": "26300964738759f366c07541457ac9dea5401703f1abc75eb4943087443d5565"
+    "sha256": "29f4b97179f087886ee74d3268d045cd64c1d9c98c84e9bc6265882f8d091c06"
   },
   "official_glibc_payload": [
     {
