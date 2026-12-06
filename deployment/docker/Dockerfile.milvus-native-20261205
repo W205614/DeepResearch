@@ -69,6 +69,7 @@ RUN sed -i 's/gcc -dumpversion/gcc -dumpversion | cut -d. -f1/; s/--index 0$/--i
     && test "$(grep -Fc 'zstd::libzstd_static' internal/core/src/CMakeLists.txt)" -eq 1 \
     && sed -i 's/zstd::libzstd_static/zstd::libzstd_shared/' internal/core/src/CMakeLists.txt
 COPY --from=milvus-native-inputs /cmake-4.2.3-linux-x86_64.tar.gz /boost_1_83_0.tar.bz2 /verified/
+# Conan still fetches its pinned gnu-config commit. Use the mirror after Savannah returned HTTP 500.
 RUN --mount=type=cache,id=dr-v0110-native-conan,target=/root/.conan2-deepresearch,sharing=locked \
     --mount=type=cache,id=dr-v0110-native-go,target=/go/pkg/mod,sharing=locked \
     --mount=type=cache,id=deepresearch-milvus-20261205-cargo-registry,target=/root/.cargo/registry,sharing=locked \
@@ -83,7 +84,10 @@ RUN --mount=type=cache,id=dr-v0110-native-conan,target=/root/.conan2-deepresearc
         cp "/verified/$name" "$CONAN_HOME/deepresearch-verified-source-cache/s/$digest" || exit; \
       done \
     && conan remote update conancenter --recipes-only \
-    && { jobs=4 GOMAXPROCS=4 make GIT_COMMIT=328df0cd2f323c2d3c50cef91bfc9f2c412bcb09 build-cpp > /tmp/milvus-native-build.log 2>&1; \
+    && { GIT_CONFIG_COUNT=1 \
+         GIT_CONFIG_KEY_0=url.https://github.com/gnu-mirror-unofficial/config.git.insteadOf \
+         GIT_CONFIG_VALUE_0=https://https.git.savannah.gnu.org/git/config.git \
+         jobs=4 GOMAXPROCS=4 make GIT_COMMIT=328df0cd2f323c2d3c50cef91bfc9f2c412bcb09 build-cpp > /tmp/milvus-native-build.log 2>&1; \
          status=$?; tail -n 180 /tmp/milvus-native-build.log; exit "$status"; }
 RUN test -f internal/core/output/lib/libmilvus_core.so \
     && mkdir -p /runtime/usr/lib/x86_64-linux-gnu \
