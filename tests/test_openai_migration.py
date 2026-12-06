@@ -102,6 +102,32 @@ async def test_openai_search_uses_native_sources_and_never_falls_back(tmp_path):
         await provider.close()
 
 
+async def test_openai_search_keeps_cited_pages_when_tool_candidates_fill_the_limit(tmp_path):
+    official_url = 'https://official.test/docs'
+    independent_url = 'https://independent.test/guide'
+
+    def respond(request):
+        return httpx.Response(200, json={'output': [
+            {'type': 'web_search_call', 'action': {'type': 'search', 'sources': [
+                {'url': official_url}, *[{'url': f'https://official.test/{i}'} for i in range(10)],
+            ]}},
+            {'type': 'message', 'content': [{'type': 'output_text', 'annotations': [
+                {'type': 'url_citation', 'url': official_url, 'title': 'Official documentation'},
+                {'type': 'url_citation', 'url': independent_url, 'title': 'Independent guide'},
+            ]}]},
+        ]})
+
+    provider = official(await make_provider(tmp_path, respond))
+    try:
+        rows = await provider.search('cross-check official documentation and an independent guide', 'search')
+        assert [row['url'] for row in rows[:2]] == [official_url, independent_url]
+        assert len(rows) == provider.settings.web_results_per_query
+        assert sum(row['url'] == official_url for row in rows) == 1
+        assert rows[0]['name'] == 'Official documentation'
+    finally:
+        await provider.close()
+
+
 @pytest.mark.parametrize("failure", [(503, {}), (200, {"status": "failed", "output": []})])
 async def test_openai_search_failure_does_not_send_a_bocha_request(tmp_path, failure):
     from pydantic import SecretStr

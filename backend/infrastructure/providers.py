@@ -564,41 +564,32 @@ class Providers:
         We accept those action URLs and explicit url_citation annotations only;
         a URL typed by the model into ordinary answer text is never accepted.
         """
-        output, seen = [], set()
+        citations, candidates = {}, {}
         def visit(item):
             if isinstance(item, dict):
                 citation_type = item.get("type")
                 url = item.get("url")
                 if citation_type in {"url_citation", "web_citation"} and isinstance(url, str):
-                    title = item.get("title") or item.get("name") or url
-                    key = (url, str(title))
-                    if key not in seen:
-                        seen.add(key)
-                        output.append({"url": url, "name": str(title), "summary": ""})
+                    citations.setdefault(url, item.get("title") or item.get("name") or url)
                 if citation_type == "web_search_call":
                     action = item.get("action") or {}
                     action_url = action.get("url")
                     if isinstance(action_url, str) and action.get("type") in {"open_page", "open_url"}:
-                        title = action.get("title") or action_url
-                        key = (action_url, str(title))
-                        if key not in seen:
-                            seen.add(key)
-                            output.append({"url": action_url, "name": str(title), "summary": ""})
+                        candidates.setdefault(action_url, action.get("title") or action_url)
                     for source in action.get("sources") or []:
                         source_url = source.get("url") if isinstance(source, dict) else None
                         if isinstance(source_url, str):
-                            title = source.get("title") or source_url
-                            key = (source_url, str(title))
-                            if key not in seen:
-                                seen.add(key)
-                                output.append({"url": source_url, "name": str(title), "summary": ""})
+                            candidates.setdefault(source_url, source.get("title") or source_url)
                 for child in item.values():
                     visit(child)
             elif isinstance(item, list):
                 for child in item:
                     visit(child)
         visit(value)
-        return output
+        # The tool's candidate list may precede the sources actually cited in the answer.
+        for url, title in candidates.items():
+            citations.setdefault(url, title)
+        return [{"url": url, "name": str(title), "summary": ""} for url, title in citations.items()]
 
     async def deepseek_search(self, query: str, run_id: str) -> list[dict]:
         return await self.responses_search(query, run_id, openai=False)
@@ -611,6 +602,8 @@ class Providers:
             "model": self.settings.llm_model_id,
             "instructions": (
                 "使用联网搜索查找与用户查询直接相关的公开资料。"
+                "遵循查询中的指定网站、版本和来源限制；需要交叉核实时，优先引用不同机构的可读网页原文。"
+                "独立来源优先查找其他作者原创的指南或分析，同一文档的不同版本、镜像或转载不算独立来源。"
                 "不要编造网址或引用；只返回基于检索结果的简短回答，并保留系统产生的 URL 引用标注。"
             ),
             "input": query,

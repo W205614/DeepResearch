@@ -507,7 +507,8 @@ class ResearchGraph:
         if scope := state.get("supplement_scope"):
             target = state["topic"]
             queries = normalize_queries([state.get("supplement_query") or target])
-            plan = Plan(title="定向补查", questions=[target], queries=queries, scope=scope[:1000]).model_dump()
+            plan = Plan(title="定向补查", questions=[target], queries=queries, scope=scope[:1000]).model_dump(
+                exclude={"independent_source_query"})
             tasks = retrieval_tasks([target], queries, queries, [[0]])
             await self.db.event(state["run_id"], "plan", plan)
             await self.db.event(state['run_id'], 'research_tasks', {'round': 0, 'tasks': tasks})
@@ -518,7 +519,11 @@ class ResearchGraph:
             "深度研究按实际需要拆解 1–5 个子问题，生成最多 4 个不同查询；单点事实题不为凑数量扩展问题。"
             "query_questions 与 queries 同顺序，每项列出该查询服务的 questions 零起始索引。"
             "不要把用户未要求的时间、地区、批次编号、统计定义变成必须回答的子问题或事实提取的前置条件。"
-            "quick 只生成一个查询与一个问题。询问人数或状态时，首先提取资料原文的各主体、人数与状态，"
+            "quick 只生成一个问题与一个主查询，保留用户指定的网站和版本。"
+            "仅当用户明确要求不同机构或网站交叉核实时，在 independent_source_query 写一个检索同一事实的独立来源查询。"
+            "此时主查询找用户指定的首要来源，独立查询应找另一机构原创的技术指南、示例或分析，"
+            "明确排除首要来源网站以及该资料的镜像和转载；其余情况留空。"
+            "询问人数或状态时，首先提取资料原文的各主体、人数与状态，"
             "再检查这些状态与问题术语是否等价；术语对应未知不能阻止提取已有事实。"
             "用户已明确同一批次、同一范围或同一对象时，不得把缺少编号扩展成是否属于同一范围的问题；"
             "只可把具体编号、时间或边界未知列为待确认项。"
@@ -534,9 +539,14 @@ class ResearchGraph:
             queries = normalize_queries([*revision.get("focus", [])[:2], *queries])[:4]
         if not queries:
             queries = normalize_queries([state["topic"]])
-        queries = queries[:1] if state["mode"] == "quick" else queries
+        if state["mode"] == "quick":
+            queries = queries[:1]
+            if plan.independent_source_query:
+                run = await self.db.one("SELECT data_policy FROM runs WHERE id=?", (state["run_id"],))
+                if run and run["data_policy"] == "public":
+                    queries = normalize_queries([*queries, plan.independent_source_query])
         tasks = retrieval_tasks(plan.questions, queries, plan.queries, plan.query_questions)
-        plan_data = {**plan.model_dump(exclude={'query_questions'}), 'queries': queries}
+        plan_data = {**plan.model_dump(exclude={'query_questions', 'independent_source_query'}), 'queries': queries}
         await self.db.event(state["run_id"], "plan", plan_data)
         await self.db.event(state['run_id'], 'research_tasks', {'round': 0, 'tasks': tasks})
         self.logger.info("run=%s node=planner queries=%d mode=%s", run_label(state["run_id"]), len(queries), state["mode"])
@@ -788,6 +798,8 @@ class ResearchGraph:
         analysis = await self.ask("analyst",
             "先回答 topic 中用户原始问题，再处理计划。计划增加的元数据问题不构成事实提取的前置条件。"
             "如有 original_constraints，仅用它约束当前 topic；不把原始大问题扩为本轮研究任务。"
+            "定向补查只提取直接回答所选问题的最小断言；需要引述时只保留直接支撑答案的连续原文。"
+            "省去无关的章节号、示例条数和代码参数，同时保留影响结论成立的所有条件。"
             "每条事实或推断必须关联 source_ids，kind 分别为 fact 或 inference。"
             "source_comparisons 无 replacement 时，引用双方并归属各自口径，报告仍待裁决；不得用单边陈述作为通用结论。"
             "有 replacement 时，先确认其原文明确替代所比较版本且符合所问范围，再逐字引述该替代句并引用双方及替代文件，"
@@ -1058,6 +1070,7 @@ class ResearchGraph:
                     "仅返回 failed_claims 中未通过结论的局部修订 repairs，不要重新生成整份报告。"
                     "每个 index 最多一条 replacement；无法被原文支持时 replacement=null。"
                     "缩窄无依据结论或修复引用，不得扩写、拆分出新结论，也不要返回已通过的结论。"
+                    "原文引述只保留直接支撑所问事实的连续片段，可删去无关的示例编号、返回条数或代码参数。"
                     "逐项修复 unsupported_parts 与 omitted_conditions：保留可支持的核心事实，补全原文要求的并列条件；"
                     "关于来源是否逐字陈述、未提供额外细节或片段截断的元说明不拼进带引用结论，无法修复就删除。"
                     "无法修复的内容直接删除，不为凑篇幅强行改写。不得添加来源以外的信息。"
@@ -1154,7 +1167,10 @@ class ResearchGraph:
                 "只判断最终保留事实是否完整回答 questions 中各问题，返回零起始 answered_questions。"
                 "同时独立检查原始 topic 的全部要求，original_request_answered 为是否完整回答原始要求。"
                 "不能把计划遗漏的用户要求视为已完成；不确定时 original_request_answered=false。"
-                "只能使用给出的已核验事实；不使用被删除结论、来源列表、计划假设或外部知识补齐答案。"
+                "用户要求独立来源时，依据实际引用的网页片段判断出处。同一文档的镜像、转载或不同版本属于同源。"
+                "独立站点自行撰写的解释和示例可证明来源独立，无需核验作者身份或站点营运主体。"
+                "只能使用给出的已核验事实判断答案是否完备；网页片段仅用于核对已经引用的来源是否独立。"
+                "不使用被删除结论、计划假设或外部知识补齐答案。"
                 "gaps 是分析阶段报告的待确认项，仅作为核对线索，不能代替已核验事实或自动构成回答。"
                 "按原始 topic 的意图判断：用户要求梳理待验项、证据缺口或不可比口径时，"
                 "已核验事实若准确说明来源明确标注的未完成状态、范围或比较限制，可以构成回答，"
@@ -1169,7 +1185,10 @@ class ResearchGraph:
                 "comparison_claim_indices 仅列已核验且明确对照多份原文口径差异的结论序号。",
                 {"topic": state["topic"], "questions": questions,
                  "gaps": state.get("gaps", []),
-                 "claims": final_claims},
+                 "claims": final_claims,
+                 "cited_web_sources": evidence_context(
+                     [sources[key] for key in sorted(used) if sources[key]["kind"] == "web"],
+                     text_limit=2400, total_limit=12000, query=state["topic"])},
                 QuestionCoverage, state["run_id"])
             original_covered = coverage.original_request_answered
             covered = {i for i in coverage.answered_questions if 0 <= i < len(questions)}

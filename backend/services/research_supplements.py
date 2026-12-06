@@ -109,8 +109,9 @@ def merge_supplement(base, result):
         item['status'] = 'partial'
         item['gap'] = '来源陈述冲突，仍缺能确认适用版本或范围的原文。'
     unanswered = [row["text"] for row in coverage if row["status"] != "answered"]
-    gaps = list(dict.fromkeys([gap for gap in original.get("gaps", []) if gap != target["gap"]]
-                              + incoming.get("gaps", [])))
+    prior_gaps = original.get("gaps", [])
+    remaining_prior_gaps = [gap for gap in prior_gaps if gap != target["gap"]] if unanswered else []
+    gaps = list(dict.fromkeys(remaining_prior_gaps + incoming.get("gaps", [])))
 
     report = ["# 补查合并草稿", "研究主题：" + md_text(base["topic"]),
               "本次补查：" + md_text(target["text"])]
@@ -131,7 +132,8 @@ def merge_supplement(base, result):
             if row['replacement']:
                 report.append(md_text(row['replacement']['quote']))
     limitations = list(dict.fromkeys(gaps + incoming.get("limitations", [])))
-    limitations.extend('补查前原研究记录：' + note for note in original.get('limitations', []) if note not in limitations)
+    prior_notes = dict.fromkeys([*original.get("limitations", []), *(prior_gaps if not unanswered else [])])
+    limitations.extend('补查前原研究记录：' + note for note in prior_notes if note not in limitations)
     if limitations:
         report.extend(["## 研究局限", "\n".join("- " + md_text(note) for note in limitations)])
 

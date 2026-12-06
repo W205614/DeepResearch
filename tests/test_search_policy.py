@@ -51,6 +51,25 @@ async def test_planner_emits_only_executable_queries(runtime, queries, expected)
     assert json.loads(event["data"])["queries"] == expected
 
 
+@pytest.mark.parametrize("data_policy,expected", [
+    ("public", ["official source", "independent source -site:official.test"]),
+    ("internal", ["official source"]),
+])
+async def test_quick_cross_check_schedules_independent_search_only_for_public_runs(runtime, data_policy, expected):
+    await runtime.db.execute("""INSERT INTO runs
+        (id,user_id,thread_id,topic,mode,status,created_at,updated_at,client_request_id,created_by,data_policy)
+        VALUES ('cross-check','alice','thread','topic','quick','running','now','now','request','alice',?)""",
+        (data_policy,))
+    graph = ResearchGraph(runtime.settings, runtime.db, runtime.providers, runtime.vectors, runtime.documents)
+    graph.ask = AsyncMock(return_value=Plan(title="Cross-check", scope="Public sources", questions=["What happened?"],
+        queries=["official source"], independent_source_query="independent source -site:official.test"))
+
+    result = await graph.planner({"run_id": "cross-check", "topic": "topic", "mode": "quick"})
+
+    assert result["queries"] == expected
+    assert all(task["questions"][0]["text"] == "What happened?" for task in result["research_tasks"])
+
+
 async def test_web_scout_normalizes_restored_queries_before_provider_calls(runtime):
     graph = ResearchGraph(runtime.settings, runtime.db, runtime.providers, runtime.vectors, runtime.documents)
     graph.search_web = AsyncMock(return_value=[])

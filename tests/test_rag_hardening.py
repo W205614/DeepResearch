@@ -35,6 +35,14 @@ def pdf_bytes(*, columns=False, encrypted=False):
     return output.getvalue()
 
 
+async def test_pdf_text_is_extracted_by_the_bounded_parser(settings):
+    from backend.services.parser_process import parse_document
+
+    settings.parser_memory_mb = 512
+    blocks = await parse_document('text.pdf', pdf_bytes(), settings)
+    assert blocks and blocks[0].text.strip()
+
+
 def test_pdf_plain_columns_scan_and_encrypted_are_distinguished():
     plain = extract_blocks('plain.pdf', pdf_bytes())
     assert plain and plain[0].text.startswith('Quarterly') and not plain[0].image

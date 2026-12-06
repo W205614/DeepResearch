@@ -203,6 +203,29 @@ def test_cited_source_id_digits_are_not_treated_as_factual_numbers():
     assert "数字" in reason
 
 
+@pytest.mark.parametrize("citation", ["[W-9f55940b4021]", "(https://example.test/en/05-order-by/)"])
+def test_numbered_web_citation_does_not_make_a_technical_claim_require_two_sources(citation):
+    source = {
+        "id": "W-9f55940b4021", "kind": "web", "access": "fulltext", "domain": "example.test",
+        "url": "https://example.test/en/05-order-by/", "title": "ORDER BY tutorial",
+        "text": "The example sorts by length(tablename) and then returns 20 rows.",
+    }
+
+    assert validate_claim(f"The example sorts by length(tablename). {citation}", [source])[0]
+    accepted, reason = validate_claim(f"The example returns 20 rows. {citation}", [source])
+    assert not accepted and "两个独立网页域名" in reason
+    accepted, reason = validate_claim(f"The example returns 21 rows. {citation}", [source])
+    assert not accepted and "数字" in reason
+
+
+def test_unbound_variant_of_cited_url_cannot_hide_an_unsupported_number():
+    source = {"kind": "web", "access": "fulltext", "domain": "example.test",
+              "url": "https://example.test/en/05-order-by/", "text": "Sort by length(tablename)."}
+    accepted, reason = validate_claim(
+        "Sort by length(tablename) (https://example.test/en/05-order-by/?version=99).", [source])
+    assert not accepted and "数字" in reason
+
+
 @pytest.mark.asyncio
 async def test_permissive_model_cannot_approve_exhaustive_scope():
     graph = ResearchGraph.__new__(ResearchGraph)

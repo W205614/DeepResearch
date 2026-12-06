@@ -11,7 +11,7 @@ def numeric_tokens(text):
     # Normalize formatting only: never convert units, ratios, scales or currencies.
     return {(re.sub(r"[,，\s]", "", match['value']), (match['unit'] or '').replace('％','%'))
             for match in NUMBER.finditer(text)}
-HIGH_STAKES = re.compile(r"\d|法规|法律|条例|监管|罚款|比例|百分比|金额|市场规模|增长率")
+HIGH_STAKES = re.compile(r"法规|法律|条例|监管|罚款|比例|百分比|金额|市场规模|增长率")
 ENUMERATED_SCOPE = re.compile(
     r"(?:结论|事实|结果|发现|原因|问题|事项)(?:性表述)?(?:仅有|只有|仅为|总共|一共|共计|为)"
     r"[一二三四五六七八九十百两\d]+(?:条|项|个)"
@@ -213,8 +213,8 @@ def bound_local_attribution(text: str, sources: list[dict]) -> bool:
     return False
 
 
-def requires_strong_evidence(text: str) -> bool:
-    return bool(HIGH_STAKES.search(text))
+def requires_strong_evidence(text: str, numeric_text: str) -> bool:
+    return bool(HIGH_STAKES.search(text) or re.search(r"\d", numeric_text))
 
 
 def validate_claim(text: str, sources: list[dict]) -> tuple[bool, str]:
@@ -257,9 +257,15 @@ def validate_claim(text: str, sources: list[dict]) -> tuple[bool, str]:
     for source in sources:
         if source.get("id"):
             numeric_text = numeric_text.replace(source["id"], "")
-        if source.get("kind") == "web" and source.get("title"):
-            # The exact cited title is metadata. Its numbers cannot support the body of the claim.
-            numeric_text = numeric_text.replace(f"《{source['title']}》", "")
+        if source.get("kind") == "web":
+            # Treat only the cited page's exact title and URL as metadata.
+            if title := source.get("title"):
+                numeric_text = numeric_text.replace(f"《{title}》", "")
+            if url := source.get("url"):
+                numeric_text = re.sub(
+                    rf"(?<![A-Za-z0-9_./:?=&%#@+-]){re.escape(url)}"
+                    r"(?=$|[\s<>\"'“”‘’《》()\[\]（）【】。，、；！？]|[.,;!?](?=\s|$))",
+                    "", numeric_text)
         if source.get("kind") == "local" and source.get("title"):
             title = re.escape(f"《{source['title']}》")
             local_titles.add(title)
@@ -296,7 +302,7 @@ def validate_claim(text: str, sources: list[dict]) -> tuple[bool, str]:
         if not named_local_attribution and not has_local_attribution(text, sources):
             return False, "内部资料结论必须明确限定为资料中的记录，不能当作外部核实事实"
         return True, "资料内陈述通过数字检查，仍需版本和语义校验"
-    if not requires_strong_evidence(text):
+    if not requires_strong_evidence(text, numeric_text):
         return True, "常规结论通过确定性引用检查"
     strong = [s for s in sources if s.get("access") in {"fulltext", "document"}]
     trusted = any(s.get("trust_label") for s in sources)

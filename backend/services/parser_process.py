@@ -30,6 +30,8 @@ async def _parse_document(name, content, settings):
     allowed = {"SYSTEMROOT", "WINDIR", "TEMP", "TMP", "PATH", "PYTHONPATH", "LD_LIBRARY_PATH"}
     env = {k: v for k, v in os.environ.items() if k.upper() in allowed}
     env.update(PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8")
+    # OpenBLAS can exhaust the child's address-space limit creating per-core buffers.
+    env["OPENBLAS_NUM_THREADS"] = "1"
     memory_mb = settings.parser_memory_mb
     for path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
         try:

@@ -3,7 +3,7 @@ from hashlib import sha256
 
 import pytest
 
-from backend.core.reliability import ServiceError
+from backend.core.reliability import ServiceError, quality
 from backend.domain.models import QuestionCoverage
 from backend.research.coverage import claim_links, coverage_items, text_id
 from backend.research.graph import ResearchGraph
@@ -69,6 +69,27 @@ def test_targeted_merge_updates_only_the_selected_requirement():
     assert result['validation']['source_comparisons'] == [comparison]
     assert result['validation']['requirements'][1]['status'] == 'partial'
     assert other_source in result['evidence']
+
+
+def test_resolved_analysis_gap_is_preserved_as_history_instead_of_current_coverage():
+    requirement = "教程用哪个函数按表名长度排序？"
+    claim = {"text": "教程用 length(tablename) 按表名长度排序。", "source_ids": ["W-tutorial"], "kind": "fact"}
+    target = {"id": text_id(requirement), "text": requirement, "status": "insufficient",
+              "claim_ids": [], "gap": "没有教程原文"}
+    prior_gap = "初稿尚未取得教程原文，未确认示例中的函数。"
+    basis = {"target": target, "topic": requirement, "claims": [], "sources": [],
+             "validation": {"requirements": [target], "gaps": [prior_gap]}}
+    source = {"id": "W-tutorial", "title": "教程", "locator": "", "url": "https://example.test/sort",
+              "text": "Sort by length(tablename).", "access": "fulltext"}
+    result = merge_supplement(basis, {"final_claims": [claim], "evidence": [source], "validation": {
+        "requirements": [{**target, "status": "answered", "claim_ids": [text_id(claim["text"])], "gap": ""}],
+        "removed_claims": 0,
+    }})
+
+    assert result["validation"]["gaps"] == []
+    assert result["validation"]["limitations"] == [f"补查前原研究记录：{prior_gap}"]
+    assert quality(result["validation"]) == "complete"
+    assert basis["validation"]["gaps"] == [prior_gap]
 
 
 def test_supplement_with_only_unrelated_evidence_returns_the_selected_gap():

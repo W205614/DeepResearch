@@ -80,6 +80,7 @@ class Plan(BaseModel):
     queries: list[str] = Field(min_length=1, max_length=4)
     query_questions: list[list[int]] = Field(default_factory=list, max_length=4)
     scope: str = Field(max_length=1000)
+    independent_source_query: str = Field(default="", max_length=1000)
 
 
 class Evidence(BaseModel):
