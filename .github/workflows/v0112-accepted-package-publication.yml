@@ -1,0 +1,69 @@
+name: Publish exact v0.1.12 with hosted CI waiver
+on:
+  push:
+    branches: [codex/v0112-package-publication]
+permissions: { contents: read }
+concurrency:
+  group: application-package-publication
+  cancel-in-progress: false
+env:
+  SOURCE_SHA: 5d44d44d0731b8e273fc96fd0c7e869a1ec0bcc2
+  MANIFEST_SHA256: 35272579b9e829903051e9cb3be961188eec31f09563c15f2a251598c8a21390
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Verify the fixed source, release and documented startup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(gh api repos/W205614/DeepResearch/releases/tags/v0.1.12 --jq '.body | contains("经维护者授权豁免")')" = true
+          python scripts/check_release_startup.py v0.1.12
+      - uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514
+        with: { version: v0.75.0, cache: true }
+      - name: Fetch the pinned Backend native scanners
+        run: python scripts/prefetch_native_scanners_20261122.py
+      - name: Verify and publish the accepted application archives without rebuilding
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+
+          script = Path("scripts/publish_application_packages.py")
+          data = script.read_bytes()
+          assert hashlib.sha256(data).hexdigest() == "be76bbe9167c010cace7f78af15fc5cacd6abf82b94838bae24da7bb6a5c9dc9"
+          lines = data.splitlines(keepends=True)
+          assert lines[377].startswith(b"    runs = github(")
+          assert lines[382].startswith(b"    release = github(")
+          scope = (
+              "    if sha != " + repr(os.environ["SOURCE_SHA"]) + " or args.release_tag != 'v0.1.12'"
+              " or args.manifest_sha256 != " + repr(os.environ["MANIFEST_SHA256"]) + ":\n"
+              "        raise ValueError('The owner waiver is limited to the accepted v0.1.12 artifact manifest')\n"
+              "    print('Owner-authorized v0.1.12 waiver: hosted CI and Security completion was deferred. All artifact checks follow.', flush=True)\n"
+          )
+          script.with_name("_publish_v0112_ci_waived.py").write_bytes(b"".join(lines[:377]) + scope.encode() + b"".join(lines[382:]))
+          PY
+          python scripts/_publish_v0112_ci_waived.py --release-tag v0.1.12 --manifest-sha256 "$MANIFEST_SHA256"
+      - uses: actions/upload-artifact@v6
+        if: always() && hashFiles('.cache/eval/application-publication/publication-manifest.json') != ''
+        with:
+          name: application-package-publication-5d44d44d0731b8e273fc96fd0c7e869a1ec0bcc2
+          path: |
+            .cache/eval/application-publication/publication.json
+            .cache/eval/application-publication/publication-manifest.json
+            .cache/eval/application-publication/security/*/verdict.json
+            .cache/eval/application-publication/security/*/raw.json
+            .cache/eval/application-publication/security/*/scanner-version.log
+            .cache/eval/application-publication/security/backend/native-backend-evidence.json
+            .cache/eval/application-publication/security/backend/native-backend/*.json
+          if-no-files-found: error
