@@ -32,8 +32,10 @@ MAVEN_INTEGRATION_SOURCE = {
 }
 
 
-def verify_legal_source(archive, current):
+def verify_legal_source(archive, current, manifest_path=None):
     actual = busybox.archive_files(archive)
+    if manifest_path is not None:
+        manifest_path.write_text(json.dumps(actual, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     expected = current['legal_source_files'] | MAVEN_INTEGRATION_SOURCE
     package_receipt = 'metadata/build-packages.txt'
     rebuilt_receipt = current['build_packages_20261205']['file']
@@ -85,7 +87,7 @@ def verify_full_inventory(container, report, sbom, profile, output):
     busybox.require(busybox.link_target(shell) == '/bin/busybox', 'Backend shell does not use the fixed BusyBox')
     archive = native.run(['docker', 'cp', container + ':' + busybox.LEGAL_ROOT + '/.', '-'])
     (output / 'legal-source.tar').write_bytes(archive)
-    verify_legal_source(archive, current)
+    verify_legal_source(archive, current, output / 'backend-legal-source-manifest.json')
 
     findings = Counter((row['vulnerability']['id'], row['artifact']['name'], row['artifact']['version'],
                         row['artifact']['type'], row['vulnerability']['severity'], row['vulnerability']['namespace'])
