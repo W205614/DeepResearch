@@ -1,6 +1,6 @@
-FROM golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf AS build
+FROM golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968 AS build
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off GOMAXPROCS=2 GOMEMLIMIT=1024MiB
-RUN test "$(go env GOVERSION)" = go1.27.4
+RUN test "$(go env GOVERSION)" = go1.27.5
 WORKDIR /source
 COPY deployment/vendors/otel-collector/source/ /source/
 RUN --mount=type=cache,target=/go/pkg/mod,id=dr-telemetry-go-mod-20261028 \
@@ -8,13 +8,13 @@ RUN --mount=type=cache,target=/go/pkg/mod,id=dr-telemetry-go-mod-20261028 \
     go build -p=2 -mod=readonly -buildvcs=false -trimpath -tags=grpcnotrace \
       -ldflags='-s -w' -o /out/otelcol-contrib . \
     && go version -m /out/otelcol-contrib | tee /out/buildinfo.txt \
-    && grep -F 'golang.org/x/net' /out/buildinfo.txt | grep -F 'v0.62.0' \
-    && grep -F 'golang.org/x/crypto' /out/buildinfo.txt | grep -F 'v0.59.0' \
+    && grep -F 'golang.org/x/net' /out/buildinfo.txt | grep -F 'v0.64.0' \
+    && grep -F 'golang.org/x/crypto' /out/buildinfo.txt | grep -F 'v0.60.0' \
     && if grep -F 'github.com/go-jose/go-jose/' /out/buildinfo.txt; then exit 1; fi
 FROM otel/opentelemetry-collector-contrib:0.163.2@sha256:989669581ee1f89184f3fd9dd5adfc6615ed6c9692c026aaea89e07a20dfb177
 COPY --from=build /out/otelcol-contrib /otelcol-contrib
 COPY deployment/vendors/otel-collector/LICENSE /usr/share/licenses/otel-collector/LICENSE
 COPY --from=build /out/buildinfo.txt /usr/share/otelcol/security-buildinfo.txt
 LABEL org.opencontainers.image.source="https://github.com/W205614/DeepResearch" \
-      org.opencontainers.image.version="0.163.2-security-20261205" \
+      org.opencontainers.image.version="0.163.2-security-20261210" \
       org.opencontainers.image.description="DeepResearch OTLP collector with the configured core components"

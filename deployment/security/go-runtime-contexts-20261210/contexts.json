@@ -6,6 +6,12 @@
       "graph": "deployment/security/go-runtime-contexts-20261210/storage-bootstrap.json.gz",
       "receipt_sha256": "1c9dd7dc3ec0f5ab66cd64e08b98314279dbca4cbc83888dc8100e944a91eb1d",
       "graph_sha256": "7910730b5ec8ea51d050338ed66e867cb2ae1ad093ec9624068f651780e59157"
+    },
+    "otel": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/otel.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/otel.json.gz",
+      "receipt_sha256": "74a3a6f4ea212ca86093452102f6160cf61a75a564ec3ae1a77f5c52997ec833",
+      "graph_sha256": "aed93b96dacc71dc20d3ff0110b9b41167ae5e51a7da541a488755dbf2a2fa49"
     }
   }
 }

@@ -166,7 +166,7 @@ jobs:
         run: |
           docker run --rm --network none --read-only --cap-drop ALL \
             -v "$PWD/observability/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro" \
-            deepresearch-otel-collector:0.163.2-security-20261205 \
+            deepresearch-otel-collector:0.163.2-security-20261210 \
             validate --config=/etc/otelcol-contrib/config.yaml
       - name: Start the built enterprise images without rebuilding compiler caches
         run: docker compose up -d --no-build --force-recreate --wait --wait-timeout 300

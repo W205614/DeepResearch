@@ -1,0 +1,44 @@
+{
+  "profile": "otel",
+  "source_inputs": {
+    "deployment/docker/Dockerfile.otel-collector": "fdbd13a08ab4bb99ead08ba68d2d8d6d9753072b624f85701ff4c126ac1ed205",
+    "deployment/vendors/otel-collector/source.lock.json": "cb129b0fd7518443705e1311c4f6ac7b40fa3d879fa6b66a2984ece0cad79113",
+    "deployment/vendors/otel-collector/source/components.go": "a566bb1ec54a371deada7ee420423709396b94fe612f22fcba6c63869c4c7139",
+    "deployment/vendors/otel-collector/source/go.mod": "4aaf237b12488f093364b977d5c8a1a84aaafa6074eb1b9fd70a2c96026109bf",
+    "deployment/vendors/otel-collector/source/go.sum": "15127a3f50d8386153f84d98b16021a29978c08122e9d6e2235b16d23da5f8dd",
+    "deployment/vendors/otel-collector/source/main.go": "e6f7833ff71b03da33efd2e5493ea4d17ab25792edff466f0566e1a6b1dfcdf6",
+    "deployment/vendors/otel-collector/source/main_others.go": "0cd81e903710b93f8d16d205678aaeed914f334aaf63a2fda77eae845c7e5bd7",
+    "deployment/vendors/otel-collector/source/main_windows.go": "1e941b0fb681f58969660b0fc85d905f3c15a735e1212a25c76c336b604ade2c"
+  },
+  "source_provenance": {
+    "kind": "entirely_tracked_generated_distribution"
+  },
+  "command": [
+    "go",
+    "list",
+    "-deps",
+    "-json",
+    "-mod=readonly",
+    "-buildvcs=false",
+    "-tags=grpcnotrace",
+    "."
+  ],
+  "environment": {
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0",
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "go1.27.5"
+  },
+  "compiler": "go version go1.27.5 linux/amd64",
+  "exit_code": 0,
+  "raw_sha256": "9725e5d115f2da55f9fd5fa774af6091de5a4eca79724a78d8059caad067d083",
+  "raw_bytes": 4175961,
+  "projection_sha256": "aed93b96dacc71dc20d3ff0110b9b41167ae5e51a7da541a488755dbf2a2fa49",
+  "projection_raw_sha256": "fac343f41273d9b3f1045a70a9504108006e0aa9653768872c9648fccae9f887",
+  "package_count": 867,
+  "raw_graph_modified": false,
+  "projection_preserves_all_packages_imports_and_module_identities": true,
+  "projection_entry_metadata_preserved": true
+}

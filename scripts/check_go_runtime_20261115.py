@@ -38,9 +38,9 @@ OBSERVABILITY_CONTEXTS = (
 )
 REFRESHED_CONTEXTS = (
     'deployment/security/go-runtime-contexts-20261210/contexts.json',
-    'dbd5a5f36c39aeed847600993520a526b30416d798e3554fc404ca8b0220d305',
+    '765ebfcea07a093825179f2a21ba815a12cf0c7fe291b0082a01a478de7d9944',
 )
-REFRESHED_COMPILERS = {'storage-bootstrap': 'go1.27.5'}
+REFRESHED_COMPILERS = {'storage-bootstrap': 'go1.27.5', 'otel': 'go1.27.5'}
 TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261204-proof.json'
 TEMPO_PROOF_SHA256 = '34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8'
 

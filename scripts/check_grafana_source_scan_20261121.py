@@ -50,7 +50,7 @@ OPENFGA_RETAINED_LOCKS = {
 
 OPENPGP_CONTEXTS = {
     'deployment/vendors/loki/go.mod': ('loki', 'v0.58.0'),
-    'deployment/vendors/otel-collector/source/go.mod': ('otel', 'v0.59.0'),
+    'deployment/vendors/otel-collector/source/go.mod': ('otel', 'v0.60.0'),
     'deployment/vendors/tempo/go.mod': ('tempo', 'v0.58.0'),
 }
 
@@ -85,9 +85,9 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     inventories[frontend_lock] = 'fd0836474ca1e96fdf70da20d45a1bf2c151e8125c47b4820d900e1b77764df0'
     updated_go_locks = {
         'deployment/vendors/otel-collector/source/go.mod': (
-            'f0bf632485c4d696dfde3e3855035960a42e12bcd4d759f62500a1231cc8b10a',
-            'dcebdfc7c4caf14de651af1651bcc98b567a17215c1f7f08d05df94a7747b776',
-            'cc3b1e1af6341e062ab47dea5e7cae3f85c33013388c3882de00ff17f51fc8e5',
+            '4aaf237b12488f093364b977d5c8a1a84aaafa6074eb1b9fd70a2c96026109bf',
+            '15127a3f50d8386153f84d98b16021a29978c08122e9d6e2235b16d23da5f8dd',
+            '044e34f678fe375e0ef95fddb9431302edcd18a16241d2bc375c45df24ed5cbb',
         ),
         'deployment/vendors/tempo/go.mod': (
             '0e844381fe4c7a0bfd51457e218ee3e6803973f9c299a3cbe49c13244473e42b',

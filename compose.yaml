@@ -517,7 +517,7 @@ services:
     networks: [retrieval]
   otel-collector:
     <<: *service-defaults
-    image: deepresearch-otel-collector:0.163.2-security-20261205
+    image: deepresearch-otel-collector:0.163.2-security-20261210
     platform: linux/amd64
     build:
       context: .
