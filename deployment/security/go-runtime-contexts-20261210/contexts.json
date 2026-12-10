@@ -12,6 +12,36 @@
       "graph": "deployment/security/go-runtime-contexts-20261210/otel.json.gz",
       "receipt_sha256": "74a3a6f4ea212ca86093452102f6160cf61a75a564ec3ae1a77f5c52997ec833",
       "graph_sha256": "aed93b96dacc71dc20d3ff0110b9b41167ae5e51a7da541a488755dbf2a2fa49"
+    },
+    "alertmanager": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/alertmanager.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/alertmanager.json.gz",
+      "receipt_sha256": "03fdc5a7f4a1a5fd69ee30f6b3fd2276474772da5184f501b31008075883e6e9",
+      "graph_sha256": "6d110bba40b0e353f89c5cc9fdd2ad3055f81129db47964f02dd93a9272b1161"
+    },
+    "amtool": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/amtool.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/amtool.json.gz",
+      "receipt_sha256": "bc5584b3c5d03f13f14f4141545819a5eab9a654928558eb26965ac64358ba7a",
+      "graph_sha256": "2ce2c9580abfb10ba5f0613b929f9a53aea6536ffd790acea2019539131d8c7d"
+    },
+    "etcd": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/etcd.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/etcd.json.gz",
+      "receipt_sha256": "00877142f1bf04a0b0809788cd65a2fa5213e14969309132a37865d51af2d1ca",
+      "graph_sha256": "afd833f75680eeb0189379982a6e318cc46bfbd55c0573b11245a31c3cb742b2"
+    },
+    "etcdctl": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/etcdctl.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/etcdctl.json.gz",
+      "receipt_sha256": "443aa0c57ec9cb8b4c489cfb4494f51cac707b119b7e0502ded1c737ded8dd67",
+      "graph_sha256": "76cf6985756264594f9b836259abecc91ee80519cf594a3973b54cbeb92f36ff"
+    },
+    "etcdutl": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/etcdutl.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/etcdutl.json.gz",
+      "receipt_sha256": "5a86377bc34e5295c0ef821bd79ca25ca430cc530f549f108c96ce9805061fc5",
+      "graph_sha256": "3f66884fe9b91db8cc6b90b03191dc4d6140e2314551fdef4e642dc87561698d"
     }
   }
 }

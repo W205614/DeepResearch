@@ -38,9 +38,11 @@ OBSERVABILITY_CONTEXTS = (
 )
 REFRESHED_CONTEXTS = (
     'deployment/security/go-runtime-contexts-20261210/contexts.json',
-    '765ebfcea07a093825179f2a21ba815a12cf0c7fe291b0082a01a478de7d9944',
+    '597a9d4c19e108cb4ed1cd1f52801ed7166aef3017b48a3f41b6c58c55dbeb33',
 )
-REFRESHED_COMPILERS = {'storage-bootstrap': 'go1.27.5', 'otel': 'go1.27.5'}
+REFRESHED_COMPILERS = dict.fromkeys(
+    ('storage-bootstrap', 'otel', 'alertmanager', 'amtool', 'etcd', 'etcdctl', 'etcdutl'), 'go1.27.5',
+)
 TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261204-proof.json'
 TEMPO_PROOF_SHA256 = '34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8'
 
@@ -148,6 +150,11 @@ def load_observability_context(profile, root=ROOT):
         'loki': ['-tags=netgo', './cmd/loki'],
         'tempo': ['./cmd/tempo'],
         'storage-bootstrap': ['.'],
+        'alertmanager': ['./cmd/alertmanager'],
+        'amtool': ['./cmd/amtool'],
+        'etcd': ['.'],
+        'etcdctl': ['.'],
+        'etcdutl': ['.'],
     }[profile]
     require(receipt['profile'] == profile and receipt['exit_code'] == 0
             and receipt['command'] == ['go', 'list', '-deps', '-json', '-mod=readonly', '-buildvcs=false', *arguments]
@@ -167,6 +174,13 @@ def load_observability_context(profile, root=ROOT):
     elif profile == 'storage-bootstrap':
         required_inputs = {'scripts/storage-bootstrap/go.mod', 'scripts/storage-bootstrap/go.sum',
                            'scripts/storage-bootstrap/main.go', 'deployment/docker/Dockerfile.storage-init'}
+    elif profile in {'alertmanager', 'amtool'}:
+        required_inputs = {'deployment/vendors/alertmanager/go.mod', 'deployment/vendors/alertmanager/go.sum',
+                           'deployment/vendors/alertmanager/source.lock.json', 'deployment/docker/Dockerfile.alertmanager'}
+    elif profile in {'etcd', 'etcdctl', 'etcdutl'}:
+        source = root / 'deployment/vendors/etcd/modules'
+        required_inputs = {path.relative_to(root).as_posix() for path in source.rglob('*') if path.is_file()}
+        required_inputs.update({'deployment/vendors/etcd/source.lock.json', 'deployment/docker/Dockerfile.etcd'})
     elif profile == 'tempo':
         required_inputs = {'deployment/vendors/tempo/go.mod', 'deployment/vendors/tempo/go.sum',
                            'deployment/vendors/tempo/source.lock.json', 'deployment/docker/Dockerfile.tempo',

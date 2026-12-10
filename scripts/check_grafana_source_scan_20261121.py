@@ -99,6 +99,56 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
             'cdf89e5ab02860cdcf5b496e2d326a67ab330dea263842cc0de4e4cbd077b7f5',
             'f5a5fb8564c139c81bd038dc7f89728e1b43e6dd1ecf91cc56a435839d283363',
         ),
+        'deployment/vendors/alertmanager/go.mod': (
+            '30afdb9e83c41850dc68bb3d8dd368671e3faf0eae495acb6f16fd997d4f9c45',
+            '85df1d141571ff3cc4a53bbe65589ce6c77e482bad4540a494abc7dbe0b4b55e',
+            'ea84ca656c6918114be8ab49b901ff6329ada4ee195f4d46fab65d7d1ba4ed36',
+        ),
+        'deployment/vendors/etcd/modules/api/go.mod': (
+            '443159e33e7be6d4f8d6f4cf29623aeebd49b6f0e94688959515d11a98fbbb8d',
+            'd462dda0a404e895c5d3df0d8067c1bb364df6b445468eb0fc6c0968ff432923',
+            '3dc8662c005db275deeb9c0cc30e708b50b51ef435921e0783367a15ccf7c7e4',
+        ),
+        'deployment/vendors/etcd/modules/client/v3/go.mod': (
+            'ec92358e324f8b1983c500492f93e48b1ca8554a53dc41e1f81edae3a6409a37',
+            'e758808f4778a95f664fa602469f3b77104b7f0305fd2eab1fec89fb31e4e4fd',
+            '03db5563602982cd7ac263b51b58cad275e3f39a4d31d24be3eb9a5fe30c481e',
+        ),
+        'deployment/vendors/etcd/modules/etcdctl/go.mod': (
+            '7ec75db4f315bc87e9327d7d91bc07dd69f0b6bf6243145b5faa310b7da2bcbc',
+            'a53f81539066b2a8f0f370301650018ee7223c63b69fb3c6c8a0a7fb3a3fe3d9',
+            '997a0e0d9f5e3a0f914270d84a2f2ab31838241db32495effd8e339dae8f0aee',
+        ),
+        'deployment/vendors/etcd/modules/etcdutl/go.mod': (
+            'f1d8b32cae5ad8c4ea5aa4965faa87a89d31ad0277635788b09078d817e7fc10',
+            'ccb16d83885430d94674715f4c0d2328d7b69afd4c2128d7699c8bd9a3b2c4b6',
+            '81b8fb687a65fdc3dc8b514556bb08c3577fdc867f674e921c66f20124a662bb',
+        ),
+        'deployment/vendors/etcd/modules/go.mod': (
+            '8818592496d2bad28024414e7bf3425b5169e190e1a504a42b4d8f372593eb07',
+            '20fcaa16176cf3f8e738e21b6529d68bce3fb10258ff6950efc664049c4ae16a',
+            '2c016f685af1b533c6f18c59bc73b1e936727326a5dd494f7e7ab7c7fc7ec03d',
+        ),
+        'deployment/vendors/etcd/modules/pkg/go.mod': (
+            '12efdc6346c66623adc3bb4a402156471f37b33c8928507c468dc67f3b17dda3',
+            '264975bf3a2592353e6b0d6cbcadfabe64fe2072ef93bbeefbacbf75bc892ea7',
+            '1989005afd748c83a4c49b46eece601096a61d623bb1055d4d4dd6538491862a',
+        ),
+        'deployment/vendors/etcd/modules/server/go.mod': (
+            'c781ebdeb0bba8f90d2ad3865fbf4fce5d3058f47d8233334f074e08e0f5a036',
+            '2c74b44bfc5e161564a1f1a2e38085846d152f30fa4ea2c38b861608c954f02f',
+            'b3acac11c88e98e4862bb2d29dd0a5a36ab6185fe88bfbd4e305c084bb96889b',
+        ),
+        'deployment/vendors/etcd/modules/tests/go.mod': (
+            '2867d89ce2c248a325a1e70f6772468c98573be38168a1f7dce55daeb16fc17c',
+            '4b9477619652d69fe36c0f816d89428df6490e2dd4628b33a6bfc3a530f02478',
+            '1dda30bfc212e719c0418ccc97f22981a360d124f52a305ecdae03a719cb42ac',
+        ),
+        'deployment/vendors/etcd/modules/tools/mod/go.mod': (
+            '44777221e1da24aa5d16df18ed500501f28baa4d4802cb6ebe5fadffa59ae16e',
+            '06d8cce26710c368c7339c4140bbb60ddbc07aa921dd4e2e0abf744100212abf',
+            'f5f1b1b42214ffa77a2b3be5be9b48995e93d9d18ca857fbe79b635bca8aba3b',
+        ),
     }
     for target, (manifest_sha, checksum_sha, inventory_sha) in updated_go_locks.items():
         current.require(current.digest(prior_build.checked(root, target)) == manifest_sha

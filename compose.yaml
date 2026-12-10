@@ -249,7 +249,7 @@ services:
     networks: [edge, application, database, identity, telemetry]
   etcd:
     <<: *service-defaults
-    image: dr-vendor-etcd:3.5.34-go1.27.3-xnet0.62-20261030
+    image: dr-vendor-etcd:3.5.34-go1.27.5-xnet0.64-20261210
     platform: linux/amd64
     build:
       context: .
@@ -581,7 +581,7 @@ services:
     networks: [telemetry]
   alertmanager:
     <<: *service-defaults
-    image: deepresearch-alertmanager:0.34.1-maintainer-20261026
+    image: deepresearch-alertmanager:0.34.1-maintainer-20261210
     build:
       context: .
       dockerfile: deployment/docker/Dockerfile.alertmanager

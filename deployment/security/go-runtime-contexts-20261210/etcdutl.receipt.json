@@ -1,0 +1,62 @@
+{
+  "profile": "etcdutl",
+  "source_inputs": {
+    "deployment/vendors/etcd/modules/api/go.mod": "443159e33e7be6d4f8d6f4cf29623aeebd49b6f0e94688959515d11a98fbbb8d",
+    "deployment/vendors/etcd/modules/api/go.sum": "d462dda0a404e895c5d3df0d8067c1bb364df6b445468eb0fc6c0968ff432923",
+    "deployment/vendors/etcd/modules/client/pkg/go.mod": "fd971a142620db6515d05f72b9412f189e76eba58db1c6d4b5abef3eca796fb9",
+    "deployment/vendors/etcd/modules/client/pkg/go.sum": "d10cf8b0c605f5d007b0f11dd84b402f1bb319a6fb6487a5bd64d40af02a4bc5",
+    "deployment/vendors/etcd/modules/client/v2/go.mod": "c36da6df7e88e01542f8fbb6a78c857dcd9e2d2158cab9140175f6a125aefbb2",
+    "deployment/vendors/etcd/modules/client/v2/go.sum": "01dc4c3d74d032ea6d87c5a9fc85ffbad4252f7f2d5dd75c0689a7110a71da35",
+    "deployment/vendors/etcd/modules/client/v3/go.mod": "ec92358e324f8b1983c500492f93e48b1ca8554a53dc41e1f81edae3a6409a37",
+    "deployment/vendors/etcd/modules/client/v3/go.sum": "e758808f4778a95f664fa602469f3b77104b7f0305fd2eab1fec89fb31e4e4fd",
+    "deployment/vendors/etcd/modules/etcdctl/go.mod": "7ec75db4f315bc87e9327d7d91bc07dd69f0b6bf6243145b5faa310b7da2bcbc",
+    "deployment/vendors/etcd/modules/etcdctl/go.sum": "a53f81539066b2a8f0f370301650018ee7223c63b69fb3c6c8a0a7fb3a3fe3d9",
+    "deployment/vendors/etcd/modules/etcdutl/go.mod": "f1d8b32cae5ad8c4ea5aa4965faa87a89d31ad0277635788b09078d817e7fc10",
+    "deployment/vendors/etcd/modules/etcdutl/go.sum": "ccb16d83885430d94674715f4c0d2328d7b69afd4c2128d7699c8bd9a3b2c4b6",
+    "deployment/vendors/etcd/modules/go.mod": "8818592496d2bad28024414e7bf3425b5169e190e1a504a42b4d8f372593eb07",
+    "deployment/vendors/etcd/modules/go.sum": "20fcaa16176cf3f8e738e21b6529d68bce3fb10258ff6950efc664049c4ae16a",
+    "deployment/vendors/etcd/modules/pkg/go.mod": "12efdc6346c66623adc3bb4a402156471f37b33c8928507c468dc67f3b17dda3",
+    "deployment/vendors/etcd/modules/pkg/go.sum": "264975bf3a2592353e6b0d6cbcadfabe64fe2072ef93bbeefbacbf75bc892ea7",
+    "deployment/vendors/etcd/modules/raft/go.mod": "089247a6557eeb928b41f4cf526b7d376ef5b478b61cf106057ea9e30e60cd38",
+    "deployment/vendors/etcd/modules/raft/go.sum": "38f9d084c00dc4e7dfd2d42fa6be0a332c33c6de6a1a75fea1260e84f58f6807",
+    "deployment/vendors/etcd/modules/server/go.mod": "c781ebdeb0bba8f90d2ad3865fbf4fce5d3058f47d8233334f074e08e0f5a036",
+    "deployment/vendors/etcd/modules/server/go.sum": "2c74b44bfc5e161564a1f1a2e38085846d152f30fa4ea2c38b861608c954f02f",
+    "deployment/vendors/etcd/modules/tests/go.mod": "2867d89ce2c248a325a1e70f6772468c98573be38168a1f7dce55daeb16fc17c",
+    "deployment/vendors/etcd/modules/tests/go.sum": "4b9477619652d69fe36c0f816d89428df6490e2dd4628b33a6bfc3a530f02478",
+    "deployment/vendors/etcd/modules/tools/mod/go.mod": "44777221e1da24aa5d16df18ed500501f28baa4d4802cb6ebe5fadffa59ae16e",
+    "deployment/vendors/etcd/modules/tools/mod/go.sum": "06d8cce26710c368c7339c4140bbb60ddbc07aa921dd4e2e0abf744100212abf",
+    "deployment/vendors/etcd/source.lock.json": "bb2bc25a6580d8d114390aa398bbb620e4ea98504d90a60f7c3b45487b0ac0d9",
+    "deployment/docker/Dockerfile.etcd": "1ddbd673a2ca5253d0195c71b1d3a846a753cb61f15046c1fcacb5c0ea8c3822"
+  },
+  "source_provenance": {
+    "commit": "38e57443c51fc9a3cc6a943fa8ed10381f66ce5c",
+    "archive_sha256": "6d575a3fbeece5230290314d74f5c93dbb53ee3bcb564465b63cbea673740805"
+  },
+  "command": [
+    "go",
+    "list",
+    "-deps",
+    "-json",
+    "-mod=readonly",
+    "-buildvcs=false",
+    "."
+  ],
+  "environment": {
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0",
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "go1.27.5"
+  },
+  "compiler": "go version go1.27.5 linux/amd64",
+  "exit_code": 0,
+  "raw_sha256": "56c7c5179b705edb355ed1a79fdf2004552ef5cd13f641c415ed2d900217cfb7",
+  "raw_bytes": 1783294,
+  "projection_sha256": "3f66884fe9b91db8cc6b90b03191dc4d6140e2314551fdef4e642dc87561698d",
+  "projection_raw_sha256": "b615ecd2246b5ecfe23aa20984cf0a5ac3ca236705a8e3b696a455096a5e07fa",
+  "package_count": 481,
+  "raw_graph_modified": false,
+  "projection_preserves_all_packages_imports_and_module_identities": true,
+  "projection_entry_metadata_preserved": true
+}

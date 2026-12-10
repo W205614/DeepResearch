@@ -5,9 +5,9 @@
   "module_sum": "h1:qtIIP4s20duq2fbafHIti5NYJGaZNh7irXKbJwe/W/E=",
   "official_ui_url": "https://github.com/prometheus/alertmanager/releases/download/v0.34.1/alertmanager-web-ui-0.34.1.tar.gz",
   "official_ui_sha256": "881fe0f7beb9573f35be47dd233af6220e72c8db72c03bcd1780402eb8dc1307",
-  "toolchain": "golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf",
+  "toolchain": "golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968",
   "reviewed_dependency_overrides": {
-    "golang.org/x/net": "v0.62.0",
+    "golang.org/x/net": "v0.64.0",
     "google.golang.org/grpc": "v1.83.2",
     "go.opentelemetry.io/otel/sdk": "v1.47.0",
     "go.opentelemetry.io/otel/trace": "v1.47.0",
@@ -43,5 +43,12 @@
     "fixed_go_version": "1.27.4",
     "application_locks_unchanged": true,
     "validation": "Actual image compilation and complete scan are required; not claimed by this source pin."
+  },
+  "dependency_security_refresh_20261210": {
+    "toolchain": "golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968",
+    "x_net": "v0.64.0",
+    "updated_manifests": [
+      "go.mod"
+    ]
   }
 }
