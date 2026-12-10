@@ -129,7 +129,8 @@ def verify_graph(native, receipt, packages):
 
 
 def load_observability_context(profile, root=ROOT):
-    index_name, index_digest = OBSERVABILITY_CONTEXTS
+    compiler = REFRESHED_COMPILERS.get(profile, 'go1.27.4')
+    index_name, index_digest = REFRESHED_CONTEXTS if profile in REFRESHED_COMPILERS else OBSERVABILITY_CONTEXTS
     index = shared.checked(root, index_name)
     require(shared.digest(index) == index_digest, 'Current observability context index changed')
     contexts = json.loads(index.read_bytes())
@@ -146,12 +147,13 @@ def load_observability_context(profile, root=ROOT):
         'otel': ['-tags=grpcnotrace', '.'],
         'loki': ['-tags=netgo', './cmd/loki'],
         'tempo': ['./cmd/tempo'],
+        'storage-bootstrap': ['.'],
     }[profile]
     require(receipt['profile'] == profile and receipt['exit_code'] == 0
             and receipt['command'] == ['go', 'list', '-deps', '-json', '-mod=readonly', '-buildvcs=false', *arguments]
             and receipt['environment'] == {'GOOS': 'linux', 'GOARCH': 'amd64', 'GOAMD64': 'v1',
-                                           'CGO_ENABLED': '0', 'GOWORK': 'off', 'GOTOOLCHAIN': 'go1.27.4'}
-            and receipt['compiler'].startswith('go version go1.27.4 ')
+                                           'CGO_ENABLED': '0', 'GOWORK': 'off', 'GOTOOLCHAIN': compiler}
+            and receipt['compiler'].startswith('go version ' + compiler + ' ')
             and receipt['raw_graph_modified'] is False
             and receipt['raw_bytes'] > 0 and shared.HEX.fullmatch(receipt['raw_sha256'])
             and receipt['projection_preserves_all_packages_imports_and_module_identities'] is True,
@@ -162,6 +164,9 @@ def load_observability_context(profile, root=ROOT):
                            if path.is_file() and (path.suffix == '.go' or path.name in {'go.mod', 'go.sum'})}
         required_inputs.update({'deployment/vendors/otel-collector/source.lock.json',
                                 'deployment/docker/Dockerfile.otel-collector'})
+    elif profile == 'storage-bootstrap':
+        required_inputs = {'scripts/storage-bootstrap/go.mod', 'scripts/storage-bootstrap/go.sum',
+                           'scripts/storage-bootstrap/main.go', 'deployment/docker/Dockerfile.storage-init'}
     elif profile == 'tempo':
         required_inputs = {'deployment/vendors/tempo/go.mod', 'deployment/vendors/tempo/go.sum',
                            'deployment/vendors/tempo/source.lock.json', 'deployment/docker/Dockerfile.tempo',
@@ -335,10 +340,7 @@ def run(args):
     native = capture_native(facts['image_id'], expected, out / 'native')
     graphs = {}
     for target, profile in targets.items():
-        if profile in REFRESHED_COMPILERS:
-            receipt, packages = load_current_context(profile, context_index=REFRESHED_CONTEXTS,
-                                                     compiler=REFRESHED_COMPILERS[profile])
-        elif profile in {'otel', 'tempo', 'loki'}:
+        if profile in REFRESHED_COMPILERS or profile in {'otel', 'tempo', 'loki'}:
             receipt, packages = load_observability_context(profile)
         else:
             receipt, packages = load_current_context(profile)

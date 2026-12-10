@@ -47,10 +47,9 @@ def verify_observed(observed, review):
                     'New, missing, duplicate or reclassified source findings remain blocked')
 
 
-def load_current_context(profile_name, root=build.ROOT, *, context_index=None, compiler=None):
-    index_name, index_digest = context_index or (CONTEXTS, CONTEXTS_SHA256)
-    index_path = build.checked(root, index_name)
-    current.require(build.digest(index_path) == index_digest,
+def load_current_context(profile_name, root=build.ROOT):
+    index_path = build.checked(root, CONTEXTS)
+    current.require(build.digest(index_path) == CONTEXTS_SHA256,
                     'Current source context index changed')
     index = prior.old.json_loads(index_path.read_bytes())
     current.require(index['schema'] == 'current-source-context-index-20261115-v1'
@@ -98,8 +97,7 @@ def load_current_context(profile_name, root=build.ROOT, *, context_index=None, c
                     and environment['GOWORK'] == ('' if profile_name.startswith('minio_') else 'off')
                     and environment['CGO_ENABLED'] == ('1' if profile_name.startswith('milvus_') else '0'),
                     'Current graph target environment differs')
-    version = compiler or ('go1.26.11' if profile_name.startswith(('milvus_', 'standalone-48', 'maintained-'))
-                           else 'go1.27.4')
+    version = 'go1.26.11' if profile_name.startswith(('milvus_', 'standalone-48', 'maintained-')) else 'go1.27.4'
     current.require(receipt['compiler'].startswith('go version ' + version + ' '),
                     'Current graph uses another compiler')
     with gzip.open(graph_path, 'rb') as stream:

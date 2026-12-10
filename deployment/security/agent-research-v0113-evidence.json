@@ -1,0 +1,76 @@
+{
+  "schema": "deepresearch-agent-native-backports-review-v1",
+  "date": "2026-12-10",
+  "risk_acceptance": false,
+  "additional_evidence_files": [
+    {
+      "path": "Dockerfile",
+      "sha256": "8884e246dc45c42c8b632b49d99f3cb9ed2e601b25ef4bed06ee87fafd61693f"
+    },
+    {
+      "path": "backend/domain/models.py",
+      "sha256": "f7a1d3f8919a4a8ce38522d8f39b284c04c7d21fbdd0f9964a80ab95690c8a30"
+    },
+    {
+      "path": "backend/infrastructure/providers.py",
+      "sha256": "393a31d92882fa9bcde24cf033a64531b92e7571556f8b18837e7ec23b1baa6e"
+    },
+    {
+      "path": "backend/research/evidence_policy.py",
+      "sha256": "d2b5c9c91bde5817bc951862feca271a4c2f02598fb5656b957457cdabe5b309"
+    },
+    {
+      "path": "backend/research/graph.py",
+      "sha256": "228f9a80a75ee27498e2612dd85be209da517d62c4781e495f13507192fd1a48"
+    },
+    {
+      "path": "backend/services/parser_process.py",
+      "sha256": "6773df3249af70122d662dfbb6d5a7ede528f7275c226391ef9f58821dca1530"
+    },
+    {
+      "path": "backend/services/research_supplements.py",
+      "sha256": "9e04b966c75c4298269da777eacfc23edf381aa2a652eb3e0dfc055801f85487"
+    },
+    {
+      "path": "deployment/security/agent-liblzma-20261204-evidence.json",
+      "sha256": "9768954314b987ba7f40e8d759b2e0f14a3f8838403102e11e4a6f98e96252ba"
+    },
+    {
+      "path": "deployment/security/agent-native-backports-20261122-profile.json",
+      "sha256": "254d46777bcbd43201d2caa733cb01466428463f967c11f5fad6fa9833036652"
+    },
+    {
+      "path": "deployment/security/agent-research-v0112-evidence.json",
+      "sha256": "88babfc285c82e3338a336a466c2611cddada045c5af0f9e9ab58a2416e19a16"
+    },
+    {
+      "path": "scripts/agent_full_scope_probe.py",
+      "sha256": "ae725f53ec1d962b12197c2aef160be253f7b1fe6b4ea2a79dc6b0e7b5bc2aec"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb"
+    }
+  ],
+  "scope": "The application changes bind local citation formatting and preserve the public-only guard for the bounded additional search. The two Dockerfile changes select Debian Snapshot objects with the same package bytes. The verified native ELF, glibc payload, SQLite policy and locale scope match the retained profile.",
+  "application_source_commit": "e0f59e00bbc5da638d141e41640c46bcbe23b445",
+  "probed_candidate_engine_config": "sha256:6316dfbba400e4114bf0798352a01984d8cdc502bc58667f0b94a324c73ee8f1",
+  "application_source_closure_before": {
+    "files": 5982,
+    "sha256": "29f4b97179f087886ee74d3268d045cd64c1d9c98c84e9bc6265882f8d091c06"
+  },
+  "application_source_closure_after": {
+    "files": 5982,
+    "sha256": "3dc28659efe9e482810be7bd3b57e06e0274adf1a137327f79a593782c67f3aa"
+  },
+  "native_elf_closure": {
+    "files": 514,
+    "sha256": "911f80cb520ab5d7f1038aafdbc7f029bf6b36bf75937b6bce16e0663e2b9428"
+  },
+  "checked_glibc_files": 290,
+  "downloaded_glibc_archives_sha256": {
+    "libc-gconv-modules-extra_2.43-7_amd64.deb": "8abae40b5e2bfca58fbc838329b48f525c98463e930b8d3ed075d0c9e960a57a",
+    "libc6_2.43-7_amd64.deb": "5c71715c51103beb4fbba9fe9f8dff604af6610dfa71c70bff342f54a7860803"
+  },
+  "scanner_scope": "The previous package and finding bindings are inherited in full. New or changed findings remain subject to the exact-image gate, including CVE-2026-145112."
+}
