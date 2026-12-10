@@ -88,8 +88,12 @@ def prepare_packages(directory):
         curl = ['curl', '--fail', '--location', '--proto', '=https', '--proto-redir', '=https',
                 '--retry', '1', '--retry-all-errors', '--connect-timeout', '20', '--max-time', '60',
                 '--silent', '--show-error', '--output', str(pending)]
-        for snapshot, version in SNAPSHOTS:
-            url = f'https://snapshot.ubuntu.com/ubuntu/{snapshot}/pool/main/c/cyrus-sasl2/{name}_{version}_amd64.deb'
+        urls = [f'https://launchpad.net/ubuntu/+archive/primary/+files/{name}_{VERSION}_amd64.deb']
+        urls.extend(
+            f'https://snapshot.ubuntu.com/ubuntu/{snapshot}/pool/main/c/cyrus-sasl2/{name}_{version}_amd64.deb'
+            for snapshot, version in SNAPSHOTS
+        )
+        for url in urls:
             download = subprocess.run([*curl, url])
             if download.returncode == 0:
                 break
