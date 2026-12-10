@@ -122,8 +122,8 @@ COPY --from=runtime-base / /runtime-root/
 COPY --from=openssl-security /out/ /runtime-root/
 # The Debian 13 base still carries affected glibc 2.41. Keep the compiler and
 # build environment unchanged; stage the complete matched official runtime.
-ADD --checksum=sha256:5c71715c51103beb4fbba9fe9f8dff604af6610dfa71c70bff342f54a7860803 https://deb.debian.org/debian/pool/main/g/glibc/libc6_2.43-7_amd64.deb /tmp/glibc/libc6_2.43-7_amd64.deb
-ADD --checksum=sha256:8abae40b5e2bfca58fbc838329b48f525c98463e930b8d3ed075d0c9e960a57a https://deb.debian.org/debian/pool/main/g/glibc/libc-gconv-modules-extra_2.43-7_amd64.deb /tmp/glibc/libc-gconv-modules-extra_2.43-7_amd64.deb
+ADD --checksum=sha256:5c71715c51103beb4fbba9fe9f8dff604af6610dfa71c70bff342f54a7860803 https://snapshot.debian.org/file/d3b47ff25250d1e0065ca0b39417fc55b4e8e341 /tmp/glibc/libc6_2.43-7_amd64.deb
+ADD --checksum=sha256:8abae40b5e2bfca58fbc838329b48f525c98463e930b8d3ed075d0c9e960a57a https://snapshot.debian.org/file/f7353c567e8d0af7a69e8c3773ca112730c61e88 /tmp/glibc/libc-gconv-modules-extra_2.43-7_amd64.deb
 COPY scripts/stage_glibc_runtime.py /tmp/stage_glibc_runtime.py
 RUN python /tmp/stage_glibc_runtime.py --runtime-root /runtime-root --archives /tmp/glibc
 COPY --from=glibc-security /out/ /runtime-root/

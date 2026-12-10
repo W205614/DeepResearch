@@ -28,6 +28,12 @@ PACKAGES = {
 LEGACY_APT = 'make libsasl2-dev=2.1.27+dfsg2-3ubuntu1.2 libzstd-dev'
 LEGACY_PERL = 'perl-base=5.34.0-3ubuntu1.10'
 JAMMY_PERL = 'perl-base=5.34.0-3ubuntu1.11'
+JAMMY_GLIBC_VERSION = '2.35-0ubuntu3.18'
+JAMMY_GLIBC_PACKAGES = {
+    'libc-bin': '85373cd2c5a73ff603b115cf35b4f48bcffe61077dae062934bc846b4663959b',
+    'libc6': 'cbed4dfa159019c759edae73ece1af67817e163686ad8925a26c90849ba1660a',
+}
+UBUNTU_PUBLISHER_ARCHIVE = 'https://launchpad.net/ubuntu/+archive/primary/+files'
 
 
 def snapshot_recipe(source):
@@ -50,8 +56,21 @@ def snapshot_recipe(source):
     packages = ' '.join(f'/tmp/{name}.deb' for name in PACKAGES)
     # The signed Jammy archive superseded Perl 1.10. The Noble image copies only the Milvus payload.
     after = after.replace(LEGACY_APT, f'make libzstd-dev {packages}', 1).replace(LEGACY_PERL, JAMMY_PERL, 1)
+    # Jammy no longer indexes the exact glibc pair in this recipe.
+    runtime_stage = 'FROM runtime-base AS runtime-security\nUSER root\n'
+    apt_cleanup = ' && rm -rf /var/lib/apt/lists/*\nFROM runtime-security AS runtime-package\n'
+    legacy_glibc = ' '.join(f'{name}={JAMMY_GLIBC_VERSION}' for name in JAMMY_GLIBC_PACKAGES)
+    if after.count(runtime_stage) != 1 or after.count(legacy_glibc) != 1 or after.count(apt_cleanup) != 1:
+        raise ValueError('The exact Jammy glibc installation changed')
+    glibc_archives = ' '.join(f'/{name}.deb' for name in JAMMY_GLIBC_PACKAGES)
+    glibc_checksums = ' '.join(f"'{digest}  /tmp/{name}.deb'" for name, digest in JAMMY_GLIBC_PACKAGES.items())
+    paths = ' '.join(f'/tmp/{name}.deb' for name in JAMMY_GLIBC_PACKAGES)
+    after = after.replace(runtime_stage, runtime_stage
+                          + f'COPY --from=milvus-legacy-packages {glibc_archives} /tmp/\n'
+                          + f"RUN printf '%s\\n' {glibc_checksums} | sha256sum -c -\n", 1)
+    after = after.replace(legacy_glibc, paths, 1).replace(apt_cleanup, f' && rm -f {paths} \\\n' + apt_cleanup, 1)
     return (sasl_stage + 'FROM build AS rdkafka-build\n' + before
-            + f'COPY --from=milvus-sasl-packages {filenames} /tmp/\n'
+            + f'COPY --from=milvus-legacy-packages {filenames} /tmp/\n'
             + f"RUN printf '%s\\n' {checksums} | sha256sum -c -\n"
             + 'RUN apt-get ' + after)
 
@@ -80,7 +99,7 @@ def prepare_source(directory, source):
 
 def prepare_packages(directory):
     directory.mkdir(parents=True, exist_ok=True)
-    for name, digest in PACKAGES.items():
+    for name, digest in (PACKAGES | JAMMY_GLIBC_PACKAGES).items():
         package = directory / f'{name}.deb'
         if package.is_file() and hashlib.sha256(package.read_bytes()).hexdigest() == digest:
             continue
@@ -88,11 +107,14 @@ def prepare_packages(directory):
         curl = ['curl', '--fail', '--location', '--proto', '=https', '--proto-redir', '=https',
                 '--retry', '1', '--retry-all-errors', '--connect-timeout', '20', '--max-time', '60',
                 '--silent', '--show-error', '--output', str(pending)]
-        urls = [f'https://launchpad.net/ubuntu/+archive/primary/+files/{name}_{VERSION}_amd64.deb']
-        urls.extend(
-            f'https://snapshot.ubuntu.com/ubuntu/{snapshot}/pool/main/c/cyrus-sasl2/{name}_{version}_amd64.deb'
-            for snapshot, version in SNAPSHOTS
-        )
+        if name in JAMMY_GLIBC_PACKAGES:
+            urls = [f'{UBUNTU_PUBLISHER_ARCHIVE}/{name}_{JAMMY_GLIBC_VERSION}_amd64.deb']
+        else:
+            urls = [f'{UBUNTU_PUBLISHER_ARCHIVE}/{name}_{VERSION}_amd64.deb']
+            urls.extend(
+                f'https://snapshot.ubuntu.com/ubuntu/{snapshot}/pool/main/c/cyrus-sasl2/{name}_{version}_amd64.deb'
+                for snapshot, version in SNAPSHOTS
+            )
         for url in urls:
             download = subprocess.run([*curl, url])
             if download.returncode == 0:
@@ -100,7 +122,7 @@ def prepare_packages(directory):
         else:
             download.check_returncode()
         if hashlib.sha256(pending.read_bytes()).hexdigest() != digest:
-            raise ValueError('Ubuntu snapshot package checksum differs: ' + name)
+            raise ValueError('Ubuntu publisher package checksum differs: ' + name)
         pending.replace(package)
 
 
@@ -147,7 +169,7 @@ def main():
     prepare_packages(packages)
     subprocess.run(['docker', 'build', '--platform', 'linux/amd64', '-f', str(output),
                     '--build-context', f'milvus-source={source_directory}',
-                    '--build-context', f'milvus-sasl-packages={packages}',
+                    '--build-context', f'milvus-legacy-packages={packages}',
                     '-t', 'deepresearch-milvus-legacy:20261122', '.'], cwd=ROOT, check=True)
     build_native(output.parent / 'native-inputs', source_directory)
 

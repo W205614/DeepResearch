@@ -25,6 +25,11 @@ def test_legacy_recipe_uses_host_archive_and_keeps_frozen_checksum():
     assert 'COPY --from=milvus-source /source.tar.gz /source/source.tar.gz' in recipe
     assert source['url'] not in recipe
     assert f"'{source['sha256']}  source.tar.gz' | sha256sum -c -" in recipe
+    assert 'COPY --from=milvus-legacy-packages /libc-bin.deb /libc6.deb /tmp/' in recipe
+    for name, digest in legacy.JAMMY_GLIBC_PACKAGES.items():
+        assert f"'{digest}  /tmp/{name}.deb'" in recipe
+        assert f'{name}={legacy.JAMMY_GLIBC_VERSION}' not in recipe
+    assert ' && rm -f /tmp/libc-bin.deb /tmp/libc6.deb \\' in recipe
     with pytest.raises(ValueError, match='must match the frozen recipe'):
         legacy.snapshot_recipe({**source, 'sha256': '0' * 64})
 
