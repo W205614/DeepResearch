@@ -30,6 +30,10 @@ MAVEN_INTEGRATION_SOURCE = {
         'sha256': '1acca1c25300fa7e82d4dcba4e67390d144ed49cea1e2e5cf27f9d83cd6191a1',
     },
 }
+BUILD_PACKAGES_20261210 = {
+    'bytes': 1279,
+    'sha256': '9cffc4e5bbd38c0c4e8d967a10c1073d1a57917c95389d6e1b2bf4ac6bf6d585',
+}
 
 
 def verify_legal_source(archive, current, manifest_path=None):
@@ -38,9 +42,9 @@ def verify_legal_source(archive, current, manifest_path=None):
         manifest_path.write_text(json.dumps(actual, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     expected = current['legal_source_files'] | MAVEN_INTEGRATION_SOURCE
     package_receipt = 'metadata/build-packages.txt'
-    rebuilt_receipt = current['build_packages_20261205']['file']
-    if actual.get(package_receipt) == rebuilt_receipt:
-        expected = {**expected, package_receipt: rebuilt_receipt}
+    actual_receipt = actual.get(package_receipt)
+    if actual_receipt in (current['build_packages_20261205']['file'], BUILD_PACKAGES_20261210):
+        expected[package_receipt] = actual_receipt
     busybox.require(actual == expected, 'Backend BusyBox legal and source closure differs')
 
 
