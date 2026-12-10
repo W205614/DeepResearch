@@ -42,6 +42,18 @@
       "graph": "deployment/security/go-runtime-contexts-20261210/etcdutl.json.gz",
       "receipt_sha256": "5a86377bc34e5295c0ef821bd79ca25ca430cc530f549f108c96ce9805061fc5",
       "graph_sha256": "3f66884fe9b91db8cc6b90b03191dc4d6140e2314551fdef4e642dc87561698d"
+    },
+    "prometheus": {
+      "graph": "deployment/security/go-runtime-contexts-20261210/prometheus.json.gz",
+      "graph_sha256": "faa30464c8a5bb8e6a0fe9ed0e110122767aadda860d67e93f0e833f461d16a5",
+      "receipt": "deployment/security/go-runtime-contexts-20261210/prometheus.receipt.json",
+      "receipt_sha256": "eb9b3f6d602d5aeec319b3552b72e037abd1f5911534eb79d45a6d69c56831dd"
+    },
+    "promtool": {
+      "graph": "deployment/security/go-runtime-contexts-20261210/promtool.json.gz",
+      "graph_sha256": "5ab72adf0788f376ebdb0e44093011e36dca4ca72aa7bee89ad9f097b16e1151",
+      "receipt": "deployment/security/go-runtime-contexts-20261210/promtool.receipt.json",
+      "receipt_sha256": "b18692c284e1f8f2f683d5da6ce84959431812338bbe17e7837e02287bf0924d"
     }
   }
 }

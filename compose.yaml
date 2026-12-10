@@ -613,7 +613,7 @@ services:
     network_mode: none
   prometheus:
     <<: *service-defaults
-    image: dr-vendor-prometheus:3.15.1-security-20261030
+    image: dr-vendor-prometheus:3.15.1-security-20261210
     build:
       context: .
       dockerfile: deployment/docker/Dockerfile.prometheus-direct-20261122

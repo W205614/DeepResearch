@@ -1,0 +1,49 @@
+{
+  "profile": "prometheus",
+  "source_inputs": {
+    "deployment/docker/Dockerfile.prometheus": "a8c104eb05e4b7bdc66c35966c0ebe4029e02c725d3a1557c920dbb86c9bb5fc",
+    "deployment/docker/Dockerfile.prometheus-direct-20261122": "c3f9898a639dfbb28558d81a0320a38e48564e590eea435baca73158bd425521",
+    "deployment/vendors/prometheus/go.mod": "6cb18dfe5d547574db81dd723f3f30ce5cc827570e31d9136c7900a2a1ab45e3",
+    "deployment/vendors/prometheus/go.sum": "20364e07703687a5018788af366bd41618707486a5f2d865bce3ce8aea8dbddf",
+    "deployment/vendors/prometheus/source.lock.json": "c283bab8ca590a18e494736e270961ee23d08db4404716d62bed5e5ef1d48386"
+  },
+  "source_provenance": {
+    "Path": "github.com/prometheus/prometheus",
+    "Version": "v0.315.1",
+    "Sum": "h1:ZXaNKyUO5szJhhw7gKiP6b2jpx1QkS0S3CI1R1bPqIA=",
+    "GoModSum": "h1:6ISUXTjRxj9U2d8ssng8khR1b2dDJ+MpftZD190149I=",
+    "Origin": {
+      "VCS": "git",
+      "Hash": "bae3eced0a5369e050e83ea73bc381d7c4b1a719"
+    },
+    "ui_sha256": "adf30f35abf0d23ffd25616afe75d1966a7ceb18ddad4161fe8ad76e28f2b48f"
+  },
+  "command": [
+    "go",
+    "list",
+    "-deps",
+    "-json",
+    "-mod=readonly",
+    "-buildvcs=false",
+    "-tags=netgo,builtinassets",
+    "./cmd/prometheus"
+  ],
+  "environment": {
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0",
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "go1.27.5"
+  },
+  "compiler": "go version go1.27.5 linux/amd64",
+  "exit_code": 0,
+  "raw_sha256": "08c249d382611944c6d1dd91f41f3bf7fd2f2974cc416a53995e60b0226aa4c6",
+  "raw_bytes": 9355714,
+  "projection_sha256": "faa30464c8a5bb8e6a0fe9ed0e110122767aadda860d67e93f0e833f461d16a5",
+  "projection_raw_sha256": "57ace7ceea00f3afd5b6dbf00ac5e72817f2a4f0be9bee79cdfa433c30f2f10d",
+  "package_count": 1522,
+  "raw_graph_modified": false,
+  "projection_preserves_all_packages_imports_and_module_identities": true,
+  "projection_entry_metadata_preserved": true
+}

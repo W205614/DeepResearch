@@ -86,7 +86,7 @@
         "deployment/security/agent-native-evidence/supplement-20261107/sqlite-release-3_54_1.html": "69bf98f8cb8730c88b01414cdc4436fb3c65443dae405957b40efab9976f1e12",
         "deployment/security/agent-native-fixed-code-supplement-20261107.json": "f0960cbc117072656b5038706634e11f79281fe876f84642fa234953f25338df",
         "scripts/check_agent_native_packages.py": "f58993e9d958b39e8dad90883cd1af2ece225fcc2ee6f0f5d60ed8df92a04ac7",
-        "compose.yaml": "eda7dfd20c167e6013b9ad54dc629c9859274a4a4f1061e07ac4a7adfab1bb41",
+        "compose.yaml": "355f54b72ff1cffbcba9c77ee4783a85ac6a57ec7844a20effde6da921506831",
         "frontend/Dockerfile": "bb0c1c10335026de25da0a9d5617a4cedb53b28927ac1ffd04802741ef5d0173",
         "frontend/nginx.conf": "9dfa67b7fe4d3159b2dabf772c51a82e625b3757de35ca37bd36db297c15ccb2",
         "Dockerfile": "8884e246dc45c42c8b632b49d99f3cb9ed2e601b25ef4bed06ee87fafd61693f",
@@ -462,7 +462,7 @@
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "e0423fb071099e179f49a2df9cf18ea341cae1ce01319a062b9f8faa20f39c5d",
+        "scripts/check_grafana_source_scan_20261121.py": "a001bf7bfee9c128b89793b965f219318c6ab309c61a901c29a2307f5f8fb8c9",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9"
       }
     }
@@ -690,5 +690,18 @@
       "after": "baba356e4bf3cb2edd7c6e48c2cd66c33a10835ea3c8d2b47faf225db6261ba0"
     },
     "scope": "Only the two byte bindings for the Grafana build and the OpenFGA patch changed in the source gate. The four finding identities, thresholds, unrelated evidence and reviewed historical lock contents are unchanged."
+  },
+  "prometheus_go_20261210": {
+    "changed_bindings": {
+      "compose.yaml": {
+        "before": "eda7dfd20c167e6013b9ad54dc629c9859274a4a4f1061e07ac4a7adfab1bb41",
+        "after": "355f54b72ff1cffbcba9c77ee4783a85ac6a57ec7844a20effde6da921506831"
+      },
+      "scripts/check_grafana_source_scan_20261121.py": {
+        "before": "e0423fb071099e179f49a2df9cf18ea341cae1ce01319a062b9f8faa20f39c5d",
+        "after": "a001bf7bfee9c128b89793b965f219318c6ab309c61a901c29a2307f5f8fb8c9"
+      }
+    },
+    "scope": "Compose points Prometheus to the rebuilt Go 1.27.5 image. The source review binds the measured replacement Go module inventory. The four CodeQL finding identities and existing thresholds retain their original values."
   }
 }

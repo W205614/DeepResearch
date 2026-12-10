@@ -84,6 +84,11 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
                     'The reviewed DOMPurify lock changed')
     inventories[frontend_lock] = 'fd0836474ca1e96fdf70da20d45a1bf2c151e8125c47b4820d900e1b77764df0'
     updated_go_locks = {
+        'deployment/vendors/prometheus/go.mod': (
+            '6cb18dfe5d547574db81dd723f3f30ce5cc827570e31d9136c7900a2a1ab45e3',
+            '20364e07703687a5018788af366bd41618707486a5f2d865bce3ce8aea8dbddf',
+            '5b405463cc23abb0384b2c7417465b7ab9b69bb706d2612b721ff2c977124e51',
+        ),
         'deployment/vendors/otel-collector/source/go.mod': (
             '4aaf237b12488f093364b977d5c8a1a84aaafa6074eb1b9fd70a2c96026109bf',
             '15127a3f50d8386153f84d98b16021a29978c08122e9d6e2235b16d23da5f8dd',

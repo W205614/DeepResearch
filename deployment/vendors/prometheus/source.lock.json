@@ -8,15 +8,15 @@
   "module_sum": "h1:ZXaNKyUO5szJhhw7gKiP6b2jpx1QkS0S3CI1R1bPqIA=",
   "ui_url": "https://github.com/prometheus/prometheus/releases/download/v3.15.1/prometheus-web-ui-3.15.1.tar.gz",
   "ui_sha256": "adf30f35abf0d23ffd25616afe75d1966a7ceb18ddad4161fe8ad76e28f2b48f",
-  "compiler": "golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf",
+  "compiler": "golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968",
   "dependency_override": {
-    "golang.org/x/net": "v0.62.0"
+    "golang.org/x/net": "v0.64.0"
   },
   "application_source_changes": false,
   "version_metadata": "Real upstream tag and commit; buildvcs=true; actual patched dependency closure remains dirty; runtime CLI release version retained.",
   "files": {
-    "go.mod": "9913c8f3516875d942c94026721694fa5c5a2bedc5fbc931ee5137a925a167aa",
-    "go.sum": "b72409f76d365e14dc3a50227076050d3e5d8f59c2e78080cba4cc71ca765c27"
+    "go.mod": "6cb18dfe5d547574db81dd723f3f30ce5cc827570e31d9136c7900a2a1ab45e3",
+    "go.sum": "20364e07703687a5018788af366bd41618707486a5f2d865bce3ce8aea8dbddf"
   },
   "production_readonly_completion_20261030": {
     "reason": "Generate checksums and minimum required MVS alignment from the actual production entrypoints, not only standalone override go.mod files.",
@@ -47,5 +47,16 @@
     "fixed_go_version": "1.27.4",
     "application_locks_unchanged": true,
     "validation": "Actual image compilation and complete scan are required; not claimed by this source pin."
+  },
+  "security_refresh_20261210": {
+    "compiler": "Go 1.27.5",
+    "tested_modules": {
+      "golang.org/x/net": "v0.64.0"
+    },
+    "cves": [
+      "CVE-2026-97044",
+      "CVE-2026-97047"
+    ],
+    "validation": "Rebuilt the two production commands, compared their native module inventories to the full Trivy image scan and validated the shipped configuration and alert rules with promtool."
   }
 }

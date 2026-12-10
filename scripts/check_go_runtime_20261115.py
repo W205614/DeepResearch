@@ -38,10 +38,11 @@ OBSERVABILITY_CONTEXTS = (
 )
 REFRESHED_CONTEXTS = (
     'deployment/security/go-runtime-contexts-20261210/contexts.json',
-    '597a9d4c19e108cb4ed1cd1f52801ed7166aef3017b48a3f41b6c58c55dbeb33',
+    '8ab4d975100b0f88b2b9eb620cc856183f66a58a92792403ad778e70d54ee31d',
 )
 REFRESHED_COMPILERS = dict.fromkeys(
-    ('storage-bootstrap', 'otel', 'alertmanager', 'amtool', 'etcd', 'etcdctl', 'etcdutl'), 'go1.27.5',
+    ('storage-bootstrap', 'otel', 'alertmanager', 'amtool', 'etcd', 'etcdctl', 'etcdutl', 'prometheus', 'promtool'),
+    'go1.27.5',
 )
 TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261204-proof.json'
 TEMPO_PROOF_SHA256 = '34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8'
@@ -155,6 +156,8 @@ def load_observability_context(profile, root=ROOT):
         'etcd': ['.'],
         'etcdctl': ['.'],
         'etcdutl': ['.'],
+        'prometheus': ['-tags=netgo,builtinassets', './cmd/prometheus'],
+        'promtool': ['-tags=netgo,builtinassets', './cmd/promtool'],
     }[profile]
     require(receipt['profile'] == profile and receipt['exit_code'] == 0
             and receipt['command'] == ['go', 'list', '-deps', '-json', '-mod=readonly', '-buildvcs=false', *arguments]
@@ -181,6 +184,10 @@ def load_observability_context(profile, root=ROOT):
         source = root / 'deployment/vendors/etcd/modules'
         required_inputs = {path.relative_to(root).as_posix() for path in source.rglob('*') if path.is_file()}
         required_inputs.update({'deployment/vendors/etcd/source.lock.json', 'deployment/docker/Dockerfile.etcd'})
+    elif profile in {'prometheus', 'promtool'}:
+        required_inputs = {'deployment/vendors/prometheus/go.mod', 'deployment/vendors/prometheus/go.sum',
+                           'deployment/vendors/prometheus/source.lock.json', 'deployment/docker/Dockerfile.prometheus',
+                           'deployment/docker/Dockerfile.prometheus-direct-20261122'}
     elif profile == 'tempo':
         required_inputs = {'deployment/vendors/tempo/go.mod', 'deployment/vendors/tempo/go.sum',
                            'deployment/vendors/tempo/source.lock.json', 'deployment/docker/Dockerfile.tempo',
