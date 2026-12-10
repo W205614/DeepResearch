@@ -20,11 +20,21 @@ REMOVED_PACKAGES = {'apk-tools', 'libapk', 'ssl_client', 'openssl', 'libcrypto3'
 REMOVED_FILES = {'apk', 'ssl_client', 'openssl', 'libcrypto.so.3', 'libssl.so.3'}
 BUSYBOX_R32 = ROOT / 'deployment/security/backend-busybox-r32.json'
 BUSYBOX_R32_SHA256 = '50e349cafbac298997c5a03427043964dc67c2243b5acc906153137c6ab62084'
+MAVEN_INTEGRATION_SOURCE = {
+    'corresponding-source/backend-integration/Dockerfile': {
+        'bytes': 6383,
+        'sha256': 'e1ecfc12ed2e11cd733920de93ee5ea5e18de6d20228ff6e5a9b2cc093aad4aa',
+    },
+    'corresponding-source/backend-integration/maven-container-settings.xml': {
+        'bytes': 355,
+        'sha256': '1acca1c25300fa7e82d4dcba4e67390d144ed49cea1e2e5cf27f9d83cd6191a1',
+    },
+}
 
 
 def verify_legal_source(archive, current):
     actual = busybox.archive_files(archive)
-    expected = current['legal_source_files']
+    expected = current['legal_source_files'] | MAVEN_INTEGRATION_SOURCE
     package_receipt = 'metadata/build-packages.txt'
     rebuilt_receipt = current['build_packages_20261205']['file']
     if actual.get(package_receipt) == rebuilt_receipt:

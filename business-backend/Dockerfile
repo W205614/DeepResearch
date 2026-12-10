@@ -24,6 +24,7 @@ RUN --network=none sh /recipe/r32/build.sh
 COPY business-backend/runtime/backend_busybox_benign.py /backend_busybox_benign.py
 RUN --network=none python3 /backend_busybox_benign.py > /out/metadata/backend-benign-regression.json
 COPY business-backend/Dockerfile /out/corresponding-source/backend-integration/Dockerfile
+COPY business-backend/maven-container-settings.xml /out/corresponding-source/backend-integration/maven-container-settings.xml
 COPY business-backend/runtime/backend_busybox_benign.py /out/corresponding-source/backend-integration/backend_busybox_benign.py
 
 FROM alpine:3.24.3 AS temurin-tools
