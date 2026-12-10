@@ -1,7 +1,7 @@
 name: dr-verify
 services:
   postgres:
-    image: dr-vendor-postgres:17.12-gosu-go1.27.4-r32
+    image: dr-vendor-postgres:17.12-gosu-go1.27.5-r32
     platform: linux/amd64
     build: {context: ., dockerfile: Dockerfile.postgres}
     environment: {POSTGRES_USER: deepresearch, POSTGRES_PASSWORD: verification-only, POSTGRES_DB: deepresearch}

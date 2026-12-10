@@ -444,7 +444,7 @@ services:
     networks: [index-store]
   postgres:
     <<: *service-defaults
-    image: dr-vendor-postgres:17.12-gosu-go1.27.4-r32
+    image: dr-vendor-postgres:17.12-gosu-go1.27.5-r32
     platform: linux/amd64
     build:
       context: .
@@ -465,7 +465,7 @@ services:
     networks: [database]
   keycloak-postgres:
     <<: *service-defaults
-    image: dr-vendor-postgres:17.12-gosu-go1.27.4-r32
+    image: dr-vendor-postgres:17.12-gosu-go1.27.5-r32
     platform: linux/amd64
     build:
       context: .
