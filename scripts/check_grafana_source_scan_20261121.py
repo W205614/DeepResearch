@@ -94,11 +94,16 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
             'fc13a0160c9752621e311ac0857b46ccd9d14a5c9d8f9cdd055d9dbcb3f6c1a9',
             '0e7c5801a1078f0b2bd9d72f1fb2d4e79ee735a1180a972f957f8182e06ddc91',
         ),
+        'scripts/storage-bootstrap/go.mod': (
+            'f723736a581416dda72286dfb177a977091cabd179d918fc2550a0b13fdc4d09',
+            'cdf89e5ab02860cdcf5b496e2d326a67ab330dea263842cc0de4e4cbd077b7f5',
+            'f5a5fb8564c139c81bd038dc7f89728e1b43e6dd1ecf91cc56a435839d283363',
+        ),
     }
     for target, (manifest_sha, checksum_sha, inventory_sha) in updated_go_locks.items():
         current.require(current.digest(prior_build.checked(root, target)) == manifest_sha
                         and current.digest(prior_build.checked(root, target.removesuffix('.mod') + '.sum')) == checksum_sha,
-                        'A reviewed observability dependency lock changed: ' + target)
+                        'A reviewed Go dependency lock changed: ' + target)
         inventories[target] = inventory_sha
 
     # The donor and archived locks predate the shipped main. Its build uses the

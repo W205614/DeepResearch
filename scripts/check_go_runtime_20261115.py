@@ -36,6 +36,11 @@ OBSERVABILITY_CONTEXTS = (
     'deployment/security/observability-contexts-20261205/contexts.json',
     '74f1a6cda197d506d57356301e5661cf79ecac22cb1ffdcfa0c9956f95b8b887',
 )
+REFRESHED_CONTEXTS = (
+    'deployment/security/go-runtime-contexts-20261210/contexts.json',
+    'dbd5a5f36c39aeed847600993520a526b30416d798e3554fc404ca8b0220d305',
+)
+REFRESHED_COMPILERS = {'storage-bootstrap': 'go1.27.5'}
 TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261204-proof.json'
 TEMPO_PROOF_SHA256 = '34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8'
 
@@ -66,7 +71,8 @@ def verify_graph(native, receipt, packages):
     for name in ('GOOS', 'GOARCH', 'CGO_ENABLED'):
         require(settings[name] == receipt['environment'][name], 'Actual native build setting differs: ' + name)
     require(native['GoVersion'] in receipt['compiler'].split(), 'Native compiler differs from source graph')
-    expected_version = 'go1.26.11' if native['GoVersion'].startswith('go1.26.') else 'go1.27.4'
+    expected_version = REFRESHED_COMPILERS.get(receipt.get('profile'),
+        'go1.26.11' if native['GoVersion'].startswith('go1.26.') else 'go1.27.4')
     require(native['GoVersion'] == expected_version, 'Actual Go runtime still uses the affected standard library')
     tags = [arg.split('=', 1)[1] for arg in receipt['command'] if arg.startswith('-tags=')]
     require(settings.get('-tags', '') == (tags[0] if tags else ''), 'Actual Go build tags differ from source graph')
@@ -329,7 +335,10 @@ def run(args):
     native = capture_native(facts['image_id'], expected, out / 'native')
     graphs = {}
     for target, profile in targets.items():
-        if profile in {'otel', 'tempo', 'loki'}:
+        if profile in REFRESHED_COMPILERS:
+            receipt, packages = load_current_context(profile, context_index=REFRESHED_CONTEXTS,
+                                                     compiler=REFRESHED_COMPILERS[profile])
+        elif profile in {'otel', 'tempo', 'loki'}:
             receipt, packages = load_observability_context(profile)
         else:
             receipt, packages = load_current_context(profile)

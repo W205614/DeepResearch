@@ -1,0 +1,11 @@
+{
+  "schema": "current-source-context-index-20261115-v1",
+  "contexts": {
+    "storage-bootstrap": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/storage-bootstrap.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/storage-bootstrap.json.gz",
+      "receipt_sha256": "1c9dd7dc3ec0f5ab66cd64e08b98314279dbca4cbc83888dc8100e944a91eb1d",
+      "graph_sha256": "7910730b5ec8ea51d050338ed66e867cb2ae1ad093ec9624068f651780e59157"
+    }
+  }
+}
