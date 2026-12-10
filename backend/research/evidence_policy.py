@@ -1,16 +1,21 @@
 """Deterministic evidence gates that run before model-assisted validation."""
 import re
 
+CNY_UNIT = r"元人民币|人民币元?|(?i:CNY|RMB)(?![A-Za-z0-9_])|元"
 NUMBER = re.compile(
     r"(?<![A-Za-z0-9_])(?P<value>(?:\d{1,3}(?:[,，]\s*\d{3})+|\d+)(?:\.\d+)?)"
-    r"(?:\s*(?P<unit>[%％]|万|亿|年|月|日|美元|元|条|项|家|倍))?"
+    rf"(?:\s*(?P<unit>{CNY_UNIT}|[%％]|万|亿|年|月|日|美元|条|项|家|倍|页))?"
 )
 
 
 def numeric_tokens(text):
-    # Normalize formatting only: never convert units, ratios, scales or currencies.
-    return {(re.sub(r"[,，\s]", "", match['value']), (match['unit'] or '').replace('％','%'))
-            for match in NUMBER.finditer(text)}
+    tokens = set()
+    for match in NUMBER.finditer(text):
+        unit = (match["unit"] or "").replace("％", "%")
+        if re.fullmatch(CNY_UNIT, unit):
+            unit = "CNY"
+        tokens.add((re.sub(r"[,，\s]", "", match["value"]), unit))
+    return tokens
 HIGH_STAKES = re.compile(r"法规|法律|条例|监管|罚款|比例|百分比|金额|市场规模|增长率")
 ENUMERATED_SCOPE = re.compile(
     r"(?:结论|事实|结果|发现|原因|问题|事项)(?:性表述)?(?:仅有|只有|仅为|总共|一共|共计|为)"
@@ -80,7 +85,8 @@ def local_locator_pattern(locator: str) -> str:
     span = rf"字\s*符\s*{start}\s*[–-]\s*{end}"
     # These delimiters format the same bound heading and complete character range.
     # They do not normalize numbers, units, or any part of the factual claim.
-    return heading + rf"\s*(?:·\s*{span}|（\s*{span}\s*）|\(\s*{span}\s*\))"
+    labeled_span = rf"(?:所提供定位\s*[:：]\s*)?{span}"
+    return heading + rf"\s*(?:·\s*{span}|（\s*{labeled_span}\s*）|\(\s*{labeled_span}\s*\))"
 
 
 def has_local_attribution(text: str, sources: list[dict]) -> bool:
@@ -148,6 +154,7 @@ def bound_local_attribution(text: str, sources: list[dict]) -> bool:
             return False
         for part in parts:
             part = re.sub(r"^(?:[一二三四五六七八九十两\d]+(?:份|次|个))", "", part)
+            part = re.sub(r"^本地(?:资料)?(?=《)", "", part)
             quoted = re.findall(r"《([^《》]+)》", part)
             if part.count("《") != len(quoted) or part.count("》") != len(quoted):
                 return False
@@ -281,6 +288,20 @@ def validate_claim(text: str, sources: list[dict]) -> tuple[bool, str]:
                 citation_field = (r"引用(?:位置)?\s*[:：]\s*" + re.escape(source["title"])
                                   + rf"\s*[,，]\s*{locator}(?=$|[。；;，,：:\n])")
                 numeric_text = re.sub(citation_field, "", numeric_text)
+                numeric_text = re.sub(
+                    rf"({LOCAL_CLAUSE_START}){locator}(?=\s*原文(?:为|是|如下))",
+                    r"\1", numeric_text,
+                )
+                if page := re.match(r"第\s*(\d+)\s*页(?:\s*·|\s*$)", source["locator"]):
+                    page_label = rf"第\s*{page[1]}\s*页"
+                    page_attribution = (
+                        rf"({LOCAL_CLAUSE_START}(?:根据|依据|对照|按照|按|据)\s*(?:所提供的?\s*)?"
+                        r"(?:本地\s*(?:[A-Za-z0-9_-]+\s*(?:资料|文档|文件)|资料|文档|文件)?\s*)?)"
+                        + title + rf"\s*(?:{page_label}|（\s*{page_label}\s*）|\(\s*{page_label}\s*\))"
+                        + r"(?=\s*[,，:：])"
+                    )
+                    named_local_attribution |= bool(re.search(page_attribution, text))
+                    numeric_text = re.sub(page_attribution, r"\1", numeric_text)
                 label += rf"(?:\s*[（(]\s*{locator}\s*[）)])?"
             named_local_attribution |= bool(re.search(
                 LOCAL_CLAUSE_START + label + r"\s*(?:正文)?\s*(?:明确)?(?:记载|说明|规定|记录|指出|提到)", text

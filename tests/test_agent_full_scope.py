@@ -12,10 +12,30 @@ import pytest
 from scripts import check_agent_full_scope as gate
 
 
+@pytest.fixture(scope="session")
+def retained_native_backport_root(tmp_path_factory):
+    root = tmp_path_factory.mktemp("released-v0112-agent-review")
+    revision = "5d44d44d0731b8e273fc96fd0c7e869a1ec0bcc2"
+    profile = json.loads(gate.NATIVE_BACKPORT_PROFILE_PATH.read_bytes())
+    evidence = profile["source_review_evidence"]["path"]
+    review = json.loads((gate.ROOT / evidence).read_bytes())
+    names = [evidence, *(item["path"] for item in review["additional_evidence_files"])]
+    raw = subprocess.check_output(["git", "archive", revision, "--", *names], cwd=gate.ROOT)
+    with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
+        for name in names:
+            destination = root / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with archive.extractfile(name) as source:
+                destination.write_bytes(source.read())
+    return root
+
+
 @pytest.fixture(params=[name for name in gate.PROFILE_NAMES if name != gate.PREVIOUS_SOUP_PROFILE_NAME])
 def reviewed_inputs(request, monkeypatch, retained_agent_record_root):
     if request.param == gate.SOUP_PROFILE_NAME:
         monkeypatch.setattr(gate, 'ROOT', retained_agent_record_root)
+    elif request.param == gate.NATIVE_BACKPORT_PROFILE_NAME:
+        monkeypatch.setattr(gate, "ROOT", request.getfixturevalue("retained_native_backport_root"))
     profile = gate.load_profile(request.param)
     now = datetime(2026, 11, 10, 12, tzinfo=timezone.utc)
     config = copy.deepcopy(profile["runtime_config"])
@@ -258,9 +278,13 @@ def test_record_metadata_profile_preserves_security_scope_and_rejects_previous_p
         decide(reviewed_inputs)
 
 
-def test_ordinary_profile_preserves_findings_and_rejects_the_old_python_closure(reviewed_inputs):
-    ordinary = gate.load_profile(gate.ORDINARY_PROFILE_NAME)
-    original = gate.load_profile(gate.PROFILE_NAME)
+def test_ordinary_profile_preserves_findings_and_rejects_the_old_python_closure(
+    reviewed_inputs, monkeypatch, retained_agent_prompt_parent_root,
+):
+    with monkeypatch.context() as historical:
+        historical.setattr(gate, "ROOT", retained_agent_prompt_parent_root)
+        ordinary = gate.load_profile(gate.ORDINARY_PROFILE_NAME)
+        original = gate.load_profile(gate.PROFILE_NAME)
     assert ordinary['findings'][:88] == original['findings']
     assert {(row['tuple']['id'], row['tuple']['package'], row['tuple']['severity'])
             for row in ordinary['findings'][88:]} == {

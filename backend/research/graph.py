@@ -541,10 +541,12 @@ class ResearchGraph:
             queries = normalize_queries([state["topic"]])
         if state["mode"] == "quick":
             queries = queries[:1]
-            if plan.independent_source_query:
-                run = await self.db.one("SELECT data_policy FROM runs WHERE id=?", (state["run_id"],))
-                if run and run["data_policy"] == "public":
-                    queries = normalize_queries([*queries, plan.independent_source_query])
+        if plan.independent_source_query:
+            run = await self.db.one("SELECT data_policy FROM runs WHERE id=?", (state["run_id"],))
+            if run and run["data_policy"] == "public":
+                queries = normalize_queries([*queries, plan.independent_source_query])
+                if len(queries) > 4:
+                    queries = [*queries[:3], queries[-1]]
         tasks = retrieval_tasks(plan.questions, queries, plan.queries, plan.query_questions)
         plan_data = {**plan.model_dump(exclude={'query_questions', 'independent_source_query'}), 'queries': queries}
         await self.db.event(state["run_id"], "plan", plan_data)
@@ -812,7 +814,8 @@ class ResearchGraph:
             "本身是可核验事实，应保留来源范围与 source_ids 写入 claims，接受通常核验，不要仅放入 gaps。"
             "选段未出现某项或未经证明的全文缺失不能据此写成事实，仍放入 gaps。"
             "先逐源保留主体、数量、状态、适用范围与并列限制，避免为了概括统计口径再改写一遍。"
-            "仅引用本地资料时明确写根据所提供资料，不能将资料内说法当成外部已核实事实。"
+            "仅引用本地资料时，以‘《文件名》记载’明确归属。source_ids 会渲染引用的页码和字符范围，"
+            "无需把这些引用定位写入事实正文；要求原文时保留支持结论的连续引文。"
             "证据不支持的内容不要写为事实，列入 gaps。数字必须保留年份、地域、统计定义。"
             "问题措辞与证据术语不一致时，先按原文回答主体、数量和肯否关系；对应关系未知只列入 gaps，"
             "不要写成带 source_ids 的事实 claim；"
@@ -1071,6 +1074,7 @@ class ResearchGraph:
                     "每个 index 最多一条 replacement；无法被原文支持时 replacement=null。"
                     "缩窄无依据结论或修复引用，不得扩写、拆分出新结论，也不要返回已通过的结论。"
                     "原文引述只保留直接支撑所问事实的连续片段，可删去无关的示例编号、返回条数或代码参数。"
+                    "本地资料结论用‘《文件名》记载’明确归属，引用定位由 source_ids 渲染。"
                     "逐项修复 unsupported_parts 与 omitted_conditions：保留可支持的核心事实，补全原文要求的并列条件；"
                     "关于来源是否逐字陈述、未提供额外细节或片段截断的元说明不拼进带引用结论，无法修复就删除。"
                     "无法修复的内容直接删除，不为凑篇幅强行改写。不得添加来源以外的信息。"

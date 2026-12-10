@@ -218,6 +218,47 @@ def test_numbered_web_citation_does_not_make_a_technical_claim_require_two_sourc
     assert not accepted and "数字" in reason
 
 
+@pytest.mark.parametrize("current,modified,expected", [
+    ("860元人民币", "860元人民币", True),
+    ("860元人民币", "860 RMB", True),
+    ("860元人民币", "861元人民币", False),
+    ("860元人民币", "860美元", False),
+    ("字符1–139", "字符1–149", False),
+    ("《orbit-policy.pdf》", "《other.pdf》", False),
+])
+def test_followup_accepts_cited_pdf_locator_and_cny_aliases(current, modified, expected):
+    source = {
+        "id": "L-c097f8ac94fe", "kind": "local", "title": "orbit-policy.pdf", "locator": "第 1 页 · 字符 1–139",
+        "text": "DAILY-ORBIT audit fixture. Full-time employees: Travel reimbursement cap is 860 CNY per trip. "
+                "Interns are excluded. Reviewed on 2026-12-10.",
+    }
+    claim = (
+        "根据所提供的本地《orbit-policy.pdf》，实习生不能使用该单次差旅报销额度。"
+        "第1页（所提供定位：字符1–139）原文为：“Full-time employees: Travel reimbursement cap is 860 CNY per trip. "
+        "Interns are excluded.” 即全职员工的差旅报销上限为每次860元人民币，实习生被明确排除。"
+    )
+    accepted, reason = validate_claim(claim.replace(current, modified), [source])
+    assert accepted == expected, reason
+
+
+@pytest.mark.parametrize("prefix,title,locator,expected", [
+    ("本地资料", "orbit-policy.pdf", "第1页", True),
+    ("本地 DAILY-ORBIT 资料", "orbit-policy.pdf", "（第1页）", True),
+    ("本地 DAILY-ORBIT 资料", "orbit-policy.pdf", "(第 1 页)", True),
+    ("本地资料", "orbit-policy.pdf", "第2页", False),
+    ("本地资料", "orbit-policy.pdf", "（第860页）", False),
+    ("本地资料", "different.pdf", "第1页", False),
+])
+def test_local_pdf_scope_only_ignores_the_cited_page(prefix, title, locator, expected):
+    source = {
+        "kind": "local", "title": "orbit-policy.pdf", "locator": "第 1 页 · 字符 1–139",
+        "text": "Full-time employees: Travel reimbursement cap is 860 CNY per trip. Interns are excluded.",
+    }
+    claim = f"根据所提供的{prefix}《{title}》{locator}，正式员工单次差旅报销上限为人民币860元。"
+    accepted, reason = validate_claim(claim, [source])
+    assert accepted == expected, reason
+
+
 def test_unbound_variant_of_cited_url_cannot_hide_an_unsupported_number():
     source = {"kind": "web", "access": "fulltext", "domain": "example.test",
               "url": "https://example.test/en/05-order-by/", "text": "Sort by length(tablename)."}

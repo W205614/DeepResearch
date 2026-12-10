@@ -27,6 +27,7 @@ REVIEW_FIELDS = (
     "usable_claims", "factual_errors", "missing_requirements", "edit_count",
     "accepted", "rejection_reason",
 )
+MODEL_REVIEW_FIELDS = ("serious_factual_errors", "insight", "readability")
 
 
 def load_json(path: Path) -> dict:
@@ -77,6 +78,7 @@ def prepare(args: argparse.Namespace) -> dict:
         raise FileExistsError("Use new review/private directories for each pilot round")
 
     manifest = load_json(args.tasks)
+    arms = ("baseline", "candidate") if manifest.get("comparison") == "models" else ("manual", "agent")
     tasks = manifest.get("tasks")
     if not isinstance(tasks, list) or not tasks:
         raise ValueError("Add real, consented research tasks to a private task manifest before preparing a pilot")
@@ -106,8 +108,8 @@ def prepare(args: argparse.Namespace) -> dict:
         raise ValueError("Submissions must be a list")
     by_pair = {}
     for row in submissions:
-        if not isinstance(row, dict) or row.get("task_id") not in task_by_id or row.get("arm") not in {"manual", "agent"}:
-            raise ValueError("Each submission needs a known task_id and arm=manual|agent")
+        if not isinstance(row, dict) or row.get("task_id") not in task_by_id or row.get("arm") not in arms:
+            raise ValueError(f"Each submission needs a known task_id and arm={'|'.join(arms)}")
         key = (row["task_id"], row["arm"])
         if key in by_pair:
             raise ValueError(f"Duplicate submission: {key}")
@@ -122,7 +124,7 @@ def prepare(args: argparse.Namespace) -> dict:
         if not source.is_file() or not source.read_text(encoding="utf-8").strip():
             raise ValueError(f"Nonempty UTF-8 answer file required for {key}: {source}")
         by_pair[key] = {**row, "file": str(source.resolve())}
-    expected = {(task_id, arm) for task_id in task_by_id for arm in ("manual", "agent")}
+    expected = {(task_id, arm) for task_id in task_by_id for arm in arms}
     if set(by_pair) != expected:
         raise ValueError(f"Missing submissions: {sorted(expected - set(by_pair))}")
 
@@ -142,7 +144,7 @@ def prepare(args: argparse.Namespace) -> dict:
     mapping = []
     review_rows = []
     for task_id, task in task_by_id.items():
-        pairs = [by_pair[(task_id, arm)] for arm in ("manual", "agent")]
+        pairs = [by_pair[(task_id, arm)] for arm in arms]
         if secrets.randbelow(2):
             pairs.reverse()
         for submission in pairs:
@@ -158,11 +160,13 @@ def prepare(args: argparse.Namespace) -> dict:
                                 "success_criteria": task["success_criteria"]})
     review_path = review_dir / "review.csv"
     with review_path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=REVIEW_FIELDS)
+        fields = REVIEW_FIELDS + MODEL_REVIEW_FIELDS if arms[0] == "baseline" else REVIEW_FIELDS
+        writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(review_rows)
     write_json(private_dir / "mapping.json", {
         "suite_id": manifest.get("suite_id", "unnamed"),
+        "arms": arms,
         "task_manifest_sha256": sha256_file(args.tasks),
         "source_commit": git_commit(), "source_worktree_clean": worktree_clean(),
         "prepared_at": datetime.now(timezone.utc).isoformat(),
@@ -184,6 +188,11 @@ def summarize(args: argparse.Namespace) -> dict:
     require_local_dir(args.private_dir)
     require_local_dir(args.output.parent)
     mapping = load_json(args.private_dir / "mapping.json")
+    baseline, candidate = mapping.get("arms", ["manual", "agent"])
+    model_comparison = (baseline, candidate) == ("baseline", "candidate")
+    metrics = ("usable_claims", "factual_errors", "missing_requirements", "edit_count")
+    if model_comparison:
+        metrics += MODEL_REVIEW_FIELDS
     assignments = {row["answer_code"]: row for row in mapping["assignments"]}
     for code, assignment in assignments.items():
         answer = args.review_dir / "answers" / f"{code}.md"
@@ -214,8 +223,10 @@ def summarize(args: argparse.Namespace) -> dict:
         accepted = row.get("accepted", "").strip()
         if accepted not in {"0", "1"}:
             raise ValueError("accepted must be 0 or 1")
-        score = {key: nonnegative_int(row, key) for key in
-                 ("usable_claims", "factual_errors", "missing_requirements", "edit_count")}
+        score = {key: nonnegative_int(row, key) for key in metrics}
+        if model_comparison and (score["serious_factual_errors"] > score["factual_errors"]
+                                 or max(score["insight"], score["readability"]) > 2):
+            raise ValueError("Serious errors must be included in factual errors; rubric scores must be 0–2")
         score["accepted"] = int(accepted)
         if not score["accepted"] and not row.get("rejection_reason", "").strip():
             raise ValueError("Rejected answers need a reason")
@@ -223,33 +234,39 @@ def summarize(args: argparse.Namespace) -> dict:
         ratings.setdefault(code, []).append(score)
     if any((code, reviewer) not in seen for code in assignments for reviewer in reviewers):
         raise ValueError("Every reviewer must score every answer before unblinding")
+    reviewer_kind = getattr(args, "reviewer_kind", "human")
+    if ("codex" in reviewers or reviewer_kind == "codex") and (
+            reviewer_kind != "codex" or reviewers != {"codex"}):
+        raise ValueError("A Codex review must be exported separately with --reviewer-kind codex")
 
     by_task = {}
     for code, assignment in assignments.items():
         scores = ratings[code]
         count = len(scores)
         averaged = {key: sum(score[key] for score in scores) / count for key in
-                    ("usable_claims", "factual_errors", "missing_requirements", "edit_count", "accepted")}
+                    (*metrics, "accepted")}
         averaged.update({"elapsed_seconds": assignment["elapsed_seconds"],
                          "model_cost_amount": assignment["model_cost_amount"],
                          "currency": assignment.get("currency"), "run_id": assignment.get("run_id"),
                          "rejection_reasons": [score["rejection_reason"] for score in scores if score["rejection_reason"]]})
         by_task.setdefault(assignment["task_id"], {})[assignment["arm"]] = averaged
-    if any(set(arms) != {"manual", "agent"} for arms in by_task.values()):
+    if any(set(arms) != {baseline, candidate} for arms in by_task.values()):
         raise ValueError("Each task needs both methods")
     paired = {}
-    for metric in ("elapsed_seconds", "usable_claims", "factual_errors", "missing_requirements", "edit_count", "accepted"):
-        paired[f"agent_minus_manual_{metric}"] = round(sum(
-            arms["agent"][metric] - arms["manual"][metric] for arms in by_task.values()) / len(by_task), 3)
-    costs = [arms["agent"]["model_cost_amount"] for arms in by_task.values()]
-    currencies = {arms["agent"]["currency"] for arms in by_task.values() if arms["agent"]["model_cost_amount"] is not None}
-    paired["agent_model_cost_total"] = round(sum(costs), 4) if all(cost is not None for cost in costs) and len(currencies) == 1 else None
-    paired["cost_currency"] = next(iter(currencies)) if paired["agent_model_cost_total"] is not None else None
+    for metric in ("elapsed_seconds", *metrics, "accepted"):
+        paired[f"{candidate}_minus_{baseline}_{metric}"] = round(sum(
+            arms[candidate][metric] - arms[baseline][metric] for arms in by_task.values()) / len(by_task), 3)
+    costs = [arms[candidate]["model_cost_amount"] for arms in by_task.values()]
+    currencies = {arms[candidate]["currency"] for arms in by_task.values()
+                  if arms[candidate]["model_cost_amount"] is not None}
+    paired[f"{candidate}_model_cost_total"] = (
+        round(sum(costs), 4) if all(cost is not None for cost in costs) and len(currencies) == 1 else None)
+    paired["cost_currency"] = next(iter(currencies)) if paired[f"{candidate}_model_cost_total"] is not None else None
     result = {"suite_id": mapping["suite_id"], "task_manifest_sha256": mapping["task_manifest_sha256"],
               "source_hashes": mapping["source_hashes"],
               "source_commit": mapping["source_commit"],
               "source_worktree_clean": mapping["source_worktree_clean"],
-              "reviewers": len(reviewers), "task_count": len(by_task),
+              "reviewers": len(reviewers), "reviewer_kind": reviewer_kind, "task_count": len(by_task),
               "review_sheet_sha256": sha256_file(args.review_dir / "review.csv"),
               "paired_mean_deltas": paired, "task_results": by_task,
               "evidence_scope": "Local paired pilot only; no population or production claim."}
@@ -348,6 +365,7 @@ def main() -> None:
     second.add_argument("--review-dir", type=Path, required=True)
     second.add_argument("--private-dir", type=Path, required=True)
     second.add_argument("--output", type=Path, required=True)
+    second.add_argument("--reviewer-kind", choices=("human", "codex"), default="human")
     third = subcommands.add_parser("telemetry", help="Read existing run/event/counter/review data without prompts")
     source = third.add_mutually_exclusive_group(required=True)
     source.add_argument("--sqlite", type=Path)

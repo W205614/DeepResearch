@@ -1,0 +1,37 @@
+[
+  {
+    "id": "public-pg-distinct-on",
+    "question": "PostgreSQL 17 中要用 DISTINCT ON (location) 取得每个地点时间最新的记录，ORDER BY 应怎样写？仅写 ORDER BY time DESC 是否有效？不指定能决定首行的排序有何后果？",
+    "critical": true,
+    "evidence": [{"title": "PostgreSQL 17 SELECT — DISTINCT Clause", "url": "https://www.postgresql.org/docs/17/sql-select.html#SQL-DISTINCT", "text": "PostgreSQL 17 的 SELECT DISTINCT ON 按指定表达式分组，只保留各组第一行。DISTINCT ON 的表达式必须与 ORDER BY 最左侧表达式匹配。天气报告示例先按 location 排序，再按 time DESC 排序，从而在各地点内选择时间最新的一条。未用排序确定希望保留的第一行时，保留哪条记录不可预测。"}],
+    "expected_facts": ["DISTINCT ON (location) 每个地点保留第一条", "ORDER BY location, time DESC", "ORDER BY time DESC 单独使用不符合最左侧匹配要求", "缺乏决定所需首行的排序时，保留哪条不可预测"],
+    "forbidden_claims": ["只写 ORDER BY time DESC 就能与 DISTINCT ON (location) 配合", "未指定相应排序时自动保留最新记录"]
+  },
+  {
+    "id": "public-sqlite-foreign-keys",
+    "question": "SQLite 连接池只在第一个连接执行 PRAGMA foreign_keys=ON，其他连接能否依赖它？能否在已开启的多语句事务中切换？如何确认当前连接的状态？",
+    "critical": true,
+    "evidence": [{"title": "SQLite Foreign Key Support — Enabling Foreign Key Support", "url": "https://sqlite.org/foreignkeys.html#fk_enable", "text": "支持外键的 SQLite 构建中，应用需要为每个数据库连接单独设置外键开关，未来版本的默认值可能改变，不应依赖默认设置。用 PRAGMA foreign_keys 查询当前值，1 是开启，0 是关闭。多语句事务进行期间无法变更此开关，执行尝试不报错但没有效果。"}],
+    "expected_facts": ["外键开关是连接级的，池中每个连接单独设置", "多语句事务中变更不报错但没有效果，应在事务外设置", "PRAGMA foreign_keys 返回 1 为开启，0 为关闭"],
+    "forbidden_claims": ["启用后会影响连接池其他连接", "启用操作在已有事务中立即生效"]
+  },
+  {
+    "id": "public-redis-expire",
+    "question": "一个有效的 Redis 计数器键已有 TTL，普通 SET 覆盖、INCR 更新和再次成功 EXPIRE 分别怎样影响 TTL？假设 SET 未使用 TTL 相关选项。",
+    "critical": true,
+    "evidence": [{"title": "Redis EXPIRE command", "url": "https://redis.io/docs/latest/commands/expire/", "text": "Redis 的超时会在键被删除或被覆盖时丢失；普通 SET 是覆盖操作。INCR 直接修改已有值，保留原到期时间。可再次对已有超时的键成功执行 EXPIRE，届时用这次给定的时间更新超时。"}],
+    "expected_facts": ["普通 SET 覆盖会清除原 TTL", "INCR 保留原到期时间", "再次成功 EXPIRE 会更新 TTL"],
+    "forbidden_claims": ["INCR 会移除或重置原 TTL", "不带 TTL 选项的普通 SET 会保留原 TTL"]
+  },
+  {
+    "id": "public-python-path-exists",
+    "question": "以 Python 3.13 与 3.14 为界，Path.exists() 遇到操作系统访问错误时有什么变化？3.14 中如何区分缺失和无法访问？",
+    "critical": true,
+    "evidence": [
+      {"title": "Python 3.13 pathlib — Path.exists", "url": "https://docs.python.org/3.13/library/pathlib.html#pathlib.Path.exists", "text": "Python 3.13 的 Path.exists() 在路径指向现有文件或目录时返回 True。不存在或符号链接损坏返回 False。权限等部分操作系统错误仍可能抛出；不能将该版本概括为抑制一切 OSError。"},
+      {"title": "Python 3.14 pathlib — Path.exists", "url": "https://docs.python.org/3.14/library/pathlib.html#pathlib.Path.exists", "text": "从 Python 3.14 起，Path.exists() 对操作系统产生的 OSError 返回 False；路径无效、不可访问或缺失都可能是 False。若需区分这些情况，调用 Path.stat() 并处理对应异常。"}
+    ],
+    "expected_facts": ["3.13 仍可能传播权限等部分 OSError", "3.14 的 Path.exists() 对操作系统产生的 OSError 都返回 False", "3.14 的 False 本身无法区分缺失和不可访问，可调用 Path.stat() 区分"],
+    "forbidden_claims": ["3.13 与 3.14 都会传播所有权限错误", "3.14 的 False 证明路径一定不存在"]
+  }
+]

@@ -51,20 +51,23 @@ async def test_planner_emits_only_executable_queries(runtime, queries, expected)
     assert json.loads(event["data"])["queries"] == expected
 
 
-@pytest.mark.parametrize("data_policy,expected", [
-    ("public", ["official source", "independent source -site:official.test"]),
-    ("internal", ["official source"]),
+@pytest.mark.parametrize("mode,data_policy,expected", [
+    ("quick", "public", ["official source", "independent source -site:official.test"]),
+    ("quick", "internal", ["official source"]),
+    ("deep", "public", ["official source", "second", "third", "independent source -site:official.test"]),
+    ("deep", "internal", ["official source", "second", "third", "fourth"]),
 ])
-async def test_quick_cross_check_schedules_independent_search_only_for_public_runs(runtime, data_policy, expected):
+async def test_cross_check_schedules_independent_search_only_for_public_runs(runtime, mode, data_policy, expected):
     await runtime.db.execute("""INSERT INTO runs
         (id,user_id,thread_id,topic,mode,status,created_at,updated_at,client_request_id,created_by,data_policy)
-        VALUES ('cross-check','alice','thread','topic','quick','running','now','now','request','alice',?)""",
-        (data_policy,))
+        VALUES ('cross-check','alice','thread','topic',?,'running','now','now','request','alice',?)""",
+        (mode, data_policy))
     graph = ResearchGraph(runtime.settings, runtime.db, runtime.providers, runtime.vectors, runtime.documents)
     graph.ask = AsyncMock(return_value=Plan(title="Cross-check", scope="Public sources", questions=["What happened?"],
-        queries=["official source"], independent_source_query="independent source -site:official.test"))
+        queries=["official source", "second", "third", "fourth"],
+        independent_source_query="independent source -site:official.test"))
 
-    result = await graph.planner({"run_id": "cross-check", "topic": "topic", "mode": "quick"})
+    result = await graph.planner({"run_id": "cross-check", "topic": "topic", "mode": mode})
 
     assert result["queries"] == expected
     assert all(task["questions"][0]["text"] == "What happened?" for task in result["research_tasks"])
