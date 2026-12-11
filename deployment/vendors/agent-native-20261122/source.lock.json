@@ -22,6 +22,22 @@
           "CVE-2026-126765"
         ],
         "origin": "DeepResearch maintenance patches for the exact Debian source"
+      },
+      {
+        "file": "glibc-stateful-charmaps.patch",
+        "sha256": "2cb81bb85b6010ad09dcf4d153d0d3255bdb10018fb0c16d1db5fae00e1f7cf9",
+        "advisories": [
+          "CVE-2026-146838"
+        ],
+        "upstream": "https://sourceware.org/git/?p=glibc.git;a=commit;h=622b721b2376ca512bcc4e671c26f1de9555d9a8"
+      },
+      {
+        "file": "glibc-catalog-locale.patch",
+        "sha256": "5e40124410e732eb46817075e0dd34ac20016cb5e5cbf3a1baf4e5e3892e061b",
+        "advisories": [
+          "CVE-2026-146837"
+        ],
+        "origin": "DeepResearch local candidate reviewed against pinned GNU stable source c35a0335cad5f6d0a48f38b59c08610e2e166711"
       }
     ]
   },

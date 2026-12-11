@@ -1,0 +1,11 @@
+--- a/catgets/catgets.c
++++ b/catgets/catgets.c
+@@ -45,7 +45,7 @@
+ 	env_var = getenv ("LANG");
+ 
+       if (env_var == NULL || *env_var == '\0'
+-	  || (__libc_enable_secure && strchr (env_var, '/') != NULL))
++	  || strchr (env_var, '/') != NULL || strcmp (env_var, "..") == 0)
+ 	env_var = "C";
+ 
+       nlspath = getenv ("NLSPATH");

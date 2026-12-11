@@ -1,0 +1,26 @@
+diff --git a/localedata/charmaps/CP1255 b/localedata/charmaps/CP1255
+index 09b9219..acb63b1 100644
+--- a/localedata/charmaps/CP1255
++++ b/localedata/charmaps/CP1255
+@@ -1,6 +1,8 @@
+ <code_set_name> CP1255
+ <comment_char> %
+ <escape_char> /
++<mb_cur_min> 1
++<mb_cur_max> 3
+ % version: 1.0
+ %  source: UNICODE 1.0
+ 
+diff --git a/localedata/charmaps/CP1258 b/localedata/charmaps/CP1258
+index 2166c21..0a36844 100644
+--- a/localedata/charmaps/CP1258
++++ b/localedata/charmaps/CP1258
+@@ -1,6 +1,8 @@
+ <code_set_name> CP1258
+ <comment_char> %
+ <escape_char> /
++<mb_cur_min> 1
++<mb_cur_max> 2
+ % automatically generated from the charDB
+ 
+ CHARMAP
