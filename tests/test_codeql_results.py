@@ -18,7 +18,13 @@ def test_current_review_keeps_the_four_exact_findings_and_matches_checkout():
     root = Path(__file__).resolve().parents[1]
     current = json.loads(REVIEW.read_bytes())
     released = json.loads((root / RELEASED_REVIEW).read_bytes())
-    assert [row['identity'] for row in current['findings']] == [row['identity'] for row in released['findings']]
+    expected = [row['identity'] for row in released['findings']]
+    for identity in expected:
+        if identity['path'].endswith('/AgentClient.java'):
+            # Removing the unused Map import shifts both reviewed request sites up one line.
+            identity['start_line'] -= 1
+            identity['end_line'] -= 1
+    assert [row['identity'] for row in current['findings']] == expected
     assert reviewed_findings([], REVIEW, root) == ([], [])
 
 

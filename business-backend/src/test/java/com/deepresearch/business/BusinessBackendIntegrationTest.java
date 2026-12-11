@@ -567,7 +567,7 @@ class BusinessBackendIntegrationTest {
         jdbc.update("UPDATE runs SET validation=? WHERE id='review-run'", contradictoryValidation);
         mvc.perform(post("/api/research/runs/review-run/publication")
                 .with(jwt().jwt(t -> t.subject("writer"))).header("X-Workspace-ID", "review-space"))
-            .andExpect(status().isUnprocessableEntity());
+            .andExpect(status().isUnprocessableContent());
         assertThat(count("report_publications")).isZero();
         MvcResult draft = mvc.perform(get("/api/research/runs/review-run/report")
                 .with(jwt().jwt(t -> t.subject("writer"))).header("X-Workspace-ID", "review-space"))
@@ -599,7 +599,7 @@ class BusinessBackendIntegrationTest {
         jdbc.update("UPDATE report_publications SET validation_json=? WHERE id=?", contradictoryValidation, id);
         mvc.perform(post("/api/reports/" + id + "/approve").with(jwt().jwt(t -> t.subject("reviewer")))
                 .header("X-Workspace-ID", "review-space").contentType("application/json").content("{\"reason\":\"\"}"))
-            .andExpect(status().isUnprocessableEntity());
+            .andExpect(status().isUnprocessableContent());
         assertThat(jdbc.queryForObject("SELECT status FROM report_publications WHERE id=?", String.class, id)).isEqualTo("pending");
         jdbc.update("UPDATE report_publications SET validation_json=? WHERE id=?", storedValidation, id);
         mvc.perform(post("/api/research/runs/review-run/publication")
@@ -660,7 +660,7 @@ class BusinessBackendIntegrationTest {
         jdbc.update("UPDATE runs SET created_by='author',status='completed',report='# Report [W-1]',sources='[{\"id\":\"W-1\",\"kind\":\"web\",\"text\":\"Evidence\"}]',validation='{\"verification_contract\":\"verification-v3-claim-span\",\"quality\":\"unverified\",\"checked_claims\":1,\"supported_claims\":1}' WHERE id='decision-run'");
         mvc.perform(post("/api/research/runs/decision-run/publication")
                 .with(jwt().jwt(t -> t.subject("author"))).header("X-Workspace-ID", "review-space"))
-            .andExpect(status().isUnprocessableEntity());
+            .andExpect(status().isUnprocessableContent());
         jdbc.update("UPDATE runs SET validation='{\"verification_contract\":\"verification-v3-claim-span\",\"quality\":\"complete\",\"checked_claims\":1,\"supported_claims\":1}' WHERE id='decision-run'");
         String id = String.valueOf(body(mvc.perform(post("/api/research/runs/decision-run/publication")
                 .with(jwt().jwt(t -> t.subject("author"))).header("X-Workspace-ID", "review-space"))
@@ -698,7 +698,7 @@ class BusinessBackendIntegrationTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].quality").value("partial"));
         mvc.perform(post("/api/reports/" + id + "/approve").with(jwt().jwt(t -> t.subject("reviewer")))
                 .header("X-Workspace-ID", "partial-space"))
-            .andExpect(status().isUnprocessableEntity());
+            .andExpect(status().isUnprocessableContent());
         mvc.perform(post("/api/reports/" + id + "/approve").with(jwt().jwt(t -> t.subject("reviewer")))
                 .header("X-Workspace-ID", "partial-space").contentType("application/json")
                 .content("{\"reason\":\"仅发布已有依据，长期效果尚未回答\"}"))
@@ -820,7 +820,7 @@ class BusinessBackendIntegrationTest {
         mvc.perform(post("/api/reports/" + id + "/reject")
                 .with(jwt().jwt(t -> t.subject("reviewer"))).header("X-Workspace-ID", "review-space")
                 .contentType("application/json").content("{\"reason\":\"   \"}"))
-            .andExpect(status().isUnprocessableEntity());
+            .andExpect(status().isUnprocessableContent());
         mvc.perform(post("/api/reports/" + id + "/reject")
                 .with(jwt().jwt(t -> t.subject("reviewer"))).header("X-Workspace-ID", "review-space")
                 .contentType("application/json").content("{\"reason\":\"日期证据不足\"}"))

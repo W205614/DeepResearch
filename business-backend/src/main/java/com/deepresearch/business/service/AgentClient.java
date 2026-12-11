@@ -9,7 +9,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -228,6 +227,5 @@ public class AgentClient {
 
     public record AgentResponse(int status, HttpHeaders headers, byte[] body) {
         public boolean successful() { return status >= 200 && status < 300; }
-        public Map<String, List<String>> headerMap() { return headers.asMultiValueMap(); }
     }
 }

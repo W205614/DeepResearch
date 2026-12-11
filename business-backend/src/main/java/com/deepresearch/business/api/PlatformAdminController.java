@@ -165,7 +165,7 @@ public class PlatformAdminController {
         String previous = String.valueOf(rows.getFirst().get("owner"));
         if (previous.equals(request.targetSubject())) throw new ResponseStatusException(HttpStatus.CONFLICT, "目标账号已是当前所有者");
         if (jdbc.queryForObject("SELECT COUNT(*) FROM platform_users WHERE subject=? AND status='active'", Integer.class, request.targetSubject()) != 1)
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "新所有者必须是本应用已知的有效账号");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "新所有者必须是本应用已知的有效账号");
         jdbc.update("""
             INSERT INTO memberships(workspace_id,subject,role,created_at) VALUES(?,?,'admin',?)
             ON CONFLICT(workspace_id,subject) DO UPDATE SET role='admin'""", workspaceId, request.targetSubject(), WorkspaceAccess.now());

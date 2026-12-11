@@ -71,7 +71,7 @@ public class ResearchIntakeController {
         jdbc.update("UPDATE research_intakes SET answers_json=?,status='confirmed',updated_at=? WHERE id=?",mapper.writeValueAsString(body),WorkspaceAccess.now(),id);
         row.put("answers_json",mapper.writeValueAsString(body));row.put("status","confirmed");
         var request=ResearchIntakePolicy.confirmedRequest(mapper,row);
-        if(request.normalizedTopic().length()>4000)throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"确认后的主题过长，请缩短原始主题");
+        if(request.normalizedTopic().length()>4000)throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,"确认后的主题过长，请缩短原始主题");
         var run=commands.create(i,request);
         jdbc.update("UPDATE research_intakes SET status='consumed',run_id=?,updated_at=? WHERE id=?",run.get("id"),WorkspaceAccess.now(),id);
         access.audit(i,"research.scope.confirm","research_intake",id);return run;

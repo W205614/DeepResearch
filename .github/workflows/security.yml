@@ -38,21 +38,21 @@ jobs:
           EXPECTED_SOURCE_SHA: ${{ github.sha }}
       - name: Preserve the original independently reviewed source2 verdict
         id: source_original
-        continue-on-error: true
         run: >-
           python scripts/check_fs_source_applicability.py
           --scan .cache/eval/source-fs/raw.json
           --scan-receipt .cache/eval/source-fs/completion.json
           --output .cache/eval/source-fs-original-verdict.json
+          --record-verdict
       - name: Recompute the original verdict and apply only the new exact candidate source2 facts
         if: always() && steps.source_scan.outcome == 'success'
-        continue-on-error: true
         run: >-
           python scripts/check_grafana_candidate_source_exact2.py
           --scan .cache/eval/source-fs/raw.json
           --scan-receipt .cache/eval/source-fs/completion.json
           --original-verdict .cache/eval/source-fs-original-verdict.json
           --output .cache/eval/source-fs-candidate-verdict.json
+          --record-verdict
       - name: Derive the actual current Compose and CI runtime selection
         if: always() && steps.source_scan.outcome == 'success'
         run: python scripts/runtime_ci_inventory.py

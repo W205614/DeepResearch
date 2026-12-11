@@ -25,7 +25,7 @@ public class ApiExceptionHandler {
         String detail = error instanceof MethodArgumentNotValidException invalid
             ? invalid.getBindingResult().getAllErrors().stream().findFirst().map(item -> item.getDefaultMessage()).orElse("请求参数无效")
             : error.getMessage();
-        return ResponseEntity.unprocessableEntity().body(Map.of("detail", detail == null ? "请求参数无效" : detail));
+        return ResponseEntity.unprocessableContent().body(Map.of("detail", detail == null ? "请求参数无效" : detail));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

@@ -91,10 +91,13 @@ def command(steps, script, *, artifact=None):
                   'build_grafana_20261211.py', 'build_minio_alpine_20261121.py'}:
         assert tokens[:4] == ['uv', 'run', '--frozen', '--no-dev']
         tokens = tokens[4:]
+    record_verdict = tokens[-1] == '--record-verdict'
+    if record_verdict:
+        tokens.pop()
     assert tokens[:2] == ['python', 'scripts/' + script] and len(tokens[2:]) % 2 == 0
     arguments = dict(zip(tokens[2::2], tokens[3::2]))
     assert len(arguments) == len(tokens[2:]) // 2
-    return index, step, arguments
+    return index, step, arguments | ({'--record-verdict': True} if record_verdict else {})
 
 
 def assert_source_gate_contract(steps, profile):
@@ -115,15 +118,15 @@ def assert_source_gate_contract(steps, profile):
     assert producer_index < old_index < new_index < final_index
     assert inventory_index < final_index and not current_args
     assert current.get('if') in (None, SOURCE_READY) and not current.get('continue-on-error')
-    assert old.get('continue-on-error') is True and new.get('continue-on-error') is True
+    recorded = {'--record-verdict': True} if profile == 'grafana-source-20261211' else {}
+    assert all(step.get('continue-on-error') is (None if recorded else True) for step in (old, new))
     assert old.get('if') in (None, SOURCE_READY) and new.get('if') == SOURCE_READY
-    # The intermediate reports deliberately retain failures. This final step must
-    # still run after those failures whenever the complete producer succeeded.
+    # The current gate independently recomputes the intermediate verdicts.
     assert final.get('if') == SOURCE_READY and not final.get('continue-on-error')
     assert all(not step.get('continue-on-error') for index, step in enumerate(steps) if index not in {old_index, new_index})
     raw = {'--scan': BASE + 'source-fs/raw.json', '--scan-receipt': BASE + 'source-fs/completion.json'}
-    assert old_args == raw | {'--output': BASE + 'source-fs-original-verdict.json'}
-    assert new_args == raw | {'--original-verdict': BASE + 'source-fs-original-verdict.json',
+    assert old_args == raw | recorded | {'--output': BASE + 'source-fs-original-verdict.json'}
+    assert new_args == raw | recorded | {'--original-verdict': BASE + 'source-fs-original-verdict.json',
         '--output': BASE + 'source-fs-candidate-verdict.json'}
     assert final_args == raw | profile_args | {
         '--original-verdict': BASE + 'source-fs-original-verdict.json',

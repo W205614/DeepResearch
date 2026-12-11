@@ -277,6 +277,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('scan', 'scan-receipt', 'original-verdict', 'output'):
         parser.add_argument('--' + name, required=True, type=Path)
+    parser.add_argument('--record-verdict', action='store_true',
+                        help='Record a validated intermediate verdict for the mandatory current-source gate')
     args = parser.parse_args()
     if (args.output.exists() or args.output.is_symlink()
             or not args.output.resolve().is_relative_to(ROOT.resolve() / '.cache')):
@@ -294,12 +296,15 @@ def main():
         result['preserved_original_verdict_file_sha256'] = old.file_hash(args.original_verdict)
     except (ValueError, OSError, subprocess.SubprocessError):
         result = {'passed': False, 'mode': 'failed_closed', 'error': 'Original scan, completion or verdict is unavailable'}
+        recorded = False
+    else:
+        recorded = args.record_verdict
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open('x', encoding='utf-8') as output:
         output.write(json.dumps(result, indent=2) + '\n')
     print(json.dumps({k: result[k] for k in ('passed', 'mode', 'candidate_source2_technical_not_applicable_count',
           'unresolved_count', 'artifact_approved', 'error') if k in result}))
-    raise SystemExit(0 if result['passed'] else 1)
+    raise SystemExit(0 if result['passed'] or recorded else 1)
 
 
 if __name__ == '__main__':

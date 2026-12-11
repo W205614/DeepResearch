@@ -8,8 +8,8 @@
       "identity": {
         "rule_id": "java/ssrf",
         "path": "business-backend/src/main/java/com/deepresearch/business/service/AgentClient.java",
-        "start_line": 95,
-        "end_line": 95,
+        "start_line": 94,
+        "end_line": 94,
         "start_column": 62,
         "end_column": 114,
         "message": "Potential server-side request forgery due to a [user-provided value](1)."
@@ -18,7 +18,7 @@
       "justification": "The complete request URI is prefixed with the operator-configured Agent origin. Real two-origin HTTP regressions prove hostile paths/queries retain that origin and both proxy overloads do not follow cross-origin redirects or disclose the Bearer token. Applies only to these exact source and test bytes.",
       "evidence_sha256": {
         "deployment/security/codeql-finding-review-20261110.md": "7585522420e6a8cb160ef2b173460762833e8128790a259ed0a4b779d8824948",
-        "business-backend/src/main/java/com/deepresearch/business/service/AgentClient.java": "9729af95b2760eb00fdc36f8e86f8abaa7f0f4deb999f976a9342d7a93365aea",
+        "business-backend/src/main/java/com/deepresearch/business/service/AgentClient.java": "1c6e0600a4433dfa177b7b706ecb6d056af4eabe21c6577096bfec5467097d6c",
         "business-backend/src/main/java/com/deepresearch/business/config/DeepResearchProperties.java": "e8ec6b1a76178b27d55ffde5e482c0f621d006fa6e48aa5dc40af2d66efa8677",
         "business-backend/src/main/java/com/deepresearch/business/api/AgentProxyController.java": "f81f0ecfbf502797025bc8a0f0365b207f67c88474659dde8c9a18844c58564b",
         "business-backend/src/test/java/com/deepresearch/business/service/AgentClientOriginTest.java": "2d837c336c37be593a4240b3490b8503382ddbe7831f01fbf8a9ee5de71493d1"
@@ -28,8 +28,8 @@
       "identity": {
         "rule_id": "java/ssrf",
         "path": "business-backend/src/main/java/com/deepresearch/business/service/AgentClient.java",
-        "start_line": 144,
-        "end_line": 144,
+        "start_line": 143,
+        "end_line": 143,
         "start_column": 57,
         "end_column": 64,
         "message": "Potential server-side request forgery due to a [user-provided value](1)."
@@ -38,7 +38,7 @@
       "justification": "The complete request URI is prefixed with the operator-configured Agent origin. Real two-origin HTTP regressions prove hostile paths/queries retain that origin and both proxy overloads do not follow cross-origin redirects or disclose the Bearer token. Applies only to these exact source and test bytes.",
       "evidence_sha256": {
         "deployment/security/codeql-finding-review-20261110.md": "7585522420e6a8cb160ef2b173460762833e8128790a259ed0a4b779d8824948",
-        "business-backend/src/main/java/com/deepresearch/business/service/AgentClient.java": "9729af95b2760eb00fdc36f8e86f8abaa7f0f4deb999f976a9342d7a93365aea",
+        "business-backend/src/main/java/com/deepresearch/business/service/AgentClient.java": "1c6e0600a4433dfa177b7b706ecb6d056af4eabe21c6577096bfec5467097d6c",
         "business-backend/src/main/java/com/deepresearch/business/config/DeepResearchProperties.java": "e8ec6b1a76178b27d55ffde5e482c0f621d006fa6e48aa5dc40af2d66efa8677",
         "business-backend/src/main/java/com/deepresearch/business/api/AgentProxyController.java": "f81f0ecfbf502797025bc8a0f0365b207f67c88474659dde8c9a18844c58564b",
         "business-backend/src/test/java/com/deepresearch/business/service/AgentClientOriginTest.java": "2d837c336c37be593a4240b3490b8503382ddbe7831f01fbf8a9ee5de71493d1"
@@ -172,7 +172,7 @@
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
         ".github/workflows/ci.yml": "ea901923db34c086cd30c67bcebd9bb3969f29adcd20bd74852f46279cfc1c30",
         ".github/workflows/rag-quality.yml": "51e1c64c2825fac25e1a90ca28a4722c71c01e6dca7996a9069239db1a3825fa",
-        ".github/workflows/security.yml": "8cb6ce12884512f465d8f2626ece3a4e3a8fb0fee168f7184aa75ad349c3ea69",
+        ".github/workflows/security.yml": "0448fb5e593d1ec164e5eb6bbeb11b47508f8ce17d356f22d177688f0c7c6684",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
         "deployment/compose/compose.cloud.yaml": "fe7e40d52ad9a73bfea5abb85b50f87ae2036124164eec38987316b1506e8707",
         "deployment/compose/compose.verify.yaml": "7294a5f8a4c2cc97976ce3cfad79905a469dcce64483119b70e1025c4b6206aa",
@@ -409,7 +409,7 @@
         "deployment/security/grafana-source-20261110-evidence/runtime/runtime-manifest-canonical.json.gz": "e7eac53d6007f52858ba1e8c8cdfa33bc4e387a8e2e500bfe8b4e394ff8d559a",
         "scripts/ci_compose_build.py": "5f8228753e251d3904ad493b3a46dcb0fd72ea980c2fd100d0ec0eac969783b2",
         "tests/test_ci_compose_build.py": "0ba51e48b7e423702f383f1acf2471c6ca09c2e219c581b08aa7a3d4605e2999",
-        "tests/test_fs_workflow_gate.py": "5b5bcdd9aa685b8b2ad6b2f3f92e6cbb410723318899229ac188eebf7d26550b",
+        "tests/test_fs_workflow_gate.py": "13e71e151d03e2afb9c81e05a9aad7ce9483fafd6643c5d7655b1bc513bc654a",
         "scripts/build_codeql_ci_disk_review_20261114.py": "c3957cb702e9d93b1d0b276277c71d21b95266daa7bd7dab9acd4926879379a7",
         ".gitattributes": "7b669cd2c7dc1189293469b892e8b1d1ea10b200fa86503d7768c9057b4d2fb3",
         "deployment/security/codeql-reviewed-findings-20261113-exact-image-cache.json": "1648a79bd36430717a266da278afe733711d28ec183893335d01f140cc4bdb78",
@@ -852,5 +852,23 @@
       }
     },
     "scope": "Bind the new Milvus Compose image tag, codec source inputs and the CGO graph closure correction. Original findings and thresholds retain their values."
+  },
+  "release_warning_cleanup_20261211": {
+    "base_commit": "281b3c45f1057c7119f75a42a8613a30180b8993",
+    "changed_bindings": {
+      ".github/workflows/security.yml": {
+        "before": "8cb6ce12884512f465d8f2626ece3a4e3a8fb0fee168f7184aa75ad349c3ea69",
+        "after": "0448fb5e593d1ec164e5eb6bbeb11b47508f8ce17d356f22d177688f0c7c6684"
+      },
+      "business-backend/src/main/java/com/deepresearch/business/service/AgentClient.java": {
+        "before": "9729af95b2760eb00fdc36f8e86f8abaa7f0f4deb999f976a9342d7a93365aea",
+        "after": "1c6e0600a4433dfa177b7b706ecb6d056af4eabe21c6577096bfec5467097d6c"
+      },
+      "tests/test_fs_workflow_gate.py": {
+        "before": "5b5bcdd9aa685b8b2ad6b2f3f92e6cbb410723318899229ac188eebf7d26550b",
+        "after": "13e71e151d03e2afb9c81e05a9aad7ce9483fafd6643c5d7655b1bc513bc654a"
+      }
+    },
+    "scope": "Remove an unused deprecated AgentResponse accessor. Both reviewed request code locations retain identical text and columns and move up one line. The source scan workflow records validated intermediate results before the existing mandatory source gate. Unreviewed findings and malformed reports continue to fail."
   }
 }

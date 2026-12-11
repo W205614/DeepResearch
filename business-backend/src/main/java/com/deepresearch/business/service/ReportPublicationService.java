@@ -72,7 +72,7 @@ public class ReportPublicationService {
         List<Map<String, Object>> sources = parseList(run.get("sources"));
         String report = String.valueOf(run.get("report") == null ? "" : run.get("report"));
         if (report.length() > 2_000_000 || sources.size() > 1000)
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "报告或引用超过交付上限，请缩小研究范围");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "报告或引用超过交付上限，请缩小研究范围");
         boolean hasQuotedEvidence = sources.stream().anyMatch(source -> {
             Object id = source.get("id"), text = source.get("text");
             return id instanceof String key && !key.isBlank()
@@ -86,7 +86,7 @@ public class ReportPublicationService {
             || Boolean.TRUE.equals(validation.get("verification_pending"))
             || report.isBlank() || !hasQuotedEvidence || supported < 1 || checked < supported
             || ("complete".equals(quality) && supported != checked)) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
                 "只有保留已核验证据、并明确标示未回答内容的研究报告可提交审核");
         }
         String sourceJson = String.valueOf(run.get("sources"));
@@ -182,7 +182,7 @@ public class ReportPublicationService {
         }
         String note = reason == null ? "" : reason.strip();
         if (note.length() > 1000 || ("partial".equals(validation.get("quality")) && note.isBlank()))
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "部分结果须填写批准范围与未回答问题的审核说明");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "部分结果须填写批准范围与未回答问题的审核说明");
         jdbc.update("UPDATE report_publications SET status='published',reviewed_by=?,reviewed_at=?,review_reason=? WHERE id=?",
             identity.subject(), now(), note, reportId);
         access.audit(identity, "report.approve", "report", reportId);
@@ -212,7 +212,7 @@ public class ReportPublicationService {
         Map<String, Object> validation = parseMap(report.get("validation_json"));
         List<Map<String, Object>> requirements = mapper.convertValue(validation.getOrDefault("requirements", List.of()), LIST);
         Map<String, Object> requirement = requirements.stream().filter(item -> feedback.requirement_id().equals(item.get("id")))
-            .findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "原报告中没有该问题"));
+            .findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "原报告中没有该问题"));
         List<?> claimIds = (List<?>) requirement.getOrDefault("claim_ids", List.of());
         Set<Object> sourceIds = new HashSet<>();
         for (Map<String, Object> claim : mapper.convertValue(validation.getOrDefault("claim_links", List.of()), LIST)) {
@@ -662,7 +662,7 @@ public class ReportPublicationService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "该报告未通过当前原文核验合同，请新建研究后重新送审");
         if ("complete".equals(validation.get("quality")) && (Boolean.FALSE.equals(validation.get("original_request_answered"))
                 || (validation.get("unanswered_questions") instanceof List<?> unanswered && !unanswered.isEmpty())))
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "报告的未答项与完整性标记不一致，请新建研究后重新送审");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "报告的未答项与完整性标记不一致，请新建研究后重新送审");
     }
 
     private static void requireStatus(Map<String, Object> row, String status) {

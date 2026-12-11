@@ -68,7 +68,7 @@ public class ResearchCommandService {
         if (basis == null) ResearchIntakePolicy.requireConfirmed(jdbc, mapper, identity, request);
         if ("restricted".equals(request.getDataPolicy()) ||
             ("internal".equals(request.getDataPolicy()) && !properties.isAllowInternalModelProcessing())) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
                 "内部资料尚未获准由已配置模型处理；敏感资料禁止外发");
         }
         requireQueueSlot(identity.workspaceId());
@@ -274,7 +274,7 @@ public class ResearchCommandService {
             List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT id FROM attachments WHERE id=? AND user_id=?
                 AND owner_subject=? AND status='ready' AND run_id=''""", id, identity.workspaceId(), identity.subject());
-            if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "图片不存在、已使用或不可访问");
+            if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "图片不存在、已使用或不可访问");
         }
     }
 

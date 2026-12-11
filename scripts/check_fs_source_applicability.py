@@ -312,6 +312,8 @@ def main():
     parser.add_argument('--scan-receipt', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--policy', default=POLICY)
+    parser.add_argument('--record-verdict', action='store_true',
+                        help='Record a validated intermediate verdict for the mandatory current-source gate')
     args = parser.parse_args()
     # A diagnostic must not overwrite original raw evidence or frozen source.
     safe_root = ROOT.resolve() / '.cache'
@@ -334,11 +336,14 @@ def main():
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         result = {'passed': False, 'mode': 'failed_closed', 'technical_not_applicable_count': 0,
                   'error_type': type(error).__name__, 'error': 'Raw scan/completion evidence is unavailable', 'raw_counts': None}
+        recorded = False
+    else:
+        recorded = args.record_verdict
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({k: result[k] for k in ('passed', 'mode', 'raw_counts', 'scoped_raw_HIGH',
         'technical_not_applicable_count', 'unresolved_count', 'error') if k in result}))
-    raise SystemExit(0 if result['passed'] else 1)
+    raise SystemExit(0 if result['passed'] or recorded else 1)
 
 
 if __name__ == '__main__':
