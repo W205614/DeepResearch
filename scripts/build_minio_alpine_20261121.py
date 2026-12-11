@@ -38,13 +38,13 @@ CURL_UPDATED_APKS = {
 }
 
 GRAPH_SHA256 = {
-    'silo': '83ae6c51832b3b685d78ff1cc601d1fa5006bcf6c19234e68933d6d8d18537d6',
+    'silo': '964bb8b8e1a0adce73b3e8fe923505fe97e8fb28eb0384fdc5323335c3bfa8ce',
     'mcli': 'e4d37fe8e4d04b563fc60b2f34bf64abc87a274b55d1a0169699ebdb11a171b0',
 }
 GO_PAYLOAD_SHA256 = {
-    'usr/bin/silo': '6b5b4d2767887933fed9787e6a1ff2d6074e19fa9b5635dbe9419c8f2bd1aabb',
+    'usr/bin/silo': '7a95cd10a52f3071d20981e90c1a39d1f9fb26d87ef464433b65c3478e962ba1',
     'usr/bin/mcli': '00167d1b99f024bfc53354522e76540522a356e93876664050ddc467e7e0e844',
-    'usr/share/deepresearch-build/silo-native.json': '61ce834ab8ef571175ded379c52b835c21b32c46269e3a4432fee3fbf9032006',
+    'usr/share/deepresearch-build/silo-native.json': 'edc177f38d72e2dc195e40e829ab187d162d4d3cb9073832897d5df1606ff1ea',
     'usr/share/deepresearch-build/mcli-native.json': '2890766590f819d5b4d3cec0c11bb4b6291c62ca72f22740fe4558e88226e6f1',
 }
 
