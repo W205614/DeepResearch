@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, nextTick, watch } from 'vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import { ArrowUp, ArrowUpRight, BookOpen, Brain, Check, ChevronRight, Compass, Download, FileText, FolderOpen, Layers3, LoaderCircle, Menu, MessageSquare, Plus, RefreshCw, Search, Settings2, ShieldCheck, LogIn, LogOut, UserPlus, Sparkles, Square, Trash2, X } from 'lucide-vue-next'
+import { ArrowUp, ArrowUpRight, BookOpen, Brain, Check, ChevronRight, Compass, Download, FileText, FolderOpen, Layers3, LoaderCircle, Menu, MessageSquare, Plus, RefreshCw, Search, Settings2, ShieldCheck, LogIn, LogOut, UserPlus, Sparkles, Square, Trash2, X } from '@lucide/vue'
 import { api, apiPage, authenticatedFetch, subscribe, terminal, type Run, type Source, type EventItem, type Publication, type ScopeDraft, type ClaimLink } from './api'
 import { completeLogin, configureAuth, currentUser, login, logout, register, type AuthConfig } from './auth'
 

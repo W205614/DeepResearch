@@ -87,7 +87,7 @@
         "deployment/security/agent-native-fixed-code-supplement-20261107.json": "f0960cbc117072656b5038706634e11f79281fe876f84642fa234953f25338df",
         "scripts/check_agent_native_packages.py": "f58993e9d958b39e8dad90883cd1af2ece225fcc2ee6f0f5d60ed8df92a04ac7",
         "compose.yaml": "312efa0b55bf3e8fc565c8e61ecb287612eb23248bfd70c4606ea49bd73b8075",
-        "frontend/Dockerfile": "bb0c1c10335026de25da0a9d5617a4cedb53b28927ac1ffd04802741ef5d0173",
+        "frontend/Dockerfile": "1f6dc6c98645770f6cbb47e845e8cad097caeac7fae65125fda1511e5f0b334c",
         "frontend/nginx.conf": "9dfa67b7fe4d3159b2dabf772c51a82e625b3757de35ca37bd36db297c15ccb2",
         "Dockerfile": "8884e246dc45c42c8b632b49d99f3cb9ed2e601b25ef4bed06ee87fafd61693f",
         "deployment/security/codeql-continuation-review-20261111.json": "ab47a6c04b523a9f45396a04cc0199ddb83f21b07ad5677030ce1e4441488e4f",
@@ -452,9 +452,9 @@
         "deployment/security/agent-gap-coverage-20261115-evidence/base-filesystem-runtime-manifest.json.gz": "d5fcbab0e0df61c45b511454942ceec3ba6b1bdcc15715ff7915bbf19deb5256",
         "deployment/security/agent-gap-coverage-20261115-evidence/candidate-filesystem-runtime-manifest.json.gz": "7a80d7f7867bac91aab4e5272cfba59ca04639b344c8d3062e94c1c37683e988",
         "deployment/security/codeql-reviewed-findings-20261114-otel-migration.json": "2aa338ccbb610b12d4763b3efc9b7b77f3eed6ae02c48c2e210ebad9751abd1e",
-        "frontend/src/App.vue": "9a549f9ef25af3cd85e8468e5167f1b580560ca6fc2e49a21ffd69933749b184",
+        "frontend/src/App.vue": "04da5262394f160cb1bae7ad6f383a87c6b7a13308f0a06df65b54ffd86b1f12",
         "frontend/src/ReportReader.vue": "cf87c51621db52980b7a74657a84d1796317ab8452625c1f1a71fc7cb359cdb7",
-        "frontend/src/EvidenceExcerpt.vue": "08a55738b51e80de02c7b59f9869aa8e060a421f71d854df52b70914ebd49237",
+        "frontend/src/EvidenceExcerpt.vue": "7893a7f996198a8e11ad17ff4346c834de8e0553e3b185f7088389bc8b39c883",
         "deployment/security/codeql-research-flow-addendum-20261121.json": "9dd93d84e7980dab9f33d6f5c756bfa42675b3be65b16a1204cf5bb2d81e79da",
         "deployment/security/codeql-closeout-addendum-20261124.json": "d00d291a4639e30ae5706aedaba044c8443ca9198c452b10054e034f5057c13d",
         "deployment/security/codeql-build-input-addendum-20261127.json": "da9e4bb9b0690ab5b023d1c25ffa24e639ea7f44ea239f31cf95755f890ea068",
@@ -462,7 +462,7 @@
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "818fdd5675eee2261c2c26dbb59fd92e6cff81f6b66bbcca31ee6f8dbc234e50",
+        "scripts/check_grafana_source_scan_20261121.py": "6649bbc6e1b6bea0bcf7bdebd1b7deb2f44f01a6ccabd0d9b95f9c89a3737477",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9"
       }
     }
@@ -870,5 +870,35 @@
       }
     },
     "scope": "Remove an unused deprecated AgentResponse accessor. Both reviewed request code locations retain identical text and columns and move up one line. The source scan workflow records validated intermediate results before the existing mandatory source gate. Unreviewed findings and malformed reports continue to fail."
+  },
+  "web_runtime_and_lucide_20261211": {
+    "base_commit": "802ee3fa82dfad14e0c7788028ee159d0ee1a2a7",
+    "upstream_sources": [
+      "https://nginx.org/2026.html",
+      "https://lucide.dev/guide/version-1"
+    ],
+    "changed_bindings": {
+      "frontend/src/App.vue": {
+        "before": "9a549f9ef25af3cd85e8468e5167f1b580560ca6fc2e49a21ffd69933749b184",
+        "after": "04da5262394f160cb1bae7ad6f383a87c6b7a13308f0a06df65b54ffd86b1f12"
+      },
+      "frontend/src/EvidenceExcerpt.vue": {
+        "before": "08a55738b51e80de02c7b59f9869aa8e060a421f71d854df52b70914ebd49237",
+        "after": "7893a7f996198a8e11ad17ff4346c834de8e0553e3b185f7088389bc8b39c883"
+      },
+      "scripts/check_grafana_source_scan_20261121.py": {
+        "before": "818fdd5675eee2261c2c26dbb59fd92e6cff81f6b66bbcca31ee6f8dbc234e50",
+        "after": "6649bbc6e1b6bea0bcf7bdebd1b7deb2f44f01a6ccabd0d9b95f9c89a3737477"
+      },
+      "frontend/Dockerfile": {
+        "before": "bb0c1c10335026de25da0a9d5617a4cedb53b28927ac1ffd04802741ef5d0173",
+        "after": "1f6dc6c98645770f6cbb47e845e8cad097caeac7fae65125fda1511e5f0b334c"
+      }
+    },
+    "npm_source_inventory": {
+      "packages": 105,
+      "sha256": "60dde32a99909efb3c5b2c833663a1b6ff4e64c44f8294e64dc46e514f6e4adc"
+    },
+    "scope": "Pin the official NGINX 1.30.9 base and migrate the two Vue imports to the maintained Lucide package. Trivy measures the exact replacement dependency inventory. The NGINX configuration and previously reviewed CodeQL finding identities retain their scope."
   }
 }
