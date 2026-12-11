@@ -8,7 +8,7 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_IMAGE = "dr-vendor-prometheus:3.15.1-security-20261210"
+DEFAULT_IMAGE = "dr-vendor-prometheus:3.15.1-security-20261211"
 
 
 def main():

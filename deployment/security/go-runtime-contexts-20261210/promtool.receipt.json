@@ -3,9 +3,9 @@
   "source_inputs": {
     "deployment/docker/Dockerfile.prometheus": "a8c104eb05e4b7bdc66c35966c0ebe4029e02c725d3a1557c920dbb86c9bb5fc",
     "deployment/docker/Dockerfile.prometheus-direct-20261122": "c3f9898a639dfbb28558d81a0320a38e48564e590eea435baca73158bd425521",
-    "deployment/vendors/prometheus/go.mod": "6cb18dfe5d547574db81dd723f3f30ce5cc827570e31d9136c7900a2a1ab45e3",
-    "deployment/vendors/prometheus/go.sum": "20364e07703687a5018788af366bd41618707486a5f2d865bce3ce8aea8dbddf",
-    "deployment/vendors/prometheus/source.lock.json": "c283bab8ca590a18e494736e270961ee23d08db4404716d62bed5e5ef1d48386"
+    "deployment/vendors/prometheus/go.mod": "bc6621e494f23199145bb82af7daeac3c0dec3feb5eddfaf8d48dbf305f540a6",
+    "deployment/vendors/prometheus/go.sum": "7f61e93d12e5daafbf39c5b866fe8844ba61929602fd2dcd01a1b38c48d811ec",
+    "deployment/vendors/prometheus/source.lock.json": "07620efe7b804340a4f6f4a656aca351418023c46fc38058c8a25db969d4a3f1"
   },
   "source_provenance": {
     "Path": "github.com/prometheus/prometheus",
@@ -38,10 +38,10 @@
   },
   "compiler": "go version go1.27.5 linux/amd64",
   "exit_code": 0,
-  "raw_sha256": "66a975228d63edc808761fa7716ae9c71ee59c0df0df5cd4aaa3c7597c8747a9",
-  "raw_bytes": 8417790,
-  "projection_sha256": "5ab72adf0788f376ebdb0e44093011e36dca4ca72aa7bee89ad9f097b16e1151",
-  "projection_raw_sha256": "40b8ced6b500fe3a856531f64ef89bde1a1b7ca1b6c6e57fda17edc2bb890b18",
+  "raw_sha256": "0443ba93cf863b22fb0e838b8b15e2c72b1ffdce1bc870989a7dd1d6401ce16b",
+  "raw_bytes": 8418601,
+  "projection_sha256": "504ef0526d90b07ca9fac03d9d231594d43df8fd0ff997e4b7c2715ba99cdb4c",
+  "projection_raw_sha256": "5ceb4f3c3a086741db6a5b6b04077c1c13764eea16bcdc3efb92347ece98a4fd",
   "package_count": 1372,
   "raw_graph_modified": false,
   "projection_preserves_all_packages_imports_and_module_identities": true,

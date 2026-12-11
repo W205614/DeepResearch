@@ -10,13 +10,14 @@
   "ui_sha256": "adf30f35abf0d23ffd25616afe75d1966a7ceb18ddad4161fe8ad76e28f2b48f",
   "compiler": "golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968",
   "dependency_override": {
-    "golang.org/x/net": "v0.64.0"
+    "golang.org/x/net": "v0.64.0",
+    "github.com/klauspost/compress": "v1.20.3"
   },
   "application_source_changes": false,
   "version_metadata": "Real upstream tag and commit; buildvcs=true; actual patched dependency closure remains dirty; runtime CLI release version retained.",
   "files": {
-    "go.mod": "6cb18dfe5d547574db81dd723f3f30ce5cc827570e31d9136c7900a2a1ab45e3",
-    "go.sum": "20364e07703687a5018788af366bd41618707486a5f2d865bce3ce8aea8dbddf"
+    "go.mod": "bc6621e494f23199145bb82af7daeac3c0dec3feb5eddfaf8d48dbf305f540a6",
+    "go.sum": "7f61e93d12e5daafbf39c5b866fe8844ba61929602fd2dcd01a1b38c48d811ec"
   },
   "production_readonly_completion_20261030": {
     "reason": "Generate checksums and minimum required MVS alignment from the actual production entrypoints, not only standalone override go.mod files.",
@@ -58,5 +59,13 @@
       "CVE-2026-97047"
     ],
     "validation": "Rebuilt the two production commands, compared their native module inventories to the full Trivy image scan and validated the shipped configuration and alert rules with promtool."
+  },
+  "dependency_security_refresh_20261211": {
+    "advisory": "https://pkg.go.dev/vuln/GO-2026-6865",
+    "module": "github.com/klauspost/compress@v1.20.3",
+    "files": {
+      "go.mod": "bc6621e494f23199145bb82af7daeac3c0dec3feb5eddfaf8d48dbf305f540a6",
+      "go.sum": "7f61e93d12e5daafbf39c5b866fe8844ba61929602fd2dcd01a1b38c48d811ec"
+    }
   }
 }

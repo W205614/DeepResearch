@@ -1,9 +1,9 @@
 {
   "profile": "alertmanager",
   "source_inputs": {
-    "deployment/vendors/alertmanager/go.mod": "30afdb9e83c41850dc68bb3d8dd368671e3faf0eae495acb6f16fd997d4f9c45",
-    "deployment/vendors/alertmanager/go.sum": "85df1d141571ff3cc4a53bbe65589ce6c77e482bad4540a494abc7dbe0b4b55e",
-    "deployment/vendors/alertmanager/source.lock.json": "ce2ae8f59ead3084b01955008610f4221a6b748e413d0d762a4663dae45d716f",
+    "deployment/vendors/alertmanager/go.mod": "cfc409ce568ad556964bf61ca07ba8373501141102cc4ca2744fb916f516d17c",
+    "deployment/vendors/alertmanager/go.sum": "cfdd8e19214d4fb9bcbd1956af7017fe23f6d6eace3156ba541bd6685dbb1db8",
+    "deployment/vendors/alertmanager/source.lock.json": "c75285c5a25b1009ded39b00e1c0d079fcca8ff4aeb1f353842adc9e5773ae07",
     "deployment/docker/Dockerfile.alertmanager": "0c60ae10c71e3477d9a7cda4ebf274cffb71d3d1876ac1b99dad57466e3e1700"
   },
   "source_provenance": {
@@ -37,11 +37,11 @@
   },
   "compiler": "go version go1.27.5 linux/amd64",
   "exit_code": 0,
-  "raw_sha256": "aed5dd57090ec75623a97eb7f8a9c5464f6bd441d983cdb7ced487108217626a",
-  "raw_bytes": 3514329,
-  "projection_sha256": "6d110bba40b0e353f89c5cc9fdd2ad3055f81129db47964f02dd93a9272b1161",
-  "projection_raw_sha256": "97f5c216dbd88124931e773d6428a7ed7a72a2f5095dbbc074582679a9c59d7e",
-  "package_count": 743,
+  "raw_sha256": "017831edb0f09560318459909249a2700501ee1d08cb890bcc5d37db3e9b7971",
+  "raw_bytes": 3497759,
+  "projection_sha256": "166845b34e7611d3036015d7541009755d225f15a30affa7449889c0941fb2fe",
+  "projection_raw_sha256": "bfc3d350f964776cf95f60f08ed7f3f6ddc1c93f1256513788cc54e9e16f33c2",
+  "package_count": 744,
   "raw_graph_modified": false,
   "projection_preserves_all_packages_imports_and_module_identities": true,
   "projection_entry_metadata_preserved": true
