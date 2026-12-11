@@ -1,6 +1,6 @@
-FROM golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf AS build
+FROM golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968 AS build
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off GOMAXPROCS=2 GOMEMLIMIT=1024MiB
-RUN test "$(go env GOVERSION)" = go1.27.4
+RUN test "$(go env GOVERSION)" = go1.27.5
 RUN apk add --no-cache git
 WORKDIR /source
 RUN git init && git remote add origin https://github.com/grafana/tempo.git \
@@ -20,7 +20,9 @@ RUN --mount=type=cache,target=/go/pkg/mod,id=dr-telemetry-go-mod-20261028 \
       -o /out/tempo ./cmd/tempo \
     && go version -m /out/tempo | tee /out/buildinfo.txt \
     && grep -F 'github.com/go-jose/go-jose/v4' /out/buildinfo.txt | grep -F 'v4.1.6' \
-    && grep -F 'golang.org/x/net' /out/buildinfo.txt | grep -F 'v0.62.0'
+    && grep -F 'golang.org/x/net' /out/buildinfo.txt | grep -F 'v0.64.0' \
+    && grep -F 'github.com/andybalholm/brotli' /out/buildinfo.txt | grep -F 'v1.2.7' \
+    && grep -F 'github.com/mark3labs/mcp-go' /out/buildinfo.txt | grep -F 'v1.5.1-0.20261109144041-2f5b9637ea84'
 FROM grafana/tempo:2.10.10@sha256:12b0820f13ffa10ce956b6e9acc3b03f3cffded99109be6cc09d106fe56e5d38 AS runtime-base
 FROM debian:trixie-slim@sha256:38a76d01668772e381ad2826d876627c89e7133e2f8a0f5d567306798b0f2a16 AS timezone-data
 RUN apt-get update && apt-get install -y --no-install-recommends python3

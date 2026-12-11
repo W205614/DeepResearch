@@ -21,8 +21,10 @@ sys.path.insert(0, str(ROOT))
 from scripts.security_review_policy import validate_review_policy  # noqa: E402
 
 PREVIOUS_REVIEW_PATH = 'deployment/security/tempo-app1-technical-review.json'
-REVIEW_PATH = Path('deployment/security/tempo-app1-technical-review-20261204.json')
-REVIEW_SHA256 = '86bb5c17774ffaa49cf3f28b090c7f50bd78681d5320c90f815f8eda1220c7de'
+PREVIOUS_COMPILER_REVIEW_PATH = Path('deployment/security/tempo-app1-technical-review-20261204.json')
+PREVIOUS_COMPILER_REVIEW_SHA256 = '86bb5c17774ffaa49cf3f28b090c7f50bd78681d5320c90f815f8eda1220c7de'
+REVIEW_PATH = Path('deployment/security/tempo-app1-technical-review-20261211.json')
+REVIEW_SHA256 = '344abe7710aefa177a3fc4220086b79417caf5efe75ac2db07bad498068a1190'
 EVIDENCE = Path('deployment/security/tempo-app1-evidence/data-refresh-20261030')
 TAG = 'deepresearch-scan-tempo:ci'
 TARGET = 'tempo'
@@ -88,6 +90,10 @@ def load_review(now=None):
         'sha256': previous_policy['records_sha256'][PREVIOUS_REVIEW_PATH],
     } and review['actor'] not in ('', 'PENDING_INDEPENDENT_REVIEW'),
             'The independently renewed technical review must bind its exact predecessor')
+    require(review['previous_compiler_review'] == {
+        'path': PREVIOUS_COMPILER_REVIEW_PATH.as_posix(), 'sha256': PREVIOUS_COMPILER_REVIEW_SHA256,
+    } and file_hash(checked_file(ROOT, PREVIOUS_COMPILER_REVIEW_PATH)) == PREVIOUS_COMPILER_REVIEW_SHA256,
+            'The compiler rebuild must retain the previous exact technical review')
     for relative, digest in (review['evidence_files'] | review['fixed_subject']['input_sha256']).items():
         require(file_hash(checked_file(ROOT, relative)) == digest,
                 'Reviewed source, recipe, collector, lock or technical evidence changed')

@@ -28,6 +28,8 @@ from scripts.source_dependency_migration_20261115 import (  # noqa: E402
 BACKEND_INVENTORY_REVIEW = 'deployment/security/backend-jetty-source-inventory-20261127.json'
 BACKEND_INVENTORY_REVIEW_SHA256 = '568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9'
 SOURCE_ONLY_FINDINGS = {
+    ('GO-2026-5932', 'deployment/vendors/tempo/go.mod', 'golang.org/x/crypto', 'v0.58.0', 'UNKNOWN'):
+        ('tempo',),
     ('GO-2026-5932', 'deployment/vendors/loki/go.mod', 'golang.org/x/crypto', 'v0.58.0', 'UNKNOWN'):
         ('loki',),
     ('CVE-2026-95839', 'deployment/vendors/loki/go.mod', 'github.com/containerd/containerd/v2', 'v2.2.9', 'HIGH'):
@@ -54,7 +56,7 @@ OPENFGA_RETAINED_LOCKS = {
 OPENPGP_CONTEXTS = {
     'deployment/vendors/loki/go.mod': ('loki', 'v0.60.0'),
     'deployment/vendors/otel-collector/source/go.mod': ('otel', 'v0.60.0'),
-    'deployment/vendors/tempo/go.mod': ('tempo', 'v0.58.0'),
+    'deployment/vendors/tempo/go.mod': ('tempo', 'v0.60.0'),
 }
 
 
@@ -103,9 +105,9 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
             '044e34f678fe375e0ef95fddb9431302edcd18a16241d2bc375c45df24ed5cbb',
         ),
         'deployment/vendors/tempo/go.mod': (
-            '0e844381fe4c7a0bfd51457e218ee3e6803973f9c299a3cbe49c13244473e42b',
-            'fc13a0160c9752621e311ac0857b46ccd9d14a5c9d8f9cdd055d9dbcb3f6c1a9',
-            '0e7c5801a1078f0b2bd9d72f1fb2d4e79ee735a1180a972f957f8182e06ddc91',
+            '25a98b46c8efd2805f37b1e92fab7dd0417faef0a3b286f60a2bc1633967ab0d',
+            '31241e2f007d43619365b4e0cc223be7dedddf84d897aea2c1899beb8f5a1558',
+            '5d472eee5a7af4dcffe0cdc359663e826ccd8d72035b2c1c67fa68ce7966c951',
         ),
         'scripts/storage-bootstrap/go.mod': (
             '42283d9631647fd8409ab1fe217ccf5aeda425a5b66dd305e3223303f7d486ca',

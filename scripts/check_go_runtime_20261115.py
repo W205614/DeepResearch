@@ -38,14 +38,15 @@ OBSERVABILITY_CONTEXTS = (
 )
 REFRESHED_CONTEXTS = (
     'deployment/security/go-runtime-contexts-20261210/contexts.json',
-    '472412f621412ed7a9fc74a97e872d3f0169e17b6198bdf3c52fe7e34728ba20',
+    '83e8a74cc7cd7860a34af327cba213628d04fd9d8f113fc749ae21d0bef79a8e',
 )
 REFRESHED_COMPILERS = dict.fromkeys(
-    ('storage-bootstrap', 'otel', 'alertmanager', 'amtool', 'etcd', 'etcdctl', 'etcdutl', 'prometheus', 'promtool', 'loki'),
+    ('storage-bootstrap', 'otel', 'alertmanager', 'amtool', 'etcd', 'etcdctl', 'etcdutl', 'prometheus', 'promtool',
+     'loki', 'tempo'),
     'go1.27.5',
 )
-TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261204-proof.json'
-TEMPO_PROOF_SHA256 = '34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8'
+TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261211-proof.json'
+TEMPO_PROOF_SHA256 = 'b9455ad9de739b12f4cd9d58cefffb8c59ed8fa9c435d9af98fb3b1aaa5719e2'
 
 
 def module_identity(module):
@@ -229,15 +230,20 @@ def load_tempo_proof():
             and proof['risk_acceptance'] is False and proof['binary_redistribution_approved'] is False,
             'Supplementary Tempo source proof requires actual independent technical review')
     review = high.load_review()
-    require(proof['original_high_review_sha256'] == high.file_hash(ROOT / high.REVIEW_PATH)
+    require(proof['current_high_review_sha256'] == high.REVIEW_SHA256
+            and proof['actor'] == review['actor']
             and proof['actual_elf_sha256'] == review['scope']['elf_sha256']
             and proof['actual_module_version'] == high.VERSION
-            and proof['go_version'] == 'go1.27.4'
+            and proof['go_version'] == REFRESHED_COMPILERS['tempo']
             and proof['current_source_commit'] == review['scope']['upstream_commit'],
             'Supplementary Tempo source scope differs from the original exact ELF review')
     for relative, expected in proof['evidence_sha256'].items():
         require(shared.digest(shared.checked(ROOT, relative)) == expected,
                 'Supplementary exact Tempo source evidence changed: ' + relative)
+    compiled = proof['compiled_files_context']
+    raw = gzip.decompress(shared.checked(ROOT, compiled['path']).read_bytes())
+    require(len(raw) == compiled['raw_bytes'] and hashlib.sha256(raw).hexdigest() == compiled['raw_sha256'],
+            'The independently reviewed Tempo compiled-file graph changed')
     return proof
 
 
@@ -381,9 +387,9 @@ def run(args):
         tempo_proof = load_tempo_proof()
         require(expected['tempo'] == tempo_proof['actual_elf_sha256'],
                 'Actual Tempo ELF changed beyond the supplementary exact source proof')
-        require(receipt['raw_sha256'] == tempo_proof['compiled_files_context']['raw_sha256']
-                and receipt['raw_bytes'] == tempo_proof['compiled_files_context']['raw_bytes'],
-                'Current Tempo compiled-file context differs from the supplementary source proof')
+        require(receipt['raw_sha256'] == tempo_proof['production_context']['raw_sha256']
+                and receipt['raw_bytes'] == tempo_proof['production_context']['raw_bytes'],
+                'Current Tempo production context differs from the supplementary source proof')
     milvus_os_scope = None
     if args.component == 'milvus':
         if scan['Metadata']['OS'] == {'Family': 'ubuntu', 'Name': '24.04'}:

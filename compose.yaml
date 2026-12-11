@@ -533,7 +533,7 @@ services:
     networks: [telemetry]
   tempo:
     <<: *service-defaults
-    image: deepresearch-tempo:2.10.10-security-20261204
+    image: deepresearch-tempo:2.10.10-security-20261211
     platform: linux/amd64
     build:
       context: .

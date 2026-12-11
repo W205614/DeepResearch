@@ -1,0 +1,147 @@
+{
+  "schema": "tempo-all-severity-fixed-source-proof-20261115-v1",
+  "status": "verified",
+  "actor": "/root/tempo_independent_review",
+  "actor_kind": "automated_independent_agent",
+  "facts_passed": true,
+  "risk_acceptance": false,
+  "binary_redistribution_approved": false,
+  "current_source_commit": "f317720e7e5191a7f282e8f7d6fe5387ae6015b4",
+  "stable_backport": "b481ae9693f99785691197915066e6306950fa09",
+  "actual_elf_sha256": "c2ec4e56bd13aed62ce1647f8214be2d085c550e750527ba6aef2b4c1b83e25b",
+  "actual_module_version": "v0.0.0-20261021135948-f317720e7e51+dirty",
+  "go_version": "go1.27.5",
+  "original_high_review_sha256": "86bb5c17774ffaa49cf3f28b090c7f50bd78681d5320c90f815f8eda1220c7de",
+  "medium_finding": {
+    "target": "tempo",
+    "id": "CVE-2026-27878",
+    "package": "github.com/grafana/tempo",
+    "version": "v0.0.0-20261021135948-f317720e7e51+dirty",
+    "severity": "MEDIUM",
+    "fixed_version": "1.5.1-0.20260303204923-b13f74291d48"
+  },
+  "ancestry": {
+    "path": "deployment/security/tempo-all-severity-20261115-evidence/backport-ancestry.api-response.json.gz",
+    "ahead_by": 85,
+    "behind_by": 0
+  },
+  "compiled_files_context": {
+    "path": "deployment/security/tempo-refresh-20261211-evidence/complete-tempo-compiled-graph.json.gz",
+    "raw_sha256": "39f018e32fe391f782047043388bd545d709f1a0e4d74123a090b888be2059b4",
+    "raw_bytes": 15639833
+  },
+  "fixed_complete_source_asts": {
+    "modules/frontend/metrics_query_range_handler.go": {
+      "compiled_package": "github.com/grafana/tempo/modules/frontend",
+      "versions": {
+        "b481ae9693f99785691197915066e6306950fa09": {
+          "path": "deployment/security/tempo-all-severity-20261115-evidence/b481ae9693f99785691197915066e6306950fa09/modules/frontend/metrics_query_range_handler.go.gz",
+          "git_blob": "ff9aa1ba535d0d0b172e3dc338c8f6ac64c9db0c",
+          "sha256": "05e8662e6777980a04c56a9860d7557e99e9a363ab92cf3c1e5cfcd4ffbe5d9b"
+        },
+        "f317720e7e5191a7f282e8f7d6fe5387ae6015b4": {
+          "path": "deployment/security/tempo-all-severity-20261115-evidence/f317720e7e5191a7f282e8f7d6fe5387ae6015b4/modules/frontend/metrics_query_range_handler.go.gz",
+          "git_blob": "839b0d11828a8c8050033cdc77571d6d85439aa6",
+          "sha256": "3948205392801862f56a213aa718efa03d2b7e2a1bcd1a84fd75c1b86ae4cff8"
+        }
+      },
+      "normalized_ast_sha256": "6cbba03fc34c06b2448c2f7a68d783d1f5d26aa3e6bf7d8aafa9f95ae94833ee"
+    },
+    "modules/frontend/metrics_query_range_sharder.go": {
+      "compiled_package": "github.com/grafana/tempo/modules/frontend",
+      "versions": {
+        "b481ae9693f99785691197915066e6306950fa09": {
+          "path": "deployment/security/tempo-all-severity-20261115-evidence/b481ae9693f99785691197915066e6306950fa09/modules/frontend/metrics_query_range_sharder.go.gz",
+          "git_blob": "26b3f164e26733fe82b99f8e39ca91387563a81b",
+          "sha256": "c5f22a54d4d9de00d6934e37b0ce40e802a17ceb4bf1b528ed75012bff4aacca"
+        },
+        "f317720e7e5191a7f282e8f7d6fe5387ae6015b4": {
+          "path": "deployment/security/tempo-all-severity-20261115-evidence/f317720e7e5191a7f282e8f7d6fe5387ae6015b4/modules/frontend/metrics_query_range_sharder.go.gz",
+          "git_blob": "26b3f164e26733fe82b99f8e39ca91387563a81b",
+          "sha256": "c5f22a54d4d9de00d6934e37b0ce40e802a17ceb4bf1b528ed75012bff4aacca"
+        }
+      },
+      "normalized_ast_sha256": "ed669144c285db2867a25c2ba98b445d4fea88435e85c8c3d3ff56d8cc7af432"
+    },
+    "pkg/traceql/engine_metrics.go": {
+      "compiled_package": "github.com/grafana/tempo/pkg/traceql",
+      "versions": {
+        "b481ae9693f99785691197915066e6306950fa09": {
+          "path": "deployment/security/tempo-all-severity-20261115-evidence/b481ae9693f99785691197915066e6306950fa09/pkg/traceql/engine_metrics.go.gz",
+          "git_blob": "51c2dfb6c9ef50c5cd07f357b747694e516142a0",
+          "sha256": "d8e550e84d4c4ac8b29e58939e5ac03a1f645c57b330fb0c3f8e38b5c7600485"
+        },
+        "f317720e7e5191a7f282e8f7d6fe5387ae6015b4": {
+          "path": "deployment/security/tempo-all-severity-20261115-evidence/f317720e7e5191a7f282e8f7d6fe5387ae6015b4/pkg/traceql/engine_metrics.go.gz",
+          "git_blob": "0c921efda92354cb09c29e916021093a12516f39",
+          "sha256": "6fd13d4ab3f4b1bb51ce7b11bbe36227930a16feb72dae3f05ba391e96af0b99"
+        }
+      },
+      "normalized_ast_sha256": "93e0300e1e8d5d7569d30148471de2d4464a99de72c32b5f3d3a97ff93c49ea7"
+    }
+  },
+  "bounded_regressions": {
+    "path": "deployment/security/tempo-all-severity-20261204-evidence/bounded-exemplar-regressions.log.gz",
+    "tests": [
+      "TestCompileMetricsQueryRangeExemplarsSafetyCap",
+      "TestCompileMetricsQueryRangeNonRawExemplarsSafetyCap",
+      "TestNormalizeRequestExemplars",
+      "TestQueryRangeHandlerExemplarNormalization"
+    ]
+  },
+  "ast_comparison": "Official Go parser, comments preserved; token offsets become presence booleans and syntactic ParenExpr wrappers are removed. All other node kinds and fields remain exact.",
+  "official_advisory": "https://grafana.com/security/security-advisories/cve-2026-27878/",
+  "evidence_sha256": {
+    "deployment/security/tempo-all-severity-20261115-evidence/backport-ancestry.api-response.json.gz": "359130e34de496b8301412593c3e7e0314d328c85f1657826f9a5ac492608aa6",
+    "deployment/security/tempo-all-severity-20261115-evidence/complete-tempo-go-context.json.gz": "95eeb2df5426bfef12e4497128f1c3314b0049aefc590971905e40b7ff94d319",
+    "deployment/security/tempo-all-severity-20261115-evidence/CVE-2026-27878.cna.json": "24837a7d73326ab27d3b444513b95bd0bf74fd462d9273fce7701247519bf4e3",
+    "deployment/security/tempo-all-severity-20261115-evidence/fix-commits/b481ae9693f99785691197915066e6306950fa09.api-response.json.gz": "531c23bd2add86ad3bd0cc6c94f01273cdf6264b09a27844da171999c5a8a2a2",
+    "deployment/security/tempo-all-severity-20261115-evidence/fix-commits/b13f74291d489672601a10297f8fbcbf7dd19192.api-response.json.gz": "675690ecf24007205287043c3f7c78f1b172ad9ff02a2529ce15db0a552397ee",
+    "deployment/security/tempo-all-severity-20261115-evidence/fix-commits/3d7c78d438890991df594c20ae2031f8934aba3b.api-response.json.gz": "28986e17ce3ba89bb689750fe591fc90e74a76fa3fc4157c1949f28d2219fe22",
+    "deployment/security/tempo-all-severity-20261115-evidence/fix-commits/e2d51b786aff94de3319c07994c6a5539b121eb5.api-response.json.gz": "c9229c396cc80667f9298ad7f47df1a350a51461f9a7b7b63266300349d9310a",
+    "deployment/security/tempo-all-severity-20261115-evidence/compare_go_ast.go": "07bfa062ca9250ad7fbf8a27bafae94053702e79ba492439b0e3fdd864edf730",
+    "deployment/security/tempo-all-severity-20261115-evidence/b481ae9693f99785691197915066e6306950fa09/modules/frontend/metrics_query_range_handler.go.gz": "91ce0013b136860b2eab6b164bf3f7aecb44b159923ef1e91194fe2a13b249e9",
+    "deployment/security/tempo-all-severity-20261115-evidence/b481ae9693f99785691197915066e6306950fa09/modules/frontend/metrics_query_range_handler.go.api-response.json.gz": "377958ad6c16e530baf7bc025648c00a266ab0ad625a46b85c0a5c4cc652e774",
+    "deployment/security/tempo-all-severity-20261115-evidence/f317720e7e5191a7f282e8f7d6fe5387ae6015b4/modules/frontend/metrics_query_range_handler.go.gz": "e80042645684f463d39ebe3c779b6998d341eef223d3f3f5e2094295035d55e1",
+    "deployment/security/tempo-all-severity-20261115-evidence/f317720e7e5191a7f282e8f7d6fe5387ae6015b4/modules/frontend/metrics_query_range_handler.go.api-response.json.gz": "c2bf6dd1ba239c053e6adb999d0089cf28b0b57fa364bcf8683ab95ec2770495",
+    "deployment/security/tempo-all-severity-20261115-evidence/b481ae9693f99785691197915066e6306950fa09/modules/frontend/metrics_query_range_sharder.go.gz": "a8f20f4ea65a323753626a1c61f6374a17fc2af172e6893cead48c1afa2aab71",
+    "deployment/security/tempo-all-severity-20261115-evidence/b481ae9693f99785691197915066e6306950fa09/modules/frontend/metrics_query_range_sharder.go.api-response.json.gz": "4d14f384f55a9def92390b25e828f777572c8878186fbf93031774c86f293f93",
+    "deployment/security/tempo-all-severity-20261115-evidence/f317720e7e5191a7f282e8f7d6fe5387ae6015b4/modules/frontend/metrics_query_range_sharder.go.gz": "a8f20f4ea65a323753626a1c61f6374a17fc2af172e6893cead48c1afa2aab71",
+    "deployment/security/tempo-all-severity-20261115-evidence/f317720e7e5191a7f282e8f7d6fe5387ae6015b4/modules/frontend/metrics_query_range_sharder.go.api-response.json.gz": "6bc25e9d5b1d4e15fa53fef496817a711768b70d27acc069ad64767faab9bc80",
+    "deployment/security/tempo-all-severity-20261115-evidence/b481ae9693f99785691197915066e6306950fa09/pkg/traceql/engine_metrics.go.gz": "d1c91301f5704d4f8eda1bd6c3291c09ef7b2fa820318f218abb3fa112ea5e03",
+    "deployment/security/tempo-all-severity-20261115-evidence/b481ae9693f99785691197915066e6306950fa09/pkg/traceql/engine_metrics.go.api-response.json.gz": "0e41dd6ee44e791a06a90d748b795159be1c9008f7af0e7db3c597a3b684f0fb",
+    "deployment/security/tempo-all-severity-20261115-evidence/f317720e7e5191a7f282e8f7d6fe5387ae6015b4/pkg/traceql/engine_metrics.go.gz": "64f845e0ce8b7a48b522df302e03538c80a0f5e1e01ded4342d849f0e8a1adf7",
+    "deployment/security/tempo-all-severity-20261115-evidence/f317720e7e5191a7f282e8f7d6fe5387ae6015b4/pkg/traceql/engine_metrics.go.api-response.json.gz": "f9df863c5bc82e1b9a7f3df4c98435322755222827f24dc65711ea7460d21dfc",
+    "deployment/security/tempo-all-severity-20261115-evidence/bounded-exemplar-regressions.log.gz": "8b6ce84db916d8f6848d434e61fc98fc023507a7463d01c7aa23c9e9a7d7261f",
+    "deployment/security/tempo-all-severity-20261115-evidence/prepare_source.py": "1d790f90de963e71541445579fc2953e172a8807967ab17a02f94aedadec0cd1",
+    "deployment/security/tempo-all-severity-20261115-proof.json": "fe0becca7b18ca0ee6c5a9e3bd29a982d7e6f7dbfff6751cfe832a551b47f891",
+    "deployment/security/tempo-all-severity-20261202-evidence/complete-tempo-go-context.json.gz": "8d945c8d2f1544ef9a0a34aaec41d084dca19e30f78bf675038e560b4fa78514",
+    "deployment/security/tempo-all-severity-20261202-evidence/bounded-exemplar-regressions.log.gz": "2d7737e30e73f31fe3898ea722e2c79f0167b20c8ffbf91fe1e67a7de7b09c5b",
+    "deployment/security/tempo-app1-technical-review-20261204.json": "86bb5c17774ffaa49cf3f28b090c7f50bd78681d5320c90f815f8eda1220c7de",
+    "deployment/security/tempo-all-severity-20261204-evidence/complete-tempo-go-context.json.gz": "0d57af8b0317cde22528f97bdc4b5e168da6de0047cc6a0bc51739d49acfe269",
+    "deployment/security/tempo-all-severity-20261204-evidence/bounded-exemplar-regressions.log.gz": "6608e7ee0fc6bb9ef2f665e5d322110ae27543afafc5a17ea443779659811f73",
+    "deployment/security/tempo-refresh-20261211-evidence/complete-tempo-compiled-graph.json.gz": "389150a30d248bfc4852a3c0f3269f2f7aace678f593173f869a5419affc3202",
+    "deployment/security/tempo-refresh-20261211-evidence/complete-trivy.json.gz": "e65b202cc30db86a151177687a95f863bb960dcb4adfdab2024138ce2e39479b",
+    "deployment/security/tempo-refresh-20261211-evidence/independent-attestation.json": "95daeaea4a3c66a3e5b1142bc9661be994521ccc4012f3f8b73d67983630b555",
+    "deployment/security/tempo-refresh-20261211-evidence/materials.json": "cd0d71caaaf09fe2d9283fe6af27a473101314775de8a3008d99a31b9c96bdd7",
+    "deployment/security/tempo-refresh-20261211-evidence/native-buildinfo.json": "3a76451db49598cb7bd7b64276a5ee3d04a1341a5afb8b1d653e6965c4066270",
+    "deployment/security/tempo-refresh-20261211-evidence/runtime-version.txt": "39c41196440f2c9841306085fb1da08e9690f18c88b37a8af9b988dcfc383b1b",
+    "deployment/security/tempo-all-severity-20261204-proof.json": "34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8"
+  },
+  "raw_reports_modified": false,
+  "technical_conclusion": "The independent review rechecked the three stable-backport Go AST digests, complete candidate linked graph, exact ELF and raw scan, and four fresh candidate cap and normalization regressions.",
+  "previous_review": {
+    "path": "deployment/security/tempo-all-severity-20261202-proof.json",
+    "sha256": "b016ebc1b2ffbbc2c277f4d290f075317d833d548738e117ae4474f36b0d8a82"
+  },
+  "observed_at_utc": "2026-12-04T07:33:06.700696+00:00",
+  "previous_supplement": {
+    "path": "deployment/security/tempo-all-severity-20261204-proof.json",
+    "sha256": "34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8"
+  },
+  "current_high_review_sha256": "344abe7710aefa177a3fc4220086b79417caf5efe75ac2db07bad498068a1190",
+  "production_context": {
+    "raw_sha256": "4bd451b29d441e35ef942b9504860886b58c075007989f7ee14e5b964488a691",
+    "raw_bytes": 15401236
+  }
+}

@@ -86,7 +86,7 @@
         "deployment/security/agent-native-evidence/supplement-20261107/sqlite-release-3_54_1.html": "69bf98f8cb8730c88b01414cdc4436fb3c65443dae405957b40efab9976f1e12",
         "deployment/security/agent-native-fixed-code-supplement-20261107.json": "f0960cbc117072656b5038706634e11f79281fe876f84642fa234953f25338df",
         "scripts/check_agent_native_packages.py": "f58993e9d958b39e8dad90883cd1af2ece225fcc2ee6f0f5d60ed8df92a04ac7",
-        "compose.yaml": "827b9a4bcec5ab1fe94d47dff6da902599e3c62b4123d46e256eb12f6ca1bf76",
+        "compose.yaml": "e8636e6e72eec89ee2577d1ccd7e71a20bc597b49f31f984ab222fdf94018fff",
         "frontend/Dockerfile": "bb0c1c10335026de25da0a9d5617a4cedb53b28927ac1ffd04802741ef5d0173",
         "frontend/nginx.conf": "9dfa67b7fe4d3159b2dabf772c51a82e625b3757de35ca37bd36db297c15ccb2",
         "Dockerfile": "8884e246dc45c42c8b632b49d99f3cb9ed2e601b25ef4bed06ee87fafd61693f",
@@ -172,7 +172,7 @@
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
         ".github/workflows/ci.yml": "078ba0dde6c1fe0277e7de131417408be899e2d22b2201fcad1cf5c502bdf477",
         ".github/workflows/rag-quality.yml": "51e1c64c2825fac25e1a90ca28a4722c71c01e6dca7996a9069239db1a3825fa",
-        ".github/workflows/security.yml": "8c1b3c3c774e300eeaa3923653c504573193667692b48fce18f9cc8fd33d78cf",
+        ".github/workflows/security.yml": "681617c88d283337b43737e5b8982b256e09f787935214030a849ec6dee50bb1",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
         "deployment/compose/compose.cloud.yaml": "fe7e40d52ad9a73bfea5abb85b50f87ae2036124164eec38987316b1506e8707",
         "deployment/compose/compose.verify.yaml": "28ad817012b9f3e7a6d64d6564331bc02b6890ffb93379d0d60802467189dbc8",
@@ -411,7 +411,7 @@
         "tests/test_ci_compose_build.py": "ac4a3188c47701bfd488e85fcdd2827c1a8d87fbfc82868968d1bd8960ec50bd",
         "tests/test_fs_workflow_gate.py": "c336b019d519f6d8591ac3363957318835b57218e514a8ebf58711692a3abfde",
         "scripts/build_codeql_ci_disk_review_20261114.py": "c3957cb702e9d93b1d0b276277c71d21b95266daa7bd7dab9acd4926879379a7",
-        ".gitattributes": "77616c0cfa91c718477a5206b8f20c881a288781979f8e2d12fcad3f9001dffb",
+        ".gitattributes": "066d5b097a92cd9d61adf5d7dd886f3c101f71a9de8b4263e4a7318bd836a503",
         "deployment/security/codeql-reviewed-findings-20261113-exact-image-cache.json": "1648a79bd36430717a266da278afe733711d28ec183893335d01f140cc4bdb78",
         "deployment/security/codeql-ci-disk-addendum-20261114.json": "f6bab1cb29d50ce0e664bd39960aeb7ee9c9f012fc1574f72722f871a04b7aee",
         "scripts/.gitattributes": "f7a9218293e8ad763661f4bf871725525c05760a303036345bc6bd5b63227d26",
@@ -462,7 +462,7 @@
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "f2f05f8e3d8763636f08fd563847a7ca9c83d46b264966ffd003c014c9c1634f",
+        "scripts/check_grafana_source_scan_20261121.py": "5f0e7762dd778d31556891aedbe904bfd08ee6c194929488d4f1682776de2389",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9"
       }
     }
@@ -751,5 +751,26 @@
       }
     },
     "scope": "Bind the exact source inventory for the isolated etcd tools module after updating the transitive MongoDB driver. The composed etcd runtime layers and configuration were verified byte-for-byte identical."
+  },
+  "tempo_go_20261211": {
+    "changed_bindings": {
+      "compose.yaml": {
+        "before": "827b9a4bcec5ab1fe94d47dff6da902599e3c62b4123d46e256eb12f6ca1bf76",
+        "after": "e8636e6e72eec89ee2577d1ccd7e71a20bc597b49f31f984ab222fdf94018fff"
+      },
+      "scripts/check_grafana_source_scan_20261121.py": {
+        "before": "f2f05f8e3d8763636f08fd563847a7ca9c83d46b264966ffd003c014c9c1634f",
+        "after": "5f0e7762dd778d31556891aedbe904bfd08ee6c194929488d4f1682776de2389"
+      },
+      ".github/workflows/security.yml": {
+        "before": "8c1b3c3c774e300eeaa3923653c504573193667692b48fce18f9cc8fd33d78cf",
+        "after": "681617c88d283337b43737e5b8982b256e09f787935214030a849ec6dee50bb1"
+      },
+      ".gitattributes": {
+        "before": "77616c0cfa91c718477a5206b8f20c881a288781979f8e2d12fcad3f9001dffb",
+        "after": "066d5b097a92cd9d61adf5d7dd886f3c101f71a9de8b4263e4a7318bd836a503"
+      }
+    },
+    "scope": "Bind the measured Tempo module inventory and the Compose image name for the independently reviewed Tempo rebuild. CodeQL finding identities and thresholds retain their original values."
   }
 }

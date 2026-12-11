@@ -374,7 +374,7 @@ jobs:
           SCAN_BUILD_NAME: ${{ matrix.name }}
       - uses: actions/setup-go@v6
         if: matrix.name == 'tempo'
-        with: { go-version: '1.27.3', cache: false }
+        with: { go-version: '1.27.5', cache: false }
       - name: Preserve actual Tempo ELF, native identity and runtime version for independent review
         if: matrix.name == 'tempo'
         run: >-
@@ -410,7 +410,8 @@ jobs:
       - name: Preserve complete fresh Tempo findings for exact technical review
         if: matrix.name == 'tempo'
         run: >-
-          trivy image --scanners vuln,secret --list-all-pkgs
+          trivy image --image-src docker --ignorefile /dev/null --ignore-unfixed=false
+          --scanners vuln,secret --list-all-pkgs
           --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --exit-code 0 --timeout 10m
           --format json --output application-image.json deepresearch-scan-tempo:ci
       - name: Apply only the independently reviewed exact Tempo ELF applicability fact

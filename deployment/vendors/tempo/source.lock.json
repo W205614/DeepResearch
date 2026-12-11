@@ -2,32 +2,37 @@
   "upstream": "https://github.com/grafana/tempo",
   "tag": "v2.10.10",
   "commit": "f317720e7e5191a7f282e8f7d6fe5387ae6015b4",
-  "go_version": "1.27.4",
-  "compiler_image": "golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf",
+  "go_version": "1.27.5",
+  "compiler_image": "golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968",
   "original_runtime_image": "grafana/tempo:2.10.10@sha256:12b0820f13ffa10ce956b6e9acc3b03f3cffded99109be6cc09d106fe56e5d38",
   "advisories": [
     "https://github.com/go-jose/go-jose/security/advisories/GHSA-mgcc-cww5-fp2q",
     "https://github.com/open-telemetry/opentelemetry-collector/security/advisories/GHSA-cx3c-rmcx-ff35",
-    "https://github.com/open-telemetry/opentelemetry-collector/security/advisories/GHSA-vf52-ppm4-c35w"
+    "https://github.com/open-telemetry/opentelemetry-collector/security/advisories/GHSA-vf52-ppm4-c35w",
+    "https://pkg.go.dev/vuln/GO-2026-6888",
+    "https://pkg.go.dev/vuln/GO-2026-6911"
   ],
   "security_dependencies": {
     "github.com/go-jose/go-jose/v4": "v4.1.6",
-    "golang.org/x/net": "v0.62.0",
+    "golang.org/x/net": "v0.64.0",
     "go.opentelemetry.io/collector/exporter/exporterhelper": "v0.164.0",
     "go.opentelemetry.io/collector/config/configgrpc": "v1.71.0",
     "go.opentelemetry.io/collector/config/confighttp": "v1.71.0",
-    "go.opentelemetry.io/collector/receiver/otlpreceiver": "v0.165.0"
+    "go.opentelemetry.io/collector/receiver/otlpreceiver": "v0.165.0",
+    "golang.org/x/crypto": "v0.60.0",
+    "github.com/andybalholm/brotli": "v1.2.7",
+    "github.com/mark3labs/mcp-go": "v1.5.1-0.20261109144041-2f5b9637ea84"
   },
   "locks": {
-    "go.mod": "0e844381fe4c7a0bfd51457e218ee3e6803973f9c299a3cbe49c13244473e42b",
-    "go.sum": "fc13a0160c9752621e311ac0857b46ccd9d14a5c9d8f9cdd055d9dbcb3f6c1a9",
+    "go.mod": "25a98b46c8efd2805f37b1e92fab7dd0417faef0a3b286f60a2bc1633967ab0d",
+    "go.sum": "31241e2f007d43619365b4e0cc223be7dedddf84d897aea2c1899beb8f5a1558",
     "otlp-http-metadata.patch": "7505bb17a85cf0f9b0e685a47ec5fcf23fbaa997554ec7cf03205e0b93924c81"
   },
   "runtime_boundary": "Upstream 2.10.10 runtime, user, entrypoint and storage configuration retained; only the actual Go executable is rebuilt from the locked source graph. New image scan and compatibility checks remain required.",
   "source_transport": "Official Git remote; Git-verified object graph; exact annotated tag object and peeled commit are checked before checkout.",
   "tag_object": "bbe3be0e055f387b13a3ce45ecbecb0a9c997ae2",
   "recipe_path": "deployment/docker/Dockerfile.tempo",
-  "recipe_sha256": "c77121bf7499b14df9ade8beb2cfc6da6e923f26ba4629c55058643fa37a4384",
+  "recipe_sha256": "ee340d43aa2aa555b705a8d2887cebc9a5f521b409ab8d8c3b771ac9431b95a3",
   "dependency_security_refresh_20261114": {
     "reason": "CVE-2026-128085 (go.opentelemetry.io/otel/trace, sdk, sdk/log) is fixed in v1.47.0; the otel module family was regenerated with go get against the pinned upstream source and rebuilt with go build -mod=readonly.",
     "otel": "v1.47.0",
@@ -52,5 +57,9 @@
       "go.sum": "fc13a0160c9752621e311ac0857b46ccd9d14a5c9d8f9cdd055d9dbcb3f6c1a9",
       "otlp-http-metadata.patch": "7505bb17a85cf0f9b0e685a47ec5fcf23fbaa997554ec7cf03205e0b93924c81"
     }
+  },
+  "compiler_security_refresh_20261211": {
+    "go_version": "1.27.5",
+    "scope": "Rebuild the unchanged Tempo 2.10.10 release source and existing OTLP HTTP adaptation with hardened current Go dependencies."
   }
 }

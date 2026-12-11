@@ -150,3 +150,5 @@ deployment/security/observability-contexts-20261204/*.receipt.json -text whitesp
 deployment/security/observability-contexts-20261204/contexts.json text eol=lf
 deployment/security/tempo-*-20261204.json text eol=lf
 deployment/vendors/tempo/otlp-http-metadata.patch text eol=lf -whitespace
+deployment/security/tempo-refresh-20261211-evidence/materials.json -text whitespace=cr-at-eol
+deployment/security/tempo-refresh-20261211-evidence/runtime-version.txt -text -whitespace

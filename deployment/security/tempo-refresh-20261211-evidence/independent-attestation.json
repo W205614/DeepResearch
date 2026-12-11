@@ -1,0 +1,277 @@
+{
+  "schema": "tempo-independent-fixed-source-rebuild-review-20261211-v1",
+  "review_kind": "technical_fixed_source_applicability",
+  "actor": "/root/tempo_independent_review",
+  "actor_kind": "automated_independent_agent",
+  "recorded_at": "2026-12-11T03:42:08.838235+00:00",
+  "status": "verified",
+  "decision": "FIXED_IN_EXACT_BOUND_ELF_SOURCE",
+  "facts_passed": true,
+  "risk_acceptance": false,
+  "human_risk_acceptance": false,
+  "binary_redistribution_approved": false,
+  "subject": {
+    "target": "tempo",
+    "os": "linux",
+    "architecture": "amd64",
+    "upstream_tag": "v2.10.10",
+    "upstream_tag_object": "bbe3be0e055f387b13a3ce45ecbecb0a9c997ae2",
+    "upstream_commit": "f317720e7e5191a7f282e8f7d6fe5387ae6015b4",
+    "image_engine_id": "sha256:23d0506ba279a0c3708dfcd915507fcbdcac3634a46d8589e1dcfc6055b983c1",
+    "portable_config_digest": "sha256:26bb1a2a77aea81008ae9b5029ab2e93d3e2ee57c4f5ffc9934548c66998e736",
+    "elf_sha256": "c2ec4e56bd13aed62ce1647f8214be2d085c550e750527ba6aef2b4c1b83e25b",
+    "elf_bytes": 107372704,
+    "native_buildinfo_sha256": "3a76451db49598cb7bd7b64276a5ee3d04a1341a5afb8b1d653e6965c4066270",
+    "native_text_body_sha256": "40e0139aacd29152d3f38ebcf87910c80932a8d737bd7371a7dda269d45d51b8",
+    "runtime_version_sha256": "39c41196440f2c9841306085fb1da08e9690f18c88b37a8af9b988dcfc383b1b",
+    "main_module_version": "v0.0.0-20261021135948-f317720e7e51+dirty",
+    "go_version": "go1.27.5",
+    "native_dependency_count": 396,
+    "raw_image_scan_go_package_count": 398,
+    "diff_ids": [
+      "sha256:a33ba213ad26a605d904a741f67154f3904c74a43182c872c35f36b10fa005e0",
+      "sha256:8fa10c0194df9b7c054c90dbe482585f768a54428fc90a5b78a0066a123b1bba",
+      "sha256:4840c7c54023c867f19564429c89ddae4e9589c83dce82492183a7e9f7dab1fa",
+      "sha256:114dde0fefebbca13165d0da9c500a66190e497a82a53dcaabc3172d630be1e9",
+      "sha256:4d049f83d9cf21d1f5cc0e11deaf36df02790d0e60c1a3829538fb4b61685368",
+      "sha256:af5aa97ebe6ce1604747ec1e21af7136ded391bcabe4acef882e718a87c86bcc",
+      "sha256:6f1cdceb6a3146f0ccb986521156bef8a422cdbb0863396f7f751f575ba308f4",
+      "sha256:bd3cdfae1d3fdd83a2231d608969b38b82349777c2fff9a7c12d54f8ac5c9b38",
+      "sha256:4cde6b0bb6f50a5f255eef7b2a42162c661cf776b803225dcac9a659e396bb6b",
+      "sha256:1a73b54f556b477f0a8b939d13c504a3b4f4db71f7a09c63afbc10acb3de5849",
+      "sha256:6e7fbcf090d09b73a4aa85f9dce690d0ace73877c150b7c56955487b6e7a822a",
+      "sha256:33b37ab0b0901175c2699d81c10b0c887f0dff944de74763cca00c155904d6fb",
+      "sha256:19711cfbc968b92edd5a633304798ebb693351c3864c5a27fa171d04532b3431",
+      "sha256:ef2d3cc7ec7d8cac55d23fe68d10dba21a0366b61896f088823466f632d557a0",
+      "sha256:4fb22fd46c9b5d0e4d1b7cb2a84b47a18103da956330c20ebd74e1cefdd5b74b",
+      "sha256:edc6889ddf8eb5f3791085ff88086ec2d4eb82c278ca9ad4ef221b274512b11e",
+      "sha256:890a4e9e1cde636aeef739751e4125896b6535a9171dbd5d9ba759328d08f2f3",
+      "sha256:2ba8925eeb52a47adcd32cd6e0e787c7a4d412db1f3e7310a18ade18a8ca2688",
+      "sha256:23ce4d4ecf668816f2d2ddbd11b4cef7eac6b9179ae846df9c8624171db19a9a",
+      "sha256:2bc7716bbdfc05049dc670bbc37200f84413e7ce86281905c5a3b7d42da96a4d"
+    ],
+    "input_sha256": {
+      "deployment/docker/Dockerfile.tempo": "ee340d43aa2aa555b705a8d2887cebc9a5f521b409ab8d8c3b771ac9431b95a3",
+      "deployment/vendors/tempo/go.mod": "25a98b46c8efd2805f37b1e92fab7dd0417faef0a3b286f60a2bc1633967ab0d",
+      "deployment/vendors/tempo/go.sum": "31241e2f007d43619365b4e0cc223be7dedddf84d897aea2c1899beb8f5a1558",
+      "deployment/vendors/tempo/otlp-http-metadata.patch": "7505bb17a85cf0f9b0e685a47ec5fcf23fbaa997554ec7cf03205e0b93924c81",
+      "deployment/vendors/runtime-data/prepare_tempo_overlay.py": "6b54afa5812ed743c54c2c27cda337c6c34624d0b48bfabc489fa5b47f29272d",
+      "scripts/prepare_runtime_trust.py": "18318d9913c9aa0404bd5afa80b79be31ef915e57cae7b392f3e153cf5f09c21"
+    },
+    "private_candidate_recipe_and_input_sha256": {
+      "deployment/docker/Dockerfile.tempo": "644eeb5991b25ebccc7eb3721af32c68849d5a8019610b25ba5a1f1ac94f7c07",
+      "deployment/vendors/tempo/go.mod": "25a98b46c8efd2805f37b1e92fab7dd0417faef0a3b286f60a2bc1633967ab0d",
+      "deployment/vendors/tempo/go.sum": "31241e2f007d43619365b4e0cc223be7dedddf84d897aea2c1899beb8f5a1558",
+      "deployment/vendors/tempo/otlp-http-metadata.patch": "7505bb17a85cf0f9b0e685a47ec5fcf23fbaa997554ec7cf03205e0b93924c81",
+      "deployment/vendors/runtime-data/prepare_tempo_overlay.py": "6b54afa5812ed743c54c2c27cda337c6c34624d0b48bfabc489fa5b47f29272d",
+      "scripts/prepare_runtime_trust.py": "18318d9913c9aa0404bd5afa80b79be31ef915e57cae7b392f3e153cf5f09c21"
+    }
+  },
+  "original_exact_reviews": {
+    "HIGH": {
+      "path": "deployment/security/tempo-app1-technical-review-20261204.json",
+      "sha256": "86bb5c17774ffaa49cf3f28b090c7f50bd78681d5320c90f815f8eda1220c7de"
+    },
+    "MEDIUM": {
+      "path": "deployment/security/tempo-all-severity-20261204-proof.json",
+      "sha256": "34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8"
+    }
+  },
+  "reviewed_finding_tuples": [
+    {
+      "id": "CVE-2026-28377",
+      "target": "tempo",
+      "package": "github.com/grafana/tempo",
+      "version": "v0.0.0-20261021135948-f317720e7e51+dirty",
+      "severity": "HIGH",
+      "fixed_version": "2.10.3"
+    },
+    {
+      "id": "CVE-2026-27878",
+      "target": "tempo",
+      "package": "github.com/grafana/tempo",
+      "version": "v0.0.0-20261021135948-f317720e7e51+dirty",
+      "severity": "MEDIUM",
+      "fixed_version": "1.5.1-0.20260303204923-b13f74291d48"
+    }
+  ],
+  "publisher_backports": {
+    "CVE-2026-28377": {
+      "stable_backport": "4aeafc237b8d9a8d62e45735131e8a89eb741a00",
+      "compare_ahead": 82,
+      "compare_behind": 0,
+      "raw_compare_archive_sha256": "7767c2c4624a692e7a147a35bc624fe86c5b78800b476251defd0189f8633bd4"
+    },
+    "CVE-2026-27878": {
+      "stable_backport": "b481ae9693f99785691197915066e6306950fa09",
+      "compare_ahead": 85,
+      "compare_behind": 0,
+      "raw_compare_archive_sha256": "c6b8bf1cb7f43f93277754e6dddd8973a0a3ec6aa0c3597f524e97f4026ffbe5"
+    }
+  },
+  "verified_source_content": {
+    "tempo/tempodb/backend/s3/config.go": {
+      "git_blob": "10fc342fb76cf270d8a1c1553d98d88c6aa3c1ac",
+      "sha256": "203ca5f57ebc06acd152415c533657c9a7f07ba998afd861a2c401dd52f6edb6"
+    },
+    "tempo/tempodb/backend/s3/s3.go": {
+      "git_blob": "6cdd8452b3688cd06e020cdaae73fc0ffae5c6f4",
+      "sha256": "0ca7936c828cef70a0a92420166cd599185177028e2d93cd834b5c9e7e40353d"
+    },
+    "tempo/tempodb/backend/s3/config_test.go": {
+      "git_blob": "b4ce7a3192663836c9ecfa8fc2abb9a230539381",
+      "sha256": "01c9334179b28a38edfb003874097910323fe2bd34e3567cb2818bbe7e2c06ea"
+    },
+    "tempo/cmd/tempo/main.go": {
+      "git_blob": "08528fc893060f0c5fd2571bafadc98943df6f90",
+      "sha256": "29a29466bb247ad93f5cdb44220de4cea0fd5e237de3b7b6a0da55f5e21e8861"
+    },
+    "tempo/VERSION": {
+      "git_blob": "9fdd305a8e42b541f40158f395ee7a129814b92a",
+      "sha256": "008a7b9d408847c72db88e45a791e0270d81f74bf58995daa3340fec13d91a7d"
+    },
+    "tempo/modules/frontend/metrics_query_range_handler.go": {
+      "git_blob": "839b0d11828a8c8050033cdc77571d6d85439aa6",
+      "sha256": "3948205392801862f56a213aa718efa03d2b7e2a1bcd1a84fd75c1b86ae4cff8"
+    },
+    "tempo/modules/frontend/metrics_query_range_sharder.go": {
+      "git_blob": "26b3f164e26733fe82b99f8e39ca91387563a81b",
+      "sha256": "c5f22a54d4d9de00d6934e37b0ce40e802a17ceb4bf1b528ed75012bff4aacca"
+    },
+    "tempo/pkg/traceql/engine_metrics.go": {
+      "git_blob": "0c921efda92354cb09c29e916021093a12516f39",
+      "sha256": "6fd13d4ab3f4b1bb51ce7b11bbe36227930a16feb72dae3f05ba391e96af0b99"
+    },
+    "dskit/flagext/secret.go": {
+      "git_blob": "80a3e87972daf9d28e1af2b569446e4dfa0b9be3",
+      "sha256": "5c432e12158e56871e2de116a4541897ee94f3b45773ac46196bfbc4f314e9a2"
+    }
+  },
+  "medium_fixed_complete_source_asts": {
+    "modules/frontend/metrics_query_range_handler.go": {
+      "raw": "6cbba03fc34c06b2448c2f7a68d783d1f5d26aa3e6bf7d8aafa9f95ae94833ee",
+      "stripped": "58403cb4f1ed048994a6a53e584d9375225db8bb099c416a461d619542b75f00"
+    },
+    "modules/frontend/metrics_query_range_sharder.go": {
+      "raw": "ed669144c285db2867a25c2ba98b445d4fea88435e85c8c3d3ff56d8cc7af432",
+      "stripped": "ba4c07cec930c76bf96b420f23de3deb04c17ea7fb6e434e7086f63f628310ab"
+    },
+    "pkg/traceql/engine_metrics.go": {
+      "raw": "93e0300e1e8d5d7569d30148471de2d4464a99de72c32b5f3d3a97ff93c49ea7",
+      "stripped": "f07dd7b784a7f419f3131a2c8a32515048be9de901e272f4d881024208a5ecc8"
+    }
+  },
+  "compiled_files_context": {
+    "command": [
+      "go",
+      "list",
+      "-p=2",
+      "-mod=readonly",
+      "-deps",
+      "-json",
+      "-compiled",
+      "./cmd/tempo"
+    ],
+    "raw_sha256": "39f018e32fe391f782047043388bd545d709f1a0e4d74123a090b888be2059b4",
+    "raw_bytes": 15639833,
+    "package_count": 2097,
+    "capture_native_text_body_matched_image_extraction": true,
+    "closure_matched_actual_elf": true,
+    "fixed_applicable_source_files_observed_compiled": true
+  },
+  "fresh_unfiltered_scan": {
+    "scanner_version": "0.75.0",
+    "sha256": "f74a2587ed2756fa42c42de45b75f7237a2029c45fe48d3a0f11a85cfabc1254",
+    "created_at": "2026-12-11T03:40:42.133279562Z",
+    "database_build": "2026-12-11T01:20:18.653126441Z",
+    "os_unresolved_rows": 0,
+    "unresolved_go_rows": 0,
+    "technical_fixed_source_rows": 2,
+    "secret_rows": 0
+  },
+  "ordinary_integration_smoke": {
+    "sha256": "a325ed6dc29f19cedb3e06a3dbd88681dcce9fd16b2dcdc21a6b301dac563880",
+    "image_id": "sha256:23d0506ba279a0c3708dfcd915507fcbdcac3634a46d8589e1dcfc6055b983c1",
+    "normal_config_verified": true,
+    "isolated_readiness_http": 200,
+    "otlp_ingest_http": 200,
+    "trace_query_http": 200,
+    "synthetic_span_round_trip": true,
+    "config_sha256": "5e3300b31267d1311cc07ce048f4cc73bc83e3900c0b5ea9c715bad8fe49d5b1",
+    "storage": "ephemeral tmpfs",
+    "ports": "dynamically allocated loopback only"
+  },
+  "scope_note": "Exact technical dispositions for the two publisher-fixed Tempo v2.10.10 rows. Independently matched the actual extracted native closure and Go and Trivy results to the exact image and both raw source graphs, verified publisher source/ancestry and previously fixed ASTs, and observed the project config and one fresh standard OTLP trace round trip. The two additional canonical Go findings on the previous candidate are absent after exact Brotli and MCP module upgrades. This review does not approve OCI redistribution or the later Tempo v2.10.11 source changes.",
+  "elf_sha256": "c2ec4e56bd13aed62ce1647f8214be2d085c550e750527ba6aef2b4c1b83e25b",
+  "scope": {
+    "subject": "only exact Linux amd64 Go 1.27.5 Tempo candidate",
+    "reviewed_tuple_count": 2,
+    "CVE_ids": [
+      "CVE-2026-28377",
+      "CVE-2026-27878"
+    ],
+    "image_id": "sha256:23d0506ba279a0c3708dfcd915507fcbdcac3634a46d8589e1dcfc6055b983c1",
+    "portable_config_digest": "sha256:26bb1a2a77aea81008ae9b5029ab2e93d3e2ee57c4f5ffc9934548c66998e736"
+  },
+  "tests": {
+    "actual_image_elf_matches_exact_source_graph_build": true,
+    "publisher_source_checks": true,
+    "fresh_trivy_all_severities": true,
+    "canonical_go_binary_symbol_scan": true,
+    "isolated_project_configuration_and_standard_otlp_trace": true,
+    "s3_redaction_unit_benign_regression_sha256": "0168ec4e7de1d816410ef9647f62b621021346c5d53c2a1d9f344d3a0ba65c40"
+  },
+  "canonical_go_binary_scan": {
+    "scanner_version": "v1.11.0",
+    "database_modified": "2026-12-10T21:46:02Z",
+    "report_sha256": "ed5d7493426348cbdc28a64edf2c38d9281a46fa7af2cc71adb574a5da693d39",
+    "raw_ids": [
+      "GO-2026-5359",
+      "GO-2026-6325"
+    ],
+    "fixed_source_equivalences": {
+      "GO-2026-5359": "CVE-2026-28377",
+      "GO-2026-6325": "CVE-2026-27878"
+    }
+  },
+  "fixed_transitive_module_inputs": {
+    "mcp_go_resolved_publisher_commit": "2f5b9637ea843f918889293b8d08d600e13b18e2",
+    "modules": {
+      "github.com/mark3labs/mcp-go": {
+        "Version": "v1.5.1-0.20261109144041-2f5b9637ea84",
+        "Sum": "h1:clUdauIi/4yQ1L7Aeurr+tDf4xzS8wmcIYZJv0UJSJU=",
+        "GoModSum": "h1:6L8eBboqlAMnYrvl8rpbUeV2qE/SJh52aVGrXIomVb0=",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/mark3labs/mcp-go",
+          "Hash": "2f5b9637ea843f918889293b8d08d600e13b18e2"
+        }
+      },
+      "github.com/andybalholm/brotli": {
+        "Version": "v1.2.7",
+        "Sum": "h1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A=",
+        "GoModSum": "h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=",
+        "Origin": {
+          "VCS": "git",
+          "URL": "https://github.com/andybalholm/brotli",
+          "Hash": "33c2a9884269798192b5ecf171288f98939dbe42",
+          "Ref": "refs/tags/v1.2.7"
+        }
+      }
+    }
+  },
+  "ordinary_source_context": {
+    "command": [
+      "go",
+      "list",
+      "-deps",
+      "-json",
+      "-mod=readonly",
+      "-buildvcs=false",
+      "./cmd/tempo"
+    ],
+    "raw_bytes": 15401236,
+    "raw_sha256": "4bd451b29d441e35ef942b9504860886b58c075007989f7ee14e5b964488a691",
+    "package_count": 2097
+  }
+}

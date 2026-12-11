@@ -60,6 +60,12 @@
       "graph_sha256": "4f44a07e8e2a1d6f52b113a765ef821935dfac2bf16c531c429dd3499a1e31a4",
       "receipt": "deployment/security/go-runtime-contexts-20261210/loki.receipt.json",
       "receipt_sha256": "493577d8061abab95bd88dd3a54cc51ae8cd311f9dcd6874fb656e33969f9907"
+    },
+    "tempo": {
+      "graph": "deployment/security/go-runtime-contexts-20261210/tempo.json.gz",
+      "graph_sha256": "1d49f5054bb12a976e7f1a21ba0af889ab0ab1a27fbe49f435f0127a58aaa1a6",
+      "receipt": "deployment/security/go-runtime-contexts-20261210/tempo.receipt.json",
+      "receipt_sha256": "aa0f51f1906e5933fa798862172f9b3a4857e4f61e3419bd80dcccc62c251105"
     }
   }
 }
