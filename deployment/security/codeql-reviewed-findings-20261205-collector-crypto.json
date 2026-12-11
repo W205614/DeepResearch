@@ -462,7 +462,7 @@
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "5343a3e474ffc14d1c682df0818b46c351394084f7b9e2ecb09b68b346ab6fa3",
+        "scripts/check_grafana_source_scan_20261121.py": "818fdd5675eee2261c2c26dbb59fd92e6cff81f6b66bbcca31ee6f8dbc234e50",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9"
       }
     }
@@ -809,5 +809,14 @@
       }
     },
     "scope": "Bind the Grafana 13.2.8 source profile selection, build workflows, full-report gate and measured source locks. Existing CodeQL finding identities and thresholds retain their values."
+  },
+  "milvus_go_and_grafana_retained_source_20261211": {
+    "changed_bindings": {
+      "scripts/check_grafana_source_scan_20261121.py": {
+        "before": "5343a3e474ffc14d1c682df0818b46c351394084f7b9e2ecb09b68b346ab6fa3",
+        "after": "818fdd5675eee2261c2c26dbb59fd92e6cff81f6b66bbcca31ee6f8dbc234e50"
+      }
+    },
+    "scope": "Refresh Milvus Go build inputs and bind original source results and reviewed retained Grafana inputs to the current source profile. Original CodeQL finding identities and thresholds retain their values."
   }
 }

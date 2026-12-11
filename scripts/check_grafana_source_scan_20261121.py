@@ -18,6 +18,7 @@ from scripts import check_grafana_source_build_20261114 as current  # noqa: E402
 from scripts.retained_source_review_20261112 import snapshot  # noqa: E402
 from scripts import go_lock_upgrade_20261122 as lock_upgrade  # noqa: E402
 from scripts import check_grafana_20261211 as grafana_refresh  # noqa: E402
+from scripts.milvus_go_source_20261211 import load_review as load_milvus_source_review  # noqa: E402
 
 
 from scripts.source_dependency_migration_20261115 import (  # noqa: E402
@@ -42,6 +43,17 @@ SOURCE_ONLY_FINDINGS = {
        ('minio_silo', 'minio_mcli') for identifier, severity in (
            ('CVE-2026-58208', 'MEDIUM'), ('CVE-2026-58209', 'MEDIUM'), ('CVE-2026-58210', 'HIGH'),
            ('CVE-2026-58213', 'HIGH'), ('CVE-2026-58214', 'MEDIUM'), ('CVE-2026-58254', 'MEDIUM'))},
+    ('CVE-2026-2303', 'deployment/vendors/etcd/modules/tools/mod/go.mod',
+     'go.mongodb.org/mongo-driver', 'v1.5.4', 'MEDIUM'): (),
+    **{('GO-2026-5932', path, 'golang.org/x/crypto', 'v0.58.0', 'UNKNOWN'): (component,)
+       for path, component in (
+           ('deployment/vendors/alertmanager/go.mod', 'alertmanager'),
+           ('deployment/vendors/prometheus/go.mod', 'prometheus'),
+           ('scripts/storage-bootstrap/go.mod', 'storage-bootstrap'),
+           *((f'deployment/vendors/etcd/modules/{module}', component) for module, component in (
+               ('go.mod', 'etcd'), ('tests/go.mod', 'etcd'), ('server/go.mod', 'etcd'),
+               ('etcdctl/go.mod', 'etcdctl'), ('etcdutl/go.mod', 'etcdutl'))),
+       )},
 }
 
 
@@ -183,14 +195,21 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
                         'The retained Grafana OpenFGA lock changed: ' + archived_path)
     openfga_rows = [{'id': 'CVE-2026-137181', 'target': path, 'package': 'github.com/openfga/openfga',
                      'version': 'v1.18.3', 'severity': 'HIGH'} for path in OPENFGA_RETAINED_LOCKS]
-    refreshed_grafana = grafana_refresh.load_proof(root)['source_scan']
+    grafana_proof = grafana_refresh.load_proof(root)
+    refreshed_grafana = grafana_proof['source_scan']
+    retained_grafana_inputs = grafana_refresh.retained_source_findings(grafana_proof, root)
+    milvus = load_milvus_source_review(root)
+    milvus_targets = milvus['target_inventory_sha256'].keys()
+    current.require(milvus_targets <= inventories.keys(), 'Milvus source target coverage differs')
+    inventories.update(milvus['target_inventory_sha256'])
     current.require(not (inventories.keys() & refreshed_grafana['target_inventory_sha256'].keys()),
                     'Refreshed Grafana must have its own immutable lock paths')
     expected = {**review, 'scan_targets': sorted(review['scan_targets'] + refreshed_grafana['scan_targets']),
                 'target_inventory_sha256': inventories | refreshed_grafana['target_inventory_sha256'],
                 'findings': [row for row in review['findings']
-                             if prior_build.finding_key(row) not in SOURCE_ONLY_FINDINGS]
-                + openfga_rows + refreshed_grafana['findings']}
+                             if prior_build.finding_key(row) not in SOURCE_ONLY_FINDINGS
+                             and row['target'] not in milvus_targets]
+                + openfga_rows + refreshed_grafana['findings'] + retained_grafana_inputs}
     verify_observed(observed, expected)
     from scripts.check_go_runtime_20261115 import load_observability_context
 
@@ -226,8 +245,10 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     compiled = prior.verify_compiled(historical_root, historical)
     legacy = historical['expected']['source_scan']
     retained_keys = set(map(prior_build.finding_key, legacy['reviewed_findings']))
+    refreshed_milvus_keys = {prior_build.finding_key(row) for row in legacy['reviewed_findings']
+                             if row['target'] in milvus_targets}
     actual_keys = set(map(prior_build.finding_key, observed['findings']))
-    current.require(retained_keys - SOURCE_ONLY_FINDINGS.keys() <= actual_keys,
+    current.require(retained_keys - SOURCE_ONLY_FINDINGS.keys() - refreshed_milvus_keys <= actual_keys,
                     'An original reviewed finding disappeared or changed without a verified source update')
     retained = {'scan_targets': legacy['scan_targets'],
                 'target_inventory_sha256': legacy['target_inventory_sha256'],
@@ -239,7 +260,7 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     new = [row for row in observed['findings'] if prior_build.finding_key(row) not in retained_keys]
     minio_rows = [row for row in new if row['target'] == MINIO_TARGET]
     new = [row for row in new if row['target'] != MINIO_TARGET and row not in openfga_rows
-           and row not in refreshed_grafana['findings']]
+           and row not in refreshed_grafana['findings'] and row not in retained_grafana_inputs]
     current.require(new == review['additional_historical_otel_findings'] and not minio_rows,
                     'Additional source findings exceed the exact reviewed migration scope')
     profile = current.load_profile(root)
@@ -268,6 +289,8 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
             'additional_historical_otel_findings': new, 'retained_openfga_findings': openfga_rows,
             'current_retained_proofs': current_proofs,
             'new_grafana_source_findings': refreshed_grafana['findings'],
+            'retained_grafana_source_findings': retained_grafana_inputs,
+            'refreshed_milvus_source_targets': sorted(milvus_targets),
             'additional_minio_findings': minio_rows,
             'upgraded_source_dependency_alerts_absent': list(SOURCE_ONLY_FINDINGS),
             'raw_report_modified': False, 'historical_compilation_is_current': False,

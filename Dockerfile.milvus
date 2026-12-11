@@ -1,4 +1,4 @@
-FROM golang:1.26.11-bookworm@sha256:79ecd0a7157c7a4cf3b281ced8465350591bf54fedab540e75374a003e1fde7e AS go
+FROM golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS go
 FROM milvusdb/milvus@sha256:812cb91ad04e847e5ebb4d19593c69f2e207593073063ede0fd604bbba5fddf1 AS runtime-base
 FROM runtime-base AS build
 USER root
@@ -20,7 +20,10 @@ RUN echo '62ea686155db8df34ffa57c119de00968a3773decccfaab2c359bc8893094769  inte
  && patch --batch --forward --fuzz=0 -p1 < /tmp/internal-tls-fail-closed.patch \
  && echo '3d26515e2d0a70e362922bcd5be3c913a4ac15480f4c486954a5c013b271bb6e  internal/distributed/utils/util.go' | sha256sum -c -
 COPY deployment/vendors/milvus/modules/ /source/
-RUN --mount=type=cache,target=/go/pkg/mod,id=dr-vendor-go-mod-20261026 --mount=type=cache,target=/root/.cache/go-build,id=dr-vendor-go-build-20261026 go build -p=2 -mod=readonly -buildvcs=false -buildmode=c-shared -o /out/libmilvus-planparser.so ./internal/parser/planparserv2/cwrapper
+RUN --mount=type=cache,target=/go/pkg/mod,id=dr-vendor-go-mod-20261026 --mount=type=cache,target=/root/.cache/go-build,id=dr-vendor-go-build-20261026 go build -p=2 -mod=readonly -buildvcs=false -buildmode=c-shared -o /out/libmilvus-planparser.so ./internal/parser/planparserv2/cwrapper \
+    && mkdir -p /out/go-context \
+    && go list -mod=readonly -buildvcs=false -deps -json ./internal/parser/planparserv2/cwrapper > /out/go-context/milvus_parser.json \
+    && gzip -n /out/go-context/milvus_parser.json
 COPY deployment/vendors/milvus/headers.tar.gz /tmp/headers-main-complete.tar.gz
 RUN echo 'b51ebe38edc6645968a0ecd9bda35a29222b08e6f008c40d96e05085cfc19a3a  /tmp/headers-main-complete.tar.gz' | sha256sum -c - && mkdir -p /source/c-api-headers /source/pkgconfig && tar -xzf /tmp/headers-main-complete.tar.gz -C /source/c-api-headers \
  && printf 'Name: milvus_core\nDescription: unchanged3.0.3 runtime C ABI\nVersion:3.0.3\nLibs: -L/milvus/lib -lmilvus_core\nCflags: -I/source/c-api-headers\n' > /source/pkgconfig/milvus_core.pc \
@@ -31,7 +34,11 @@ COPY deployment/vendors/milvus/rdkafka_mock.h /source/c-api-headers/librdkafka/r
 RUN echo '2d4d52168b669257fbe936554af6af543fa0fa4f2cccc5a201a2c7d301dad500  /source/c-api-headers/librdkafka/rdkafka_mock.h' | sha256sum -c -
 ENV PKG_CONFIG_PATH=/source/pkgconfig LIBRARY_PATH=/milvus/lib LD_LIBRARY_PATH=/milvus/lib
 RUN --mount=type=cache,target=/go/pkg/mod,id=dr-vendor-go-mod-20261026 --mount=type=cache,target=/root/.cache/go-build,id=dr-vendor-go-build-20261026 go test -v -p=2 -mod=readonly -tags=dynamic,sonic,with_jemalloc,bytedance_tango -ldflags='-checklinkname=0 -r /milvus/lib' ./internal/distributed/utils -run '^TestInternalTLSCredentials' -count=1
-RUN --mount=type=cache,target=/go/pkg/mod,id=dr-vendor-go-mod-20261026 --mount=type=cache,target=/root/.cache/go-build,id=dr-vendor-go-build-20261026 go build -p=2 -mod=readonly -buildvcs=false -pgo=/source/configs/pgo/default.pgo -tags=dynamic,sonic,with_jemalloc,bytedance_tango -ldflags='-checklinkname=0 -r /milvus/lib -X github.com/milvus-io/milvus/cmd/milvus.GitCommit=328df0cd2f323c2d3c50cef91bfc9f2c412bcb09-security-rebuild -X github.com/milvus-io/milvus/cmd/milvus.GoVersion=go1.26.11 -X github.com/milvus-io/milvus/cmd/milvus.MilvusVersion=3.0.3' -o /out/milvus ./cmd/main.go
+RUN --mount=type=cache,target=/go/pkg/mod,id=dr-vendor-go-mod-20261026 --mount=type=cache,target=/root/.cache/go-build,id=dr-vendor-go-build-20261026 go build -p=2 -mod=readonly -buildvcs=false -pgo=/source/configs/pgo/default.pgo -tags=dynamic,sonic,with_jemalloc,bytedance_tango -ldflags='-checklinkname=0 -r /milvus/lib -X github.com/milvus-io/milvus/cmd/milvus.GitCommit=328df0cd2f323c2d3c50cef91bfc9f2c412bcb09-security-rebuild -X github.com/milvus-io/milvus/cmd/milvus.GoVersion=go1.26.12 -X github.com/milvus-io/milvus/cmd/milvus.MilvusVersion=3.0.3' -o /out/milvus ./cmd/main.go \
+    && go list -mod=readonly -buildvcs=false -deps -json -tags=dynamic,sonic,with_jemalloc,bytedance_tango ./cmd/main.go > /out/go-context/milvus_main.json \
+    && gzip -n /out/go-context/milvus_main.json \
+    && sha256sum client/go.mod client/go.sum examples/telemetry_demo/go.mod examples/telemetry_demo/go.sum examples/telemetry_e2e_test/go.mod examples/telemetry_e2e_test/go.sum go.mod go.sum pkg/go.mod pkg/go.sum tests/go_client/go.mod tests/go_client/go.sum > /out/go-context/source-locks.sha256 \
+    && (cd /out && sha256sum milvus libmilvus-planparser.so go-context/milvus_main.json.gz go-context/milvus_parser.json.gz > go-context/payload.sha256)
 # Keep the 2.6.1 C ABI while replacing its vulnerable embedded Cyrus plugin
 # with the system SASL core; the system DIGEST-MD5 plugin is absent.
 FROM build AS rdkafka-build
@@ -115,6 +122,7 @@ COPY --chmod=0644 deployment/vendors/milvus/rdkafka-20261115/librdkafka-v2.6.1.t
     deployment/vendors/milvus/rdkafka-20261115/commit.api-response.json \
     /usr/share/deepresearch/milvus-rdkafka/
 RUN chmod 0755 /usr/share/deepresearch /usr/share/deepresearch/milvus-rdkafka
+COPY --from=build /out/go-context/ /milvus/go-context/
 ENV PATH=/milvus/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     LD_LIBRARY_PATH=/milvus/lib::/usr/lib \
     LD_PRELOAD=:/milvus/lib/libjemalloc.so \

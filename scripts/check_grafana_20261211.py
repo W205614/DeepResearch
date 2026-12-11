@@ -29,6 +29,22 @@ def load_proof(root=ROOT):
     return proof
 
 
+def retained_source_findings(proof, root=ROOT):
+    retained = proof['retained_source_inputs']
+    paths = {row['target'] for row in retained['findings']}
+    checksums = {path.removesuffix('go.mod') + 'go.sum' for path in paths}
+    require(paths.isdisjoint(proof['source_scan']['target_inventory_sha256'])
+            and paths | checksums == retained['lock_sha256'].keys(),
+            'Grafana retained input coverage overlaps the rebuilt locks')
+    for name, digest in retained['lock_sha256'].items():
+        require(scans.digest(root / name) == digest, 'Grafana retained source input changed: ' + name)
+    require(all((row['id'], row['package']) in {
+        ('CVE-2026-97044', 'golang.org/x/net'), ('CVE-2026-97047', 'golang.org/x/net'),
+        ('CVE-2026-116591', 'github.com/klauspost/compress'),
+    } for row in retained['findings']), 'An unreviewed retained Grafana finding changed')
+    return retained['findings']
+
+
 def verify_payload(path, proof):
     with tarfile.open(path) as image:
         for name, expected in {**proof['native_sha256'], 'bin/busybox': proof['busybox_sha256']}.items():
@@ -46,6 +62,7 @@ def verify_payload(path, proof):
     require(native['GoVersion'] == 'go1.27.5'
             and versions.get('golang.org/x/net') == 'v0.64.0'
             and versions.get('golang.org/x/crypto') == 'v0.60.0'
+            and versions.get('github.com/klauspost/compress') == 'v1.20.3'
             and versions.get('github.com/openfga/openfga') == 'v1.23.0',
             'Grafana compiler or required fixed library differs')
     packages = scans.common.decode_graph(graph)

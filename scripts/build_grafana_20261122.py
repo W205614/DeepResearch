@@ -59,7 +59,7 @@ EMPTY_LAYER = 'sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ac
 def fetch_module(context, item):
     module, version = item
     path = context / module / '@v'
-    path.mkdir(parents=True)
+    path.mkdir(parents=True, exist_ok=True)
     for ext in ('.info', '.mod', '.zip'):
         name = version + ext
         url = 'https://proxy.golang.org/' + quote(module, safe='/') + '/@v/' + name

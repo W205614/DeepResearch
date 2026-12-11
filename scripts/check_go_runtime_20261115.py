@@ -19,6 +19,7 @@ from scripts.capture_go_native_20261112 import capture as capture_native  # noqa
 from scripts.grafana_source_build_facts_20261110 import capture  # noqa: E402
 from scripts.go_stdlib_rebuild_20261112 import TOOLCHAIN, require, verify_trivy_source  # noqa: E402
 from scripts.check_image_secrets import assess as assess_secrets  # noqa: E402
+from scripts import milvus_go_source_20261211 as milvus_go  # noqa: E402
 from scripts import check_grafana_source_build_20261110 as shared  # noqa: E402
 
 TARGETS = {
@@ -77,6 +78,8 @@ def verify_graph(native, receipt, packages):
     require(native['GoVersion'] in receipt['compiler'].split(), 'Native compiler differs from source graph')
     expected_version = REFRESHED_COMPILERS.get(receipt.get('profile'),
         'go1.26.11' if native['GoVersion'].startswith('go1.26.') else 'go1.27.4')
+    if receipt.get('collector') == 'milvus-current-image':
+        expected_version = milvus_go.COMPILER
     require(native['GoVersion'] == expected_version, 'Actual Go runtime still uses the affected standard library')
     tags = [arg.split('=', 1)[1] for arg in receipt['command'] if arg.startswith('-tags=')]
     require(settings.get('-tags', '') == (tags[0] if tags else ''), 'Actual Go build tags differ from source graph')
@@ -369,8 +372,12 @@ def run(args):
         subprocess.run(['docker', 'pull', TOOLCHAIN], check=True)
     native = capture_native(facts['image_id'], expected, out / 'native')
     graphs = {}
+    milvus_contexts = (milvus_go.image_contexts(out / 'actual-payload/rootfs.tar', expected)
+                       if args.component == 'milvus' else {})
     for target, profile in targets.items():
-        if profile in REFRESHED_COMPILERS or profile in {'otel', 'tempo', 'loki'}:
+        if profile in milvus_contexts:
+            receipt, packages = milvus_contexts[profile]
+        elif profile in REFRESHED_COMPILERS or profile in {'otel', 'tempo', 'loki'}:
             receipt, packages = load_observability_context(profile)
         else:
             receipt, packages = load_current_context(profile)

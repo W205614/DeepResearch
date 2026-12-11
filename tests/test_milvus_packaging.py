@@ -108,7 +108,8 @@ def test_final_image_copies_filtered_runtime_without_inheriting_sample_key_layer
         'COPY --from=rdkafka-build /out/rdkafka/lib/librdkafka.so.1 /milvus/lib/librdkafka.so',
         'COPY --from=rdkafka-build /out/rdkafka/lib/librdkafka.so.1 /milvus/lib/librdkafka.so.1',
     ]
-    assert len(copies) == 6
+    assert len(copies) == 7
+    assert copies[-1] == 'COPY --from=build /out/go-context/ /milvus/go-context/'
     assert shlex.split(copies[5]) == [
         'COPY', '--chmod=0644',
         *['deployment/vendors/milvus/rdkafka-20261115/' + name for name in (

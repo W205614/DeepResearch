@@ -1,7 +1,7 @@
 {
   "application": "Milvus3.0.3",
   "original_and_preferred_compiler_line": "Go1.26",
-  "compiler": "golang:1.26.11-bookworm@sha256:79ecd0a7157c7a4cf3b281ced8465350591bf54fedab540e75374a003e1fde7e (linux/amd64,Go1.26.11)",
+  "compiler": "golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff (linux/amd64,Go1.26.12)",
   "source": {
     "source.json": {
       "tag": "v3.0.3",
