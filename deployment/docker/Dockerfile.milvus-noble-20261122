@@ -73,7 +73,7 @@ RUN tar -xzf /input/zstd.tar.gz --strip-components=1 \
     && install -D -m 0644 LICENSE /out/usr/share/licenses/zstd-source/LICENSE
 
 FROM ubuntu:24.04@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a AS kerberos
-ADD --checksum=sha256:fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b https://kerberos.org/dist/krb5/1.22/krb5-1.22.3.tar.gz /tmp/krb5-1.22.3.tar.gz
+ADD --checksum=sha256:fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b https://web.mit.edu/kerberos/dist/krb5/1.22/krb5-1.22.3.tar.gz /tmp/krb5-1.22.3.tar.gz
 COPY deployment/vendors/milvus/kerberos-20261122/mit-signing-public-key.asc deployment/vendors/milvus/kerberos-20261122/krb5-1.22.3.tar.gz.asc /tmp/
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential bison flex pkg-config libssl-dev gpg gpgv \

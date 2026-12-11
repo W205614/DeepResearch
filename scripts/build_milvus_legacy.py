@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -167,10 +168,19 @@ def main():
     prepare_source(source_directory, source)
     packages = output.parent / 'packages'
     prepare_packages(packages)
+    hosted_linux = (os.environ.get('GITHUB_ACTIONS') == 'true'
+                    and os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
+                    and os.environ.get('RUNNER_OS') == 'Linux')
+    prune = [sys.executable, str(ROOT / 'scripts/ci_compose_build.py'), '--prune-only']
+    if hosted_linux:
+        subprocess.run(prune, cwd=ROOT, check=True)
     subprocess.run(['docker', 'build', '--platform', 'linux/amd64', '-f', str(output),
                     '--build-context', f'milvus-source={source_directory}',
                     '--build-context', f'milvus-legacy-packages={packages}',
                     '-t', 'deepresearch-milvus-legacy:20261122', '.'], cwd=ROOT, check=True)
+    if hosted_linux:
+        # The tagged legacy image is the only output consumed by the Noble build.
+        subprocess.run(prune, cwd=ROOT, check=True)
     build_native(output.parent / 'native-inputs', source_directory)
 
 

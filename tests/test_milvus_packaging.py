@@ -58,6 +58,36 @@ def test_legacy_source_cache_accepts_only_complete_locked_bytes(tmp_path, monkey
     assert (directory / legacy.SOURCE_ARCHIVE).read_bytes() == body and len(calls) == 1
 
 
+@pytest.mark.parametrize('runner,os_name,prunes', [
+    ('github-hosted', 'Linux', True), ('self-hosted', 'Linux', False), ('github-hosted', 'Windows', False),
+])
+def test_milvus_releases_build_cache_between_recipes_only_on_hosted_linux(tmp_path, monkeypatch,
+                                                                          runner, os_name, prunes):
+    calls = []
+    monkeypatch.setenv('GITHUB_ACTIONS', 'true')
+    monkeypatch.setenv('RUNNER_ENVIRONMENT', runner)
+    monkeypatch.setenv('RUNNER_OS', os_name)
+    monkeypatch.setattr(legacy, 'ROOT', tmp_path)
+    monkeypatch.setattr(legacy, 'snapshot_recipe', lambda source: '')
+    monkeypatch.setattr(legacy, 'prepare_source', lambda directory, source: None)
+    monkeypatch.setattr(legacy, 'prepare_packages', lambda directory: None)
+    monkeypatch.setattr(legacy, 'build_native', lambda directory, source: calls.append('native'))
+
+    def run(command, *, cwd, check):
+        assert cwd == tmp_path and check
+        if command[-1] == '--prune-only':
+            assert Path(command[-2]).name == 'ci_compose_build.py'
+            calls.append('prune')
+        else:
+            assert command[:2] == ['docker', 'build']
+            calls.append('legacy')
+
+    monkeypatch.setattr(legacy.subprocess, 'run', run)
+    legacy.main()
+
+    assert calls == (['prune', 'legacy', 'prune', 'native'] if prunes else ['legacy', 'native'])
+
+
 def test_final_image_copies_filtered_runtime_without_inheriting_sample_key_layers():
     lines = instructions()
     assert [line for line in lines if line.startswith('FROM ')][-1] == 'FROM scratch'
