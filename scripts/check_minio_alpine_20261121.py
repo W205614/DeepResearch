@@ -25,8 +25,8 @@ APK_PACKAGES = {
 }
 TRIVY_INVENTORY = {
     'os:alpine': 'ab6682fa738b117dadfe45faa270410f977e04a09d5b24a527e5a68b79ece884',
-    'usr/bin/mcli': '57d24a0efc0f3f3426ec6dba0a11e7baa97c43f319025424a152a86bcb126338',
-    'usr/bin/silo': 'badfc005bf3504a6c0beb341cabbabe30869d00e8a48f8928515d27d59cdc085',
+    'usr/bin/mcli': '5fa01988ea046ec257c087242b07de7c36a765e47b421fd1fa9d7b7c792a2bff',
+    'usr/bin/silo': '14218e735f048c5f9c1ab9c334ce1c6b2d17022d300c0d2dca9263a673fee326',
 }
 
 
@@ -40,7 +40,7 @@ def verify_graphs(archive):
             native_path = prefix + '-native.json'
             native_raw = exported.extractfile(native_path).read()
             native = json.loads(native_raw)
-            prior.common.require(native['GoVersion'] == 'go1.27.4' and
+            prior.common.require(native['GoVersion'] == 'go1.27.5' and
                                  hashlib.sha256(native_raw).hexdigest() == runtime.GO_PAYLOAD_SHA256[native_path],
                                  'MinIO native Go module closure changed')
             minio.verify_graph_native(graph, native)
@@ -89,13 +89,13 @@ def assess(args):
                          and not any(p['type'] == 'rpm' for p in sbom['artifacts']),
                          'Expected complete Alpine APK inventory differs')
     reviewed = old['reviewed_findings']
-    expected_trivy = [r for r in reviewed['Trivy'] if r['target'] in {'usr/bin/silo', 'usr/bin/mcli'}]
+    expected_trivy = [r for r in reviewed['Trivy']
+                      if r['target'] == 'usr/bin/silo' and r['id'] == 'CVE-2026-39414']
     trivy_rows, targets = prior.trivy_rows(trivy)
     prior.common.require(targets == TRIVY_INVENTORY, 'MinIO complete Trivy inventories differ')
-    expected_grype = [r for r in reviewed['Grype'] if r['type'] == 'go-module']
-    expected_grype += [{'id': 'CVE-2025-60876', 'namespace': 'nvd:cpe', 'package': p,
-                        'version': APK_PACKAGES[p], 'type': 'apk', 'severity': 'Medium',
-                        'locations': ['/lib/apk/db/installed']} for p in ('busybox', 'busybox-binsh')]
+    expected_grype = [{'id': 'CVE-2025-60876', 'namespace': 'nvd:cpe', 'package': p,
+                       'version': APK_PACKAGES[p], 'type': 'apk', 'severity': 'Medium',
+                       'locations': ['/lib/apk/db/installed']} for p in ('busybox', 'busybox-binsh')]
     grype_rows = prior.grype_rows(grype)
     for scanner, actual, expected in [('Trivy', trivy_rows, expected_trivy),
                                       ('Grype', grype_rows, expected_grype)]:

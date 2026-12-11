@@ -462,7 +462,7 @@
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "a001bf7bfee9c128b89793b965f219318c6ab309c61a901c29a2307f5f8fb8c9",
+        "scripts/check_grafana_source_scan_20261121.py": "abf81b19adfa845421027a0b43e86e729699069a87d4357f02ecb5a096bf4606",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9"
       }
     }
@@ -703,5 +703,14 @@
       }
     },
     "scope": "Compose points Prometheus to the rebuilt Go 1.27.5 image. The source review binds the measured replacement Go module inventory. The four CodeQL finding identities and existing thresholds retain their original values."
+  },
+  "minio_go_20261211": {
+    "changed_bindings": {
+      "scripts/check_grafana_source_scan_20261121.py": {
+        "before": "a001bf7bfee9c128b89793b965f219318c6ab309c61a901c29a2307f5f8fb8c9",
+        "after": "abf81b19adfa845421027a0b43e86e729699069a87d4357f02ecb5a096bf4606"
+      }
+    },
+    "scope": "The current source gate requires the exact updated MinIO module inventory and the absence of the three historical MinIO source findings at the production lock. The original CodeQL finding identities and thresholds retain their values."
   }
 }

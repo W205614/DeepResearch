@@ -10,12 +10,12 @@ PREVIOUS = '083fe5272cd0670e13d198bf5d774bfa5267248c'
 LOCKS = {
     'deployment/vendors/loki/go.mod': '0ca2c046c2ff7d75b29420c2a8c2cd87d63f257b22c6a8aa584bc3ed8620e585',
     'deployment/vendors/loki/go.sum': '275a02c13e542067cb32a2a305c3d6a10990aa456b241e18a6c4ef7ae22607bf',
-    'deployment/vendors/minio-otel-20261115/go.mod': '6d109fe3da24d6e00ef492b1635994d2fd257c115acddfa1d5a3a78593560d58',
-    'deployment/vendors/minio-otel-20261115/go.sum': '93782b93e2f24a993e757ce066fb87726b1a0c6608eb1be5b45137b6deda18f9',
+    'deployment/vendors/minio-otel-20261115/go.mod': 'f7135d5b5ff5ef26ffef46a1b0d292ca7848977e701e50e23bbd62d9c2004182',
+    'deployment/vendors/minio-otel-20261115/go.sum': 'b5107da910a2e8272f26ab0708823acc6404f5b2b1fd02f2e48f84f72b7ec8da',
 }
 SCAN_INVENTORIES = {
     'deployment/vendors/loki/go.mod': 'dea607840095a604dd26ab9f4fe2455f0c7b9eb66894bb8e0071ddd71bb044b5',
-    'deployment/vendors/minio-otel-20261115/go.mod': '44366d7d704d675e9fe375ec81509cf2301ae2c9110a756be80a293d57987794',
+    'deployment/vendors/minio-otel-20261115/go.mod': '4ffff3ca4d8b514662c58b442dfa88f9c27c70a14b4b1804677c7f2e059b9b0e',
 }
 
 

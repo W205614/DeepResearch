@@ -20,8 +20,8 @@ from scripts import go_lock_upgrade_20261122 as lock_upgrade  # noqa: E402
 
 
 from scripts.source_dependency_migration_20261115 import (  # noqa: E402
-    CONTEXTS_SHA256, MINIO_TARGET, REVIEW, REVIEW_SHA256, checked_review,
-    verify_current_proofs, verify_minio_findings, verify_observed,
+    CONTEXTS_SHA256, MINIO_FINDINGS, MINIO_TARGET, REVIEW, REVIEW_SHA256, checked_review,
+    verify_current_proofs, verify_observed,
 )
 
 
@@ -32,6 +32,7 @@ SOURCE_ONLY_FINDINGS = {
         ('loki',),
     ('GO-2026-5932', 'deployment/vendors/otel-collector/source/go.mod', 'golang.org/x/crypto', 'v0.58.0', 'UNKNOWN'):
         ('otel',),
+    **dict.fromkeys(sorted(MINIO_FINDINGS), ('minio_silo', 'minio_mcli')),
     **{(identifier, MINIO_TARGET, 'github.com/nats-io/nats-server/v2', 'v2.11.15', severity):
        ('minio_silo', 'minio_mcli') for identifier, severity in (
            ('CVE-2026-58208', 'MEDIUM'), ('CVE-2026-58209', 'MEDIUM'), ('CVE-2026-58210', 'HIGH'),
@@ -223,10 +224,8 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     new = [row for row in observed['findings'] if prior_build.finding_key(row) not in retained_keys]
     minio_rows = [row for row in new if row['target'] == MINIO_TARGET]
     new = [row for row in new if row['target'] != MINIO_TARGET and row not in openfga_rows]
-    current.require(new == review['additional_historical_otel_findings']
-                    and minio_rows == review['additional_minio_findings'],
+    current.require(new == review['additional_historical_otel_findings'] and not minio_rows,
                     'Additional source findings exceed the exact reviewed migration scope')
-    minio_proofs = verify_minio_findings(previous_root, minio_rows, review)
     profile = current.load_profile(root)
     current_proofs = verify_current_proofs(previous_root, historical, profile)
     for row in new:
@@ -252,7 +251,7 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
             'verified_all_severity_findings': len(observed['findings']),
             'additional_historical_otel_findings': new, 'retained_openfga_findings': openfga_rows,
             'current_retained_proofs': current_proofs,
-            'additional_minio_findings': minio_rows, 'current_minio_source_proofs': minio_proofs,
+            'additional_minio_findings': minio_rows,
             'upgraded_source_dependency_alerts_absent': list(SOURCE_ONLY_FINDINGS),
             'raw_report_modified': False, 'historical_compilation_is_current': False,
             'source_dependency_review': REVIEW, 'source_dependency_review_sha256': REVIEW_SHA256,
