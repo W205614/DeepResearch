@@ -462,7 +462,7 @@
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "df38a97b963e69360298f0ac532b27a4c2cc057a8b1c4d8a5d34aa7784589ca7",
+        "scripts/check_grafana_source_scan_20261121.py": "f2f05f8e3d8763636f08fd563847a7ca9c83d46b264966ffd003c014c9c1634f",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9"
       }
     }
@@ -742,5 +742,14 @@
       }
     },
     "scope": "Bind the measured source module inventories and Compose names for CVE-2026-116591 fixes. CodeQL finding identities and security thresholds retain their original values."
+  },
+  "etcd_tools_mongo_20261211": {
+    "changed_bindings": {
+      "scripts/check_grafana_source_scan_20261121.py": {
+        "before": "df38a97b963e69360298f0ac532b27a4c2cc057a8b1c4d8a5d34aa7784589ca7",
+        "after": "f2f05f8e3d8763636f08fd563847a7ca9c83d46b264966ffd003c014c9c1634f"
+      }
+    },
+    "scope": "Bind the exact source inventory for the isolated etcd tools module after updating the transitive MongoDB driver. The composed etcd runtime layers and configuration were verified byte-for-byte identical."
   }
 }

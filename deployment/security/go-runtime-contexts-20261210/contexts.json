@@ -28,19 +28,19 @@
     "etcd": {
       "receipt": "deployment/security/go-runtime-contexts-20261210/etcd.receipt.json",
       "graph": "deployment/security/go-runtime-contexts-20261210/etcd.json.gz",
-      "receipt_sha256": "00877142f1bf04a0b0809788cd65a2fa5213e14969309132a37865d51af2d1ca",
+      "receipt_sha256": "bf88d26c52e4cfa8bd12f029d0c62e90830385452df31980812fdbdfababb7c5",
       "graph_sha256": "afd833f75680eeb0189379982a6e318cc46bfbd55c0573b11245a31c3cb742b2"
     },
     "etcdctl": {
       "receipt": "deployment/security/go-runtime-contexts-20261210/etcdctl.receipt.json",
       "graph": "deployment/security/go-runtime-contexts-20261210/etcdctl.json.gz",
-      "receipt_sha256": "443aa0c57ec9cb8b4c489cfb4494f51cac707b119b7e0502ded1c737ded8dd67",
+      "receipt_sha256": "dca2d778ef20eb3c06d99039310b3f8daa59270c6f6464a4cc28843c595a8fce",
       "graph_sha256": "76cf6985756264594f9b836259abecc91ee80519cf594a3973b54cbeb92f36ff"
     },
     "etcdutl": {
       "receipt": "deployment/security/go-runtime-contexts-20261210/etcdutl.receipt.json",
       "graph": "deployment/security/go-runtime-contexts-20261210/etcdutl.json.gz",
-      "receipt_sha256": "5a86377bc34e5295c0ef821bd79ca25ca430cc530f549f108c96ce9805061fc5",
+      "receipt_sha256": "6fa9e78d9bb5a7d8d9c94b98e1a9865581c7291b5e8fa4f292dfb13f54741e95",
       "graph_sha256": "3f66884fe9b91db8cc6b90b03191dc4d6140e2314551fdef4e642dc87561698d"
     },
     "prometheus": {

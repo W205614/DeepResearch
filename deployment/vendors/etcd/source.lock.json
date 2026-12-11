@@ -30,8 +30,8 @@
     "modules/server/go.sum": "2c74b44bfc5e161564a1f1a2e38085846d152f30fa4ea2c38b861608c954f02f",
     "modules/tests/go.mod": "2867d89ce2c248a325a1e70f6772468c98573be38168a1f7dce55daeb16fc17c",
     "modules/tests/go.sum": "4b9477619652d69fe36c0f816d89428df6490e2dd4628b33a6bfc3a530f02478",
-    "modules/tools/mod/go.mod": "44777221e1da24aa5d16df18ed500501f28baa4d4802cb6ebe5fadffa59ae16e",
-    "modules/tools/mod/go.sum": "06d8cce26710c368c7339c4140bbb60ddbc07aa921dd4e2e0abf744100212abf"
+    "modules/tools/mod/go.mod": "dfd805a81575db9b30b6520a8a63f11732bc51b7cdbe1fa8554a42253d21d441",
+    "modules/tools/mod/go.sum": "361b9e8e7ac612c38d76a9b11d5f100113fed8ccf932eaa670c77e6856007cf4"
   },
   "nonruntime_module_dependency_update_20261027": {
     "basis": "Exact6bec source FS scan,30 HIGH/CRITICAL finding rows across these three independent modules; repair dependencies rather than waive source findings.",
@@ -332,5 +332,17 @@
       "modules/tests/go.mod",
       "modules/tools/mod/go.mod"
     ]
+  },
+  "tools_module_security_refresh_20261211": {
+    "advisories": [
+      "CVE-2026-2303",
+      "CVE-2026-88031"
+    ],
+    "module": "go.mongodb.org/mongo-driver@v1.17.10",
+    "published_current_runtime_layers_and_configuration_identical": true,
+    "files": {
+      "modules/tools/mod/go.mod": "dfd805a81575db9b30b6520a8a63f11732bc51b7cdbe1fa8554a42253d21d441",
+      "modules/tools/mod/go.sum": "361b9e8e7ac612c38d76a9b11d5f100113fed8ccf932eaa670c77e6856007cf4"
+    }
   }
 }

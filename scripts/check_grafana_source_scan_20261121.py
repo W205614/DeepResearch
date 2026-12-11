@@ -158,9 +158,9 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
             '1dda30bfc212e719c0418ccc97f22981a360d124f52a305ecdae03a719cb42ac',
         ),
         'deployment/vendors/etcd/modules/tools/mod/go.mod': (
-            '44777221e1da24aa5d16df18ed500501f28baa4d4802cb6ebe5fadffa59ae16e',
-            '06d8cce26710c368c7339c4140bbb60ddbc07aa921dd4e2e0abf744100212abf',
-            'f5f1b1b42214ffa77a2b3be5be9b48995e93d9d18ca857fbe79b635bca8aba3b',
+            'dfd805a81575db9b30b6520a8a63f11732bc51b7cdbe1fa8554a42253d21d441',
+            '361b9e8e7ac612c38d76a9b11d5f100113fed8ccf932eaa670c77e6856007cf4',
+            '4f5ef073b08be527b3c2538167c0a8432afd0317065d55b6fdd4c74d93c613c8',
         ),
     }
     for target, (manifest_sha, checksum_sha, inventory_sha) in updated_go_locks.items():
