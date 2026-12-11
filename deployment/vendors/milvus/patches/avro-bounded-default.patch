@@ -1,0 +1,14 @@
+--- a/internal/snapshotio/snapshot.go
++++ b/internal/snapshotio/snapshot.go
+@@ -54,6 +54,11 @@
+ 	manifestSchemaV4     avro.Schema
+ 	manifestSchemaV4Err  error
+ )
++
++func init() {
++	// Snapshot and Pulsar use the package default to decode stored Avro data.
++	avro.DefaultConfig = avro.Config{MaxMapAllocSize: 1 << 20}.Freeze()
++}
+ 
+ // ManifestSchema returns the current Avro schema for snapshot segment manifests.
+ func ManifestSchema() (avro.Schema, error) {

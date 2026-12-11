@@ -44,7 +44,7 @@ def compare_native(current, previous):
             'nonstdlib_modules_identical': True, 'source_and_build_settings_preserved': True}
 
 
-def decode_graph(raw):
+def decode_graph(raw, *, allow_cgo=False):
     def unique(pairs):
         value = {}
         for key, item in pairs:
@@ -64,7 +64,8 @@ def decode_graph(raw):
         name = row['ImportPath']
         require(name not in packages, 'Duplicate production dependency package')
         packages[name] = row
-    require(packages and all(set(row.get('Imports', [])) <= packages.keys() for row in packages.values()),
+    special = {'C'} if allow_cgo and 'runtime/cgo' in packages else set()
+    require(packages and all(set(row.get('Imports', [])) - special <= packages.keys() for row in packages.values()),
             'Production package import closure is incomplete')
     return packages
 

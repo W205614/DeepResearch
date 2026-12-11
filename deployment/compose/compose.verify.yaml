@@ -24,7 +24,7 @@ services:
     command: [silo, server, /data]
     healthcheck: {test: [CMD, silo, healthcheck, --url, 'http://localhost:9000', --timeout, 3s, live], interval: 3s, timeout: 5s, retries: 30}
   milvus:
-    image: dr-vendor-milvus:3.0.3-go1.26.11-noble-20261122
+    image: dr-vendor-milvus:3.0.3-go1.26.12-noble-20261211
     platform: linux/amd64
     build: {context: ., dockerfile: deployment/docker/Dockerfile.milvus-noble-20261122}
     command: [milvus, run, standalone]

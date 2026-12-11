@@ -77,6 +77,7 @@ deployment/vendors/python311/source-lock.json text eol=lf
 deployment/security/grafana-source2-technical-scope.json text eol=lf
 deployment/security/grafana-source2-technical-review.json -text whitespace=cr-at-eol
 deployment/vendors/milvus/patches/internal-tls-fail-closed.patch -text -whitespace
+deployment/vendors/milvus/patches/avro-bounded-default.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
 
 deployment/security/minio-openpgp2-technical-review.json -text whitespace=cr-at-eol
 

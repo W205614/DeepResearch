@@ -19,6 +19,10 @@ RUN echo '62ea686155db8df34ffa57c119de00968a3773decccfaab2c359bc8893094769  inte
  && echo 'b1d20d11c07364980f2b825cc2a3083cad19bb8a6a456fce5947f7303a6f0542  internal/distributed/utils/internal_tls_fail_closed_test.go' | sha256sum -c - \
  && patch --batch --forward --fuzz=0 -p1 < /tmp/internal-tls-fail-closed.patch \
  && echo '3d26515e2d0a70e362922bcd5be3c913a4ac15480f4c486954a5c013b271bb6e  internal/distributed/utils/util.go' | sha256sum -c -
+COPY deployment/vendors/milvus/patches/avro-bounded-default.patch /tmp/avro-bounded-default.patch
+RUN printf '%s\n' 'fc6135983776ecffb8736d5ce5036dafc5695265cbcd870e87a4c3635d27b842  internal/snapshotio/snapshot.go' '1accf46406d4b40fbff487fbecd031f4f602ec0e7e02c24fdb97a2cf3eaec01a  /tmp/avro-bounded-default.patch' | sha256sum -c - \
+    && patch --batch --forward --fuzz=0 -p1 < /tmp/avro-bounded-default.patch \
+    && echo 'ad67707177e50ccac97bcb8c8a000043797f9556212e585371e5de8507d1ec05  internal/snapshotio/snapshot.go' | sha256sum -c -
 COPY deployment/vendors/milvus/modules/ /source/
 RUN --mount=type=cache,target=/go/pkg/mod,id=dr-vendor-go-mod-20261026 --mount=type=cache,target=/root/.cache/go-build,id=dr-vendor-go-build-20261026 go build -p=2 -mod=readonly -buildvcs=false -buildmode=c-shared -o /out/libmilvus-planparser.so ./internal/parser/planparserv2/cwrapper \
     && mkdir -p /out/go-context \

@@ -79,6 +79,18 @@ def test_duplicate_graph_fields_cannot_hide_one_import_set():
         gate.decode_graph(b'{"ImportPath":"one","Imports":[],"Imports":["hidden"]}')
 
 
+def test_cgo_pseudo_import_requires_the_actual_runtime_package():
+    cgo = b'{"ImportPath":"sample","Imports":["C"]}'
+    runtime = b'{"ImportPath":"runtime/cgo","Standard":true}'
+    assert set(gate.decode_graph(cgo + runtime, allow_cgo=True)) == {'sample', 'runtime/cgo'}
+    with pytest.raises(ValueError, match='import closure'):
+        gate.decode_graph(cgo + runtime)
+    with pytest.raises(ValueError, match='import closure'):
+        gate.decode_graph(cgo, allow_cgo=True)
+    with pytest.raises(ValueError, match='import closure'):
+        gate.decode_graph(cgo.replace(b'"C"', b'"missing"') + runtime, allow_cgo=True)
+
+
 def test_advisory_fixed_version_must_remain_exact():
     advisory = json.loads((ROOT / 'deployment/security/go-stdlib-20261112-evidence/GO-2026-6859.json').read_bytes())
     assert gate.check_advisory(advisory)['fixed_version'] == 'go1.27.4'

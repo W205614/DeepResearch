@@ -8,26 +8,65 @@
     "deployment/vendors/milvus/modules/examples/telemetry_demo/go.sum": "ebdfbf3e6976087f8bfc961f17edfa09c320821fb85ab0edd99c572b77f23591",
     "deployment/vendors/milvus/modules/examples/telemetry_e2e_test/go.mod": "922a7953b933e97b4410e1e198751c912b6b11241627a8a39c3d28baac2fda0d",
     "deployment/vendors/milvus/modules/examples/telemetry_e2e_test/go.sum": "d1beb166990ff0f8e4ab9b5b9d4ea8cffe1c4a322d6beee6d4435d639821751c",
-    "deployment/vendors/milvus/modules/go.mod": "55782562d9e9deeabd7f976a8ca9aa7f47796346cbab447f41310ce859cfdbf8",
-    "deployment/vendors/milvus/modules/go.sum": "4dd645a791858f3e64ca3af8b0ddef49d5e00fe0b6a3f0f735fd92769ab4b0a5",
-    "deployment/vendors/milvus/modules/pkg/go.mod": "6704d559f92eef14c25c38d92714b4fd7c18e44de75c2b3310a3b5587ca1e6f4",
-    "deployment/vendors/milvus/modules/pkg/go.sum": "221a1bf50faf444190b3b6b60ccde0b3f0cc35680295ce63edcc0a0f98500715",
-    "deployment/vendors/milvus/modules/tests/go_client/go.mod": "72b1e995006dfc2a179af44fe71da061408e7fcc7acfb2e77611e080a2c3b37f",
-    "deployment/vendors/milvus/modules/tests/go_client/go.sum": "5cfb321a64367ce308b554af998f4e4d239024dcd1c0cfe831fe6800f2045ef0"
+    "deployment/vendors/milvus/modules/go.mod": "9fad652fa458460bdb2c2f23785bb03b94d319c09e09bff5bdd8d26ffdcbbd2e",
+    "deployment/vendors/milvus/modules/go.sum": "3e5407714245386351b82bde9d8eb76aa1857aa10a2234c47810895a90554590",
+    "deployment/vendors/milvus/modules/pkg/go.mod": "4309381e06d01d279da7306da1b8b2a3418d6e6c4123d658ae5247e36461a389",
+    "deployment/vendors/milvus/modules/pkg/go.sum": "c77031dd67ff3b24b716adaa3feb296bab25b99f1841c341fcf298a3537c05fb",
+    "deployment/vendors/milvus/modules/tests/go_client/go.mod": "219de6c85e82372fd9149e2adbb2318a1e842cd5ca5f323520ef8265ac5c8bff",
+    "deployment/vendors/milvus/modules/tests/go_client/go.sum": "7aeecbe104af055ced0a7a714b5b9d22c8f78b3abcaa705906edccdf7b4c491e"
   },
   "target_inventory_sha256": {
     "deployment/vendors/milvus/modules/client/go.mod": "b4668195e13be018d155242249c98df0a8eba8aebea4877c45fc27e61573b9cc",
     "deployment/vendors/milvus/modules/examples/telemetry_demo/go.mod": "5991e9993ed911bcef431b59016a7866414acba13e9ad989b7fd573c90a046cd",
     "deployment/vendors/milvus/modules/examples/telemetry_e2e_test/go.mod": "e4c18762770e4a848f11cf25779898e1f681a67c884a631b201dc7f9758e770c",
-    "deployment/vendors/milvus/modules/go.mod": "d1864d12dc5837a8d50a007ddc93ec9e423c9786f942127e314c952f8be56eb2",
-    "deployment/vendors/milvus/modules/pkg/go.mod": "600c5fe1bdd8172aa35fce6a9dd2e2f4ee9b0a2d2710da2ca82db06aaf0b5f79",
-    "deployment/vendors/milvus/modules/tests/go_client/go.mod": "cba9d42368f4348a0a684e6ec86bb224cf84c2a85a631c69b14dbbe77a1602ed"
+    "deployment/vendors/milvus/modules/go.mod": "0285f085845baf4384e16c0fd9767ce7931a948e2111db6e0421522eeaafd392",
+    "deployment/vendors/milvus/modules/pkg/go.mod": "188af7f2ddadc0ba3c00063542786030f6051ff72308aa47af3317424c94a404",
+    "deployment/vendors/milvus/modules/tests/go_client/go.mod": "ac1ade267854f5224e5013dceb8443df854f1dd73b0d1a2589267869b9de6efa"
   },
-  "local_trivy_raw_sha256": "8f314e775983cd265887de24ed72d8c006c270669b2f4233c8c7841016d09c59",
+  "local_trivy_raw_sha256": "d34bb11fa16047bbe59f436dd6b6569208956c70b66c1a5478c01ec082c9f03e",
   "upstream_security_advisories": [
     "https://pkg.go.dev/vuln/GO-2026-6865",
     "https://pkg.go.dev/vuln/GO-2026-7051",
-    "https://pkg.go.dev/vuln/GO-2026-5932"
+    "https://pkg.go.dev/vuln/GO-2026-5932",
+    "https://pkg.go.dev/vuln/GO-2026-6888",
+    "https://pkg.go.dev/vuln/GO-2026-5046",
+    "https://pkg.go.dev/vuln/GO-2026-5047",
+    "https://pkg.go.dev/vuln/GO-2026-5048",
+    "https://go.googlesource.com/vulndb/+/refs/heads/master/data/reports/GO-2026-7038.yaml"
   ],
-  "scope": "Exact Go source package inventory with zero findings in this scan. Runtime results require rebuilding and scanning the actual image."
+  "scope": "Exact Go source package inventory with zero findings in this scan. Runtime results require rebuilding and scanning the actual image.",
+  "avro_map_limit": {
+    "entries": 1048576,
+    "patch": "deployment/vendors/milvus/patches/avro-bounded-default.patch",
+    "sha256": "1accf46406d4b40fbff487fbecd031f4f602ec0e7e02c24fdb97a2cf3eaec01a",
+    "shim": "github.com/iskorotkov/avro/v2@v2.33.1",
+    "checksum_helper": "github.com/iskorotkov/avro/v2@v2.35.1/pkg/crc64",
+    "upstream_commit": "55251ce623361c52a2b538105c480529e75dc73b",
+    "checksum_helper_upstream_commit": "ede9b31f48312e109eb9eecc8af6f369aa23b29f",
+    "upstream_fix_commits": {
+      "GO-2026-5046": [
+        "2ce4242e6095d93470ab3b37ed6082b0596f325c",
+        "b124caa58a821f68f100d86f045f9753b88881e8"
+      ],
+      "GO-2026-5047": [
+        "bed99b315ec097a1a5eb7ae074ef57a91848c583",
+        "e1a570f9a8a4fe4b1bc2b4b1fb6d24e4a5f04358"
+      ],
+      "GO-2026-5048": [
+        "5192df96a158999344ac96ebcb1f7461d626f6d7"
+      ]
+    }
+  },
+  "local_native_review": {
+    "closure_receipt_sha256": "dd6acf32b85d49cd19a4426b04ef22e2bef0030ee871120b5d8eb4210d599d66",
+    "raw_govulncheck_reports_sha256": {
+      "milvus": "b4f328355f84dfd52164f2ed016f61a0269c9d93efd5d1a9ff038a469479a5bb",
+      "libmilvus-planparser.so": "ea93f763e533b68568c1dcf5e988e7d8c8621b39936c649b1f1eab587b5eaf13"
+    },
+    "disposition": {
+      "GO-2026-6888": "Removed from the actual binary scan after the Brotli upgrade.",
+      "GO-2026-5046/5047/5048": "The raw supplement retains module-only records for the replacement. The actual ELF and package graph match its fixed signed source release, including all five fix commits. The snapshot package enables the opt-in bound on the same API consumed by Pulsar.",
+      "GO-2026-7038": "Both binaries retain a module-only stdlib record. The verified Go 1.26.12 production graphs exclude encoding/json/v2, and the version range for the legacy encoding/json package starts at Go 1.27 prereleases."
+    }
+  }
 }
