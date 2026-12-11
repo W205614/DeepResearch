@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -45,7 +46,22 @@ def retained_source_findings(proof, root=ROOT):
     return retained['findings']
 
 
-def verify_payload(path, proof):
+def graph_fingerprint(packages):
+    def module_identity(module):
+        # Go reports cache paths and proxy timestamps alongside module identity.
+        identity = {key: value for key, value in module.items()
+                    if key not in {'Dir', 'GoMod', 'Time', 'Replace'}}
+        if 'Replace' in module:
+            identity['Replace'] = module_identity(module['Replace'])
+        return identity
+
+    rows = {name: {'Imports': sorted(package.get('Imports', [])),
+                   'Module': module_identity(package.get('Module', {}))}
+            for name, package in packages.items()}
+    return hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def verify_payload(path, proof, graph_output=None):
     with tarfile.open(path) as image:
         for name, expected in {**proof['native_sha256'], 'bin/busybox': proof['busybox_sha256']}.items():
             with image.extractfile(name) as binary:
@@ -54,6 +70,8 @@ def verify_payload(path, proof):
         info = image.extractfile(runtime.EVIDENCE_PATH + 'native.json').read()
         provenance = image.extractfile(runtime.EVIDENCE_PATH + 'rebuild-provenance.json').read()
         graph = image.extractfile(runtime.EVIDENCE_PATH + 'main-graph.json').read()
+    if graph_output is not None:
+        graph_output.write_bytes(gzip.compress(graph, mtime=0))
     require(hashlib.sha256(info).hexdigest() == proof['native_build_info_sha256']
             and hashlib.sha256(provenance).hexdigest() == proof['rebuild_provenance_sha256'],
             'Grafana native or backend provenance differs')
@@ -66,11 +84,8 @@ def verify_payload(path, proof):
             and versions.get('github.com/openfga/openfga') == 'v1.23.0',
             'Grafana compiler or required fixed library differs')
     packages = scans.common.decode_graph(graph)
-    rows = {name: {key: package[key] for key in ('Imports', 'Module') if key in package}
-            for name, package in packages.items()}
-    canonical = json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()
     require(len(packages) == proof['graph_package_count']
-            and hashlib.sha256(canonical).hexdigest() == proof['graph_sha256']
+            and graph_fingerprint(packages) == proof['graph_identity_sha256']
             and not any(name == 'github.com/aws/aws-sdk-go/service/s3/s3crypto' or
                         name.startswith('github.com/aws/aws-sdk-go/service/s3/s3crypto/') for name in packages),
             'Grafana production package closure differs')
@@ -118,7 +133,7 @@ def assess(args):
                 and proof['tempo_revision'].startswith(row['version'].rsplit('-', 1)[-1])
                 and fix['behind'] == 0 and fix['ahead'] > 0,
                 'The exact reviewed Tempo plugin fixes differ')
-    graph = verify_payload(args.build_dir / 'actual-payload/rootfs.tar', proof)
+    graph = verify_payload(args.build_dir / 'actual-payload/rootfs.tar', proof, args.graph_output)
     return {'passed': True, 'actual_image_id': receipt['image_id'], 'unresolved': 0,
             'raw_findings': {'Trivy': len(trivy_rows), 'Grype': len(grype_rows)},
             'main_graph_raw_sha256': graph, 'raw_reports_modified': False}
@@ -128,6 +143,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('build-dir', 'trivy', 'grype', 'sbom', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--graph-output', type=Path)
     args = parser.parse_args()
     try:
         result = assess(args)

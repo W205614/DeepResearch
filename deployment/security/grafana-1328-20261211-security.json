@@ -20,7 +20,6 @@
   },
   "busybox_sha256": "68dba7ae251db2ecca77e6ef405bf781111dc41f87c93c30205745fdbe2c697e",
   "graph_package_count": 4236,
-  "graph_sha256": "b51738a509539767efa0f7497f881ae64654cef0ebc4d20e4bf0f4025db1bf2c",
   "native_build_info_sha256": "643f3b4a2699fcf6b4a4df32d1fbf60cd39df44689f5b0db5179444360fef14b",
   "rebuild_provenance_sha256": "4391388c950127028186cfa179ec8d1a30fb58aa96666020e37a859a0c3606c5",
   "trivy_inventory_sha256": {
@@ -1226,5 +1225,6 @@
       }
     ],
     "scope": "Immutable prior build and review inputs. Only verified assets and the fixed BusyBox cross into the refreshed runtime. All 14 actual Grafana ELF files have new measured source builds."
-  }
+  },
+  "graph_identity_sha256": "2cf5ebb00e4c9e7bb2e4d944f6050a3993b5cfded0a1255fe7fd6f9ef972be92"
 }

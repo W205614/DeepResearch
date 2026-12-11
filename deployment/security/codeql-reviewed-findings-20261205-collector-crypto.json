@@ -172,7 +172,7 @@
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
         ".github/workflows/ci.yml": "ea901923db34c086cd30c67bcebd9bb3969f29adcd20bd74852f46279cfc1c30",
         ".github/workflows/rag-quality.yml": "51e1c64c2825fac25e1a90ca28a4722c71c01e6dca7996a9069239db1a3825fa",
-        ".github/workflows/security.yml": "91b275159f820ff9c765e82b85f679acb67887f35211ab14a80beca577325ad8",
+        ".github/workflows/security.yml": "8cb6ce12884512f465d8f2626ece3a4e3a8fb0fee168f7184aa75ad349c3ea69",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
         "deployment/compose/compose.cloud.yaml": "fe7e40d52ad9a73bfea5abb85b50f87ae2036124164eec38987316b1506e8707",
         "deployment/compose/compose.verify.yaml": "28ad817012b9f3e7a6d64d6564331bc02b6890ffb93379d0d60802467189dbc8",
@@ -818,5 +818,14 @@
       }
     },
     "scope": "Refresh Milvus Go build inputs and bind original source results and reviewed retained Grafana inputs to the current source profile. Original CodeQL finding identities and thresholds retain their values."
+  },
+  "grafana_graph_identity_20261211": {
+    "changed_bindings": {
+      ".github/workflows/security.yml": {
+        "before": "91b275159f820ff9c765e82b85f679acb67887f35211ab14a80beca577325ad8",
+        "after": "8cb6ce12884512f465d8f2626ece3a4e3a8fb0fee168f7184aa75ad349c3ea69"
+      }
+    },
+    "scope": "Bind the hosted workflow and exact Grafana production graph checks. Cache paths and proxy timestamps are excluded from module identity. Original findings and thresholds retain their values."
   }
 }

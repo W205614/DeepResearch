@@ -298,6 +298,7 @@ jobs:
           --trivy runtime-image.json
           --grype .cache/eval/grafana-native/full-grype.json
           --sbom .cache/eval/grafana-native/full-syft.json
+          --graph-output .cache/eval/grafana-native/main-graph.json.gz
           --output .cache/eval/grafana-ci-disposition.json
       - name: Verify actual native JVM bytes and native/full advisory coverage
         if: matrix.native_jvm_profile != ''
@@ -322,6 +323,7 @@ jobs:
             .cache/eval/approved-image-secret-gate.json
             .cache/eval/artifact-source-reuse.json
             .cache/eval/grafana-native/*.json
+            .cache/eval/grafana-native/main-graph.json.gz
             .cache/eval/grafana-1328-build/build-receipt.json
             .cache/eval/grafana-1328-build/image-inspect.json
             .cache/eval/grafana-1328-build/actual-payload/runtime-manifest.json.gz
