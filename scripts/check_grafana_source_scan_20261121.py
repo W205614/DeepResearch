@@ -28,6 +28,8 @@ from scripts.source_dependency_migration_20261115 import (  # noqa: E402
 BACKEND_INVENTORY_REVIEW = 'deployment/security/backend-jetty-source-inventory-20261127.json'
 BACKEND_INVENTORY_REVIEW_SHA256 = '568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9'
 SOURCE_ONLY_FINDINGS = {
+    ('GO-2026-5932', 'deployment/vendors/loki/go.mod', 'golang.org/x/crypto', 'v0.58.0', 'UNKNOWN'):
+        ('loki',),
     ('CVE-2026-95839', 'deployment/vendors/loki/go.mod', 'github.com/containerd/containerd/v2', 'v2.2.9', 'HIGH'):
         ('loki',),
     ('GO-2026-5932', 'deployment/vendors/otel-collector/source/go.mod', 'golang.org/x/crypto', 'v0.58.0', 'UNKNOWN'):
@@ -50,7 +52,7 @@ OPENFGA_RETAINED_LOCKS = {
 }
 
 OPENPGP_CONTEXTS = {
-    'deployment/vendors/loki/go.mod': ('loki', 'v0.58.0'),
+    'deployment/vendors/loki/go.mod': ('loki', 'v0.60.0'),
     'deployment/vendors/otel-collector/source/go.mod': ('otel', 'v0.60.0'),
     'deployment/vendors/tempo/go.mod': ('tempo', 'v0.58.0'),
 }
@@ -85,6 +87,11 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
                     'The reviewed DOMPurify lock changed')
     inventories[frontend_lock] = 'fd0836474ca1e96fdf70da20d45a1bf2c151e8125c47b4820d900e1b77764df0'
     updated_go_locks = {
+        'deployment/vendors/loki/push/go.mod': (
+            '41feb688a493af8954223ba2642c072c93373d532df2f07b38f36c01c870579b',
+            '3bbc97c3692a46d93f676c1fca2d06aece2977dffbb3865d74ca140239b90607',
+            '3f806b066462f51fc0fff71c6a62a3821f4aaab8a3b88e9d711c7cfe7bb61ccf',
+        ),
         'deployment/vendors/prometheus/go.mod': (
             '6cb18dfe5d547574db81dd723f3f30ce5cc827570e31d9136c7900a2a1ab45e3',
             '20364e07703687a5018788af366bd41618707486a5f2d865bce3ce8aea8dbddf',

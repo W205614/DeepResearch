@@ -1,0 +1,58 @@
+{
+  "profile": "loki",
+  "source_inputs": {
+    "deployment/vendors/loki/go.mod": "1e3b70d0f4f326e4646470c5c5933a8794cda1f3a605954d956d2e09d004309c",
+    "deployment/vendors/loki/go.sum": "660c2227c740d1a8ad45a17a1c32ddb5c11a6450263f976fa5f651ed0f6a2010",
+    "deployment/vendors/loki/push/go.mod": "41feb688a493af8954223ba2642c072c93373d532df2f07b38f36c01c870579b",
+    "deployment/vendors/loki/push/go.sum": "3bbc97c3692a46d93f676c1fca2d06aece2977dffbb3865d74ca140239b90607",
+    "deployment/vendors/loki/push/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "deployment/vendors/loki/push/push-rf1.pb.go": "ba136cb569f99c5cd69541e4633722f2ee6f863d19d29a3d12b47dc540a05ba3",
+    "deployment/vendors/loki/push/push-rf1.proto": "94d3844b64d621455955bc2226fb8465be94c3451294243b9e786cef3c7bcc99",
+    "deployment/vendors/loki/push/push.pb.go": "5f76c7efa437059c558e2f5cf949b39bb0bfe2b7e3e7be08c3ba548b3490bf33",
+    "deployment/vendors/loki/push/push.proto": "0ca32209c1b4a7cdca8d70716729cfb487791cc6f39b685df5aaa6aff1a7886b",
+    "deployment/vendors/loki/push/timestamp.go": "3a67cd936f2a0f04e99af003c3c44339e4ee59e16428fce79d554756e62f0b00",
+    "deployment/vendors/loki/push/types.go": "5ef465cd18ee0b660e4079a2974fcfb27e0610c17a539065ce431abb138dd0bd",
+    "deployment/vendors/loki/push/types_test.go": "f15acd27c1518c9bfd8f9051bab2b291444222996c77c8d3e9791ea41eb188b6",
+    "deployment/vendors/loki/source.lock.json": "910a04bc4458d0c2ed9353c2fd497dc3191266f6f58a89e6edfad2e7e5e56692",
+    "deployment/docker/Dockerfile.loki": "93113dadb7b4a7e869d8778e38ab529cb6ea782b14b17aac3bd9de4428bbf0a7",
+    "deployment/vendors/loki/prometheus-query-range-infos.patch": "207b563aaaf0af98ef18d4af6803c8b6d1397ef3c1892c5d95b573c51553fc6c"
+  },
+  "source_provenance": {
+    "Path": "github.com/grafana/loki/v3",
+    "Version": "v3.7.9",
+    "Sum": "h1:AI9auwgBKmh43/U3U1TUOZmlPgtxP7mgNCAXb5DSs8I=",
+    "GoModSum": "h1:ooKss0LALQ36juqhiimYBhWZ0ZpGrfUP7UmYRTVhU6g=",
+    "Origin": {
+      "VCS": "git",
+      "Hash": "d3b4a2f76bfc5625abee7ceb00b8896fa3c31549"
+    }
+  },
+  "command": [
+    "go",
+    "list",
+    "-deps",
+    "-json",
+    "-mod=readonly",
+    "-buildvcs=false",
+    "-tags=netgo",
+    "./cmd/loki"
+  ],
+  "environment": {
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0",
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "go1.27.5"
+  },
+  "compiler": "go version go1.27.5 linux/amd64",
+  "exit_code": 0,
+  "raw_sha256": "6b219a2bd448d30eb4207891b855a7975cf2976bfc92272bdc431f5d05cd87a6",
+  "raw_bytes": 21421614,
+  "projection_sha256": "4f44a07e8e2a1d6f52b113a765ef821935dfac2bf16c531c429dd3499a1e31a4",
+  "projection_raw_sha256": "1483982352dd77bdc9a076926d0b798c698e10074cc71d5690b2e597731f967f",
+  "package_count": 2214,
+  "raw_graph_modified": false,
+  "projection_preserves_all_packages_imports_and_module_identities": true,
+  "projection_entry_metadata_preserved": true
+}

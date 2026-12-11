@@ -86,7 +86,7 @@
         "deployment/security/agent-native-evidence/supplement-20261107/sqlite-release-3_54_1.html": "69bf98f8cb8730c88b01414cdc4436fb3c65443dae405957b40efab9976f1e12",
         "deployment/security/agent-native-fixed-code-supplement-20261107.json": "f0960cbc117072656b5038706634e11f79281fe876f84642fa234953f25338df",
         "scripts/check_agent_native_packages.py": "f58993e9d958b39e8dad90883cd1af2ece225fcc2ee6f0f5d60ed8df92a04ac7",
-        "compose.yaml": "355f54b72ff1cffbcba9c77ee4783a85ac6a57ec7844a20effde6da921506831",
+        "compose.yaml": "8ffdb698930597e10569fb21cbcc32442c9e3a8a3eebbc2264a8a9ad714686ad",
         "frontend/Dockerfile": "bb0c1c10335026de25da0a9d5617a4cedb53b28927ac1ffd04802741ef5d0173",
         "frontend/nginx.conf": "9dfa67b7fe4d3159b2dabf772c51a82e625b3757de35ca37bd36db297c15ccb2",
         "Dockerfile": "8884e246dc45c42c8b632b49d99f3cb9ed2e601b25ef4bed06ee87fafd61693f",
@@ -411,7 +411,7 @@
         "tests/test_ci_compose_build.py": "ac4a3188c47701bfd488e85fcdd2827c1a8d87fbfc82868968d1bd8960ec50bd",
         "tests/test_fs_workflow_gate.py": "c336b019d519f6d8591ac3363957318835b57218e514a8ebf58711692a3abfde",
         "scripts/build_codeql_ci_disk_review_20261114.py": "c3957cb702e9d93b1d0b276277c71d21b95266daa7bd7dab9acd4926879379a7",
-        ".gitattributes": "80be5b9377adc282e4a7cb499d6875a8b8670acd7c5502beda751c28823b854c",
+        ".gitattributes": "77616c0cfa91c718477a5206b8f20c881a288781979f8e2d12fcad3f9001dffb",
         "deployment/security/codeql-reviewed-findings-20261113-exact-image-cache.json": "1648a79bd36430717a266da278afe733711d28ec183893335d01f140cc4bdb78",
         "deployment/security/codeql-ci-disk-addendum-20261114.json": "f6bab1cb29d50ce0e664bd39960aeb7ee9c9f012fc1574f72722f871a04b7aee",
         "scripts/.gitattributes": "f7a9218293e8ad763661f4bf871725525c05760a303036345bc6bd5b63227d26",
@@ -462,7 +462,7 @@
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "abf81b19adfa845421027a0b43e86e729699069a87d4357f02ecb5a096bf4606",
+        "scripts/check_grafana_source_scan_20261121.py": "7a6d14c5d1eda3e4cf17c0f425223f9b0f6358b27ba5e267dcea1b005b77a259",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9"
       }
     }
@@ -712,5 +712,22 @@
       }
     },
     "scope": "The current source gate requires the exact updated MinIO module inventory and the absence of the three historical MinIO source findings at the production lock. The original CodeQL finding identities and thresholds retain their values."
+  },
+  "loki_go_20261211": {
+    "changed_bindings": {
+      "compose.yaml": {
+        "before": "355f54b72ff1cffbcba9c77ee4783a85ac6a57ec7844a20effde6da921506831",
+        "after": "8ffdb698930597e10569fb21cbcc32442c9e3a8a3eebbc2264a8a9ad714686ad"
+      },
+      "scripts/check_grafana_source_scan_20261121.py": {
+        "before": "abf81b19adfa845421027a0b43e86e729699069a87d4357f02ecb5a096bf4606",
+        "after": "7a6d14c5d1eda3e4cf17c0f425223f9b0f6358b27ba5e267dcea1b005b77a259"
+      },
+      ".gitattributes": {
+        "before": "80be5b9377adc282e4a7cb499d6875a8b8670acd7c5502beda751c28823b854c",
+        "after": "77616c0cfa91c718477a5206b8f20c881a288781979f8e2d12fcad3f9001dffb"
+      }
+    },
+    "scope": "Compose selects the rebuilt Go 1.27.5 Loki image. The source review binds the measured root and push module inventories and preserves the four original CodeQL findings and thresholds. The path-specific Git attribute preserves the unified diff context of the Loki compatibility patch."
   }
 }

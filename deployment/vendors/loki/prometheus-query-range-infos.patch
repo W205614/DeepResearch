@@ -1,0 +1,11 @@
+--- a/pkg/storage/chunk/client/aws/metrics_autoscaling.go
++++ b/pkg/storage/chunk/client/aws/metrics_autoscaling.go
+@@ -356,7 +356,7 @@
+ 		Step:  step,
+ 	}
+ 
+-	value, wrngs, err := promAPI.QueryRange(ctx, query, queryRange)
++	value, wrngs, _, err := promAPI.QueryRange(ctx, query, queryRange)
+ 	if err != nil {
+ 		return nil, err
+ 	}

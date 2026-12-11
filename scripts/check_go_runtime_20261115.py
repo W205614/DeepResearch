@@ -38,10 +38,10 @@ OBSERVABILITY_CONTEXTS = (
 )
 REFRESHED_CONTEXTS = (
     'deployment/security/go-runtime-contexts-20261210/contexts.json',
-    '8ab4d975100b0f88b2b9eb620cc856183f66a58a92792403ad778e70d54ee31d',
+    '6e28ee2465c14d3e32eeae0b08f7985dca4b7774140a2169cbc96627b332fe64',
 )
 REFRESHED_COMPILERS = dict.fromkeys(
-    ('storage-bootstrap', 'otel', 'alertmanager', 'amtool', 'etcd', 'etcdctl', 'etcdutl', 'prometheus', 'promtool'),
+    ('storage-bootstrap', 'otel', 'alertmanager', 'amtool', 'etcd', 'etcdctl', 'etcdutl', 'prometheus', 'promtool', 'loki'),
     'go1.27.5',
 )
 TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261204-proof.json'
@@ -194,7 +194,10 @@ def load_observability_context(profile, root=ROOT):
                            'deployment/vendors/tempo/otlp-http-metadata.patch'}
     else:
         required_inputs = {'deployment/vendors/loki/go.mod', 'deployment/vendors/loki/go.sum',
-                           'deployment/vendors/loki/source.lock.json', 'deployment/docker/Dockerfile.loki'}
+                           'deployment/vendors/loki/source.lock.json', 'deployment/docker/Dockerfile.loki',
+                           'deployment/vendors/loki/prometheus-query-range-infos.patch'}
+        source = root / 'deployment/vendors/loki/push'
+        required_inputs.update(path.relative_to(root).as_posix() for path in source.iterdir() if path.is_file())
     require(required_inputs <= receipt['source_inputs'].keys(), 'A shipped observability source input is unbound')
     for name, expected in receipt['source_inputs'].items():
         require(shared.digest(shared.checked(root, name)) == expected, 'Current Go source input changed: ' + name)

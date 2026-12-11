@@ -546,7 +546,7 @@ services:
     networks: [telemetry]
   loki:
     <<: *service-defaults
-    image: dr-vendor-loki:3.7.9-security-20261030
+    image: dr-vendor-loki:3.7.9-security-20261211
     build:
       context: .
       dockerfile: deployment/docker/Dockerfile.loki

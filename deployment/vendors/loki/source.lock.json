@@ -78,17 +78,21 @@
       "source": "https://raw.githubusercontent.com/grafana/loki/d3b4a2f76bfc5625abee7ceb00b8896fa3c31549/pkg/push/types_test.go"
     }
   ],
-  "compiler": "golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf",
+  "compiler": "golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968",
   "dependency_override": {
-    "golang.org/x/net": "v0.62.0"
+    "golang.org/x/net": "v0.64.0",
+    "golang.org/x/crypto": "v0.60.0",
+    "github.com/grafana/memberlist": "v0.3.1-0.20260923065330-d17264b4a464",
+    "github.com/hashicorp/serf": "v0.11.0",
+    "github.com/prometheus/client_golang": "v1.25.0"
   },
-  "application_source_changes": false,
+  "application_source_changes": true,
   "version_metadata": "Real upstream tag and commit; buildvcs=true; actual patched dependency closure remains dirty; runtime CLI release version retained.",
   "files": {
-    "go.mod": "35d021300d9feb6d69504b95e90d9a14d696a9d9ab7225f6dc99398786d587e3",
-    "go.sum": "265785ca6c912e17e7daf140caec68efad16700852097f3982b23bc367fb9c77",
-    "push/go.mod": "9e5688092ae688cd0eb0027b67f028157d82bdca6a3437b62cc3b3910573aeed",
-    "push/go.sum": "e6bc9bbd27de1169a8dd495ffae394940247bbe3f3d8ea3eac0e63e995e2de96",
+    "go.mod": "1e3b70d0f4f326e4646470c5c5933a8794cda1f3a605954d956d2e09d004309c",
+    "go.sum": "660c2227c740d1a8ad45a17a1c32ddb5c11a6450263f976fa5f651ed0f6a2010",
+    "push/go.mod": "41feb688a493af8954223ba2642c072c93373d532df2f07b38f36c01c870579b",
+    "push/go.sum": "3bbc97c3692a46d93f676c1fca2d06aece2977dffbb3865d74ca140239b90607",
     "push/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "push/push-rf1.pb.go": "ba136cb569f99c5cd69541e4633722f2ee6f863d19d29a3d12b47dc540a05ba3",
     "push/push-rf1.proto": "94d3844b64d621455955bc2226fb8465be94c3451294243b9e786cef3c7bcc99",
@@ -96,7 +100,8 @@
     "push/push.proto": "0ca32209c1b4a7cdca8d70716729cfb487791cc6f39b685df5aaa6aff1a7886b",
     "push/timestamp.go": "3a67cd936f2a0f04e99af003c3c44339e4ee59e16428fce79d554756e62f0b00",
     "push/types.go": "5ef465cd18ee0b660e4079a2974fcfb27e0610c17a539065ce431abb138dd0bd",
-    "push/types_test.go": "f15acd27c1518c9bfd8f9051bab2b291444222996c77c8d3e9791ea41eb188b6"
+    "push/types_test.go": "f15acd27c1518c9bfd8f9051bab2b291444222996c77c8d3e9791ea41eb188b6",
+    "prometheus-query-range-infos.patch": "207b563aaaf0af98ef18d4af6803c8b6d1397ef3c1892c5d95b573c51553fc6c"
   },
   "nested_push_module_override_20261030": {
     "reason": "Fix x/net lower-severity/unknown findings in the independently scannable nested source module as well as the production MVS graph.",
@@ -157,5 +162,11 @@
       "go.mod": "0ca2c046c2ff7d75b29420c2a8c2cd87d63f257b22c6a8aa584bc3ed8620e585",
       "go.sum": "275a02c13e542067cb32a2a305c3d6a10990aa456b241e18a6c4ef7ae22607bf"
     }
+  },
+  "dependency_security_refresh_20261211": {
+    "reason": "Refresh the pinned Go compiler and production/source module graph. Update the existing Grafana memberlist fork and Serf together to keep the metrics API compatible.",
+    "patch": "prometheus-query-range-infos.patch",
+    "patch_scope": "Keep the existing Prometheus query result, warnings and error behavior when the client adds a separate informational result.",
+    "nested_push_test": "go test -mod=readonly ./..."
   }
 }

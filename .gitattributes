@@ -131,6 +131,7 @@ tests/test_security_review_policy_integration.py text eol=lf
 deployment/docker/Dockerfile.loki text eol=lf
 deployment/docker/Dockerfile.prometheus text eol=lf
 deployment/vendors/loki/** text eol=lf
+deployment/vendors/loki/prometheus-query-range-infos.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
 deployment/vendors/prometheus/** text eol=lf
 deployment/vendors/runtime-data/** text eol=lf
 deployment/vendors/backend-busybox-r32/** text eol=lf
