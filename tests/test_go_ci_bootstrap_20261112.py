@@ -7,7 +7,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ('scripts/build_go_otel_security_20261114.py', 'scripts/build_minio_otel_20261115.py',
-           'scripts/build_minio_alpine_20261121.py', 'scripts/build_grafana_20261122.py')
+           'scripts/build_minio_alpine_20261121.py', 'scripts/build_grafana_20261211.py')
 CACHE_ACTION = './.github/actions/reviewed-source-image'
 JOBS = [('ci.yml', 'real-components'), ('ci.yml', 'enterprise-compose-smoke'),
         ('security.yml', 'runtime-image-scan'), ('rag-quality.yml', 'live-reranker-evaluation')]
@@ -44,7 +44,7 @@ def assert_locked_bootstrap(steps):
         assert setup[0][1].get('if') == sync[0][1].get('if')
         if builder.get('if'):
             assert builder['if'] in {"matrix.source_build_profile == 'grafana-source-20261114'",
-                                     "matrix.source_build_profile == 'grafana-source-20261122'",
+                                     "matrix.source_build_profile == 'grafana-source-20261211'",
                                      "matrix.artifact == 'grafana' && matrix.source_build_profile != ''",
                                      "matrix.source_build_profile == 'minio-alpine-source-20261121'",
                                      "matrix.source_build_profile == 'minio-otel-source-20261115'"}

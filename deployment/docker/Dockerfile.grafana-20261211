@@ -1,0 +1,83 @@
+# syntax=docker/dockerfile:1.7
+FROM deepresearch-grafana-source:20261114 AS reviewed
+FROM grafana/grafana@sha256:21cd774902828eb975f41b9364031b109bddd60f497f7372162eb7727aaccbc4 AS upstream-release
+FROM python:3.13.18-slim-bookworm@sha256:f3dac913ab53b78c64f26d5518fcd7043d5a1a46522d6a493b598c3ed12f62a6 AS python-tools
+FROM golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968 AS toolchain
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOMAXPROCS=2 GOFLAGS=-p=2 GOMEMLIMIT=1024MiB
+RUN apk add --no-cache git patch python3
+COPY deployment/vendors/grafana-20261107/plugin-modules.json /tools/
+
+FROM toolchain AS backends
+COPY deployment/vendors/grafana-20261107/build_candidate_backends.py deployment/vendors/grafana-20261107/candidate_build_backends.py /tools/
+COPY deployment/vendors/grafana-20261211/plugins/ /locks/
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=bind,from=grafana-module-transport,target=/module-transport \
+    GOPROXY=file:///module-transport,https://proxy.golang.org \
+    python3 /tools/build_candidate_backends.py --inventory /tools/plugin-modules.json --locks /locks --output /out
+
+FROM toolchain AS source
+WORKDIR /source
+COPY --from=grafana-source /source.tar.gz /tmp/source.tar.gz
+RUN tar -xzf /tmp/source.tar.gz --strip-components=1
+COPY deployment/vendors/grafana-openfga-20261202/openfga-1.23.0.patch /tmp/openfga.patch
+RUN patch --fuzz=0 -p1 < /tmp/openfga.patch
+COPY deployment/vendors/grafana-20261211/main/ ./
+
+FROM python-tools AS plugin-verification
+COPY --from=reviewed /usr/share/grafana/data/plugins-bundled/ /reviewed-plugins/
+COPY --from=source /source/pkg/plugins/manager/signature/manifest.go /upstream/manifest.go
+COPY --from=backends /out/plugins/ /rebuilt-plugins/
+COPY deployment/vendors/grafana-20261107/plugin-modules.json deployment/vendors/grafana-20261107/verify_retained_assets.py deployment/vendors/grafana-20261107/prepare_rebuild.py /tools/
+RUN python3 /tools/verify_retained_assets.py \
+    && python3 /tools/prepare_rebuild.py --inventory /tools/plugin-modules.json --upstream /reviewed-plugins \
+      --rebuilt /rebuilt-plugins --source /upstream/manifest.go --output /generated
+
+FROM source AS build
+COPY --from=plugin-verification /generated/ /generated/
+RUN cp /generated/*.go /source/pkg/plugins/manager/signature/
+COPY deployment/vendors/grafana/reviewed_backend_verifier.go deployment/vendors/grafana/reviewed_backend_verifier_test.go /source/pkg/plugins/manager/signature/
+RUN gofmt -w /source/pkg/plugins/manager/signature/reviewed_backend*.go
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=bind,from=grafana-module-transport,target=/module-transport \
+    export GOPROXY=file:///module-transport,https://proxy.golang.org \
+    && test "$(go list -mod=readonly -m -f '{{.Version}}' github.com/openfga/openfga)" = v1.23.0 \
+    && go test -mod=readonly ./pkg/plugins/manager/signature -run TestMaintainerReviewedBackendIntegrity -count=1 \
+    && go build -mod=readonly -buildvcs=false -trimpath \
+      -ldflags='-s -w -X main.version=13.2.8 -X main.commit=db943fe6f93c5dcb22699c02e4afa046369dd8cf -X main.buildBranch=maintainer-security-20261211' \
+      -o /out/grafana ./pkg/cmd/grafana \
+    && go version -m -json /out/grafana > /out/native.json \
+    && go list -mod=readonly -deps -json ./pkg/cmd/grafana > /out/main-graph.json \
+    && cp go.mod go.sum go.work go.work.sum /out/
+
+FROM reviewed AS runtime
+USER 0
+# Retain the reviewed static shell and its wget fix while applying the signed Alpine package update.
+RUN cp /bin/busybox /tmp/reviewed-busybox \
+    && apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' \
+    && install -m 0755 /tmp/reviewed-busybox /bin/busybox \
+    && rm /tmp/reviewed-busybox \
+    && apk add --no-network ca-certificates-bundle \
+    && apk del --no-network curl apk-tools ssl_client libapk libssl3 libcrypto3 ca-certificates \
+    && test -r /etc/ssl/certs/ca-certificates.crt \
+    && test -d /usr/share/grafana/public && rm -rf /usr/share/grafana/public
+COPY --from=upstream-release /usr/share/grafana/public/ /usr/share/grafana/public/
+COPY --from=upstream-release /usr/share/grafana/conf/defaults.ini /usr/share/grafana/conf/defaults.ini
+COPY --from=backends /out/plugins/ /usr/share/grafana/data/plugins-bundled/
+COPY --from=build /out/grafana /usr/share/grafana/bin/grafana
+COPY --from=backends /out/source-provenance/ /usr/share/deepresearch/grafana-13.2.8-candidate/backend-sources/
+COPY --from=build /out/native.json /out/main-graph.json /out/go.mod /out/go.sum /out/go.work /out/go.work.sum /generated/rebuild-provenance.json /usr/share/deepresearch/grafana-13.2.8-candidate/
+
+FROM scratch
+COPY --from=runtime / /
+ENV PATH=/usr/share/grafana/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    GF_PATHS_CONFIG=/etc/grafana/grafana.ini GF_PATHS_DATA=/var/lib/grafana GF_PATHS_HOME=/usr/share/grafana \
+    GF_PATHS_LOGS=/var/log/grafana GF_PATHS_PLUGINS=/var/lib/grafana/plugins \
+    GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+LABEL org.opencontainers.image.source="https://github.com/grafana/grafana" \
+    org.opencontainers.image.version="13.2.8-source-maintenance-20261211" \
+    org.deepresearch.upstream.grafana_revision="db943fe6f93c5dcb22699c02e4afa046369dd8cf" \
+    org.deepresearch.binary-redistribution-approved="false"
+USER 472
+WORKDIR /usr/share/grafana
+EXPOSE 3000
+ENTRYPOINT ["/run.sh"]

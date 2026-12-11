@@ -140,9 +140,9 @@ jobs:
         with: { artifact: grafana, output-dir: .cache/eval/grafana-source-build }
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - name: Build Grafana 13.2.6 using the thirteen reviewed backends
-        if: matrix.source_build_profile == 'grafana-source-20261122'
-        run: uv run --frozen --no-dev python scripts/build_grafana_20261122.py --output-dir .cache/eval/grafana-1326-build
+      - name: Build Grafana 13.2.8 using the thirteen reviewed backends
+        if: matrix.source_build_profile == 'grafana-source-20261211'
+        run: uv run --frozen --no-dev python scripts/build_grafana_20261211.py --output-dir .cache/eval/grafana-1328-build
       - uses: ./.github/actions/minio-native-inputs
         if: matrix.source_build_profile == 'minio-otel-source-20261115'
         with: { output-dir: .cache/eval/minio-source-build }
@@ -282,19 +282,19 @@ jobs:
           --inspect .cache/eval/grafana-source-build/image-inspect.json
           --scanner-exit-code 0 --grype-exit-code 0
           --output .cache/eval/grafana-ci-disposition.json
-      - name: Collect the complete Grafana 13.2.6 inventory and raw Grype report
-        if: matrix.source_build_profile == 'grafana-source-20261122' && steps.approved_scan.outcome == 'success'
+      - name: Collect the complete Grafana 13.2.8 inventory and raw Grype report
+        if: matrix.source_build_profile == 'grafana-source-20261211' && steps.approved_scan.outcome == 'success'
         run: >-
           python scripts/collect_minio_os_native_20261113.py
-          --image deepresearch-grafana-source:20261122
-          --build-receipt .cache/eval/grafana-1326-build/build-receipt.json
+          --image deepresearch-grafana-source:20261211
+          --build-receipt .cache/eval/grafana-1328-build/build-receipt.json
           --output-dir .cache/eval/grafana-native
           --db-cache .cache/eval/grafana-grype-db
-      - name: Enforce the actual Grafana 13.2.6 image and all original scanner results
-        if: matrix.source_build_profile == 'grafana-source-20261122' && steps.approved_scan.outcome == 'success'
+      - name: Enforce the actual Grafana 13.2.8 image and all original scanner results
+        if: matrix.source_build_profile == 'grafana-source-20261211' && steps.approved_scan.outcome == 'success'
         run: >-
-          python scripts/check_grafana_20261122.py
-          --build-dir .cache/eval/grafana-1326-build
+          python scripts/check_grafana_20261211.py
+          --build-dir .cache/eval/grafana-1328-build
           --trivy runtime-image.json
           --grype .cache/eval/grafana-native/full-grype.json
           --sbom .cache/eval/grafana-native/full-syft.json
@@ -322,10 +322,10 @@ jobs:
             .cache/eval/approved-image-secret-gate.json
             .cache/eval/artifact-source-reuse.json
             .cache/eval/grafana-native/*.json
-            .cache/eval/grafana-1326-build/build-receipt.json
-            .cache/eval/grafana-1326-build/image-inspect.json
-            .cache/eval/grafana-1326-build/actual-payload/runtime-manifest.json.gz
-            .cache/eval/grafana-1326-build/source-receipts/*.json
+            .cache/eval/grafana-1328-build/build-receipt.json
+            .cache/eval/grafana-1328-build/image-inspect.json
+            .cache/eval/grafana-1328-build/actual-payload/runtime-manifest.json.gz
+            .cache/eval/grafana-1328-build/source-receipts/*.json
             .cache/eval/minio-native/*.json
             .cache/eval/minio-alpine-build/build-receipt.json
             .cache/eval/minio-alpine-build/image-inspect.json

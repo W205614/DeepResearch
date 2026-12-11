@@ -99,7 +99,7 @@ def test_workflow_keeps_current_source_verifiers_and_full_smoke_gates():
     steps = workflow['jobs']['enterprise-compose-smoke']['steps']
     minio = next(i for i, step in enumerate(steps) if 'scripts/build_minio_alpine_20261121.py' in step.get('run', ''))
     donor = next(i for i, step in enumerate(steps) if step.get('id') == 'reviewed_grafana')
-    grafana = next(i for i, step in enumerate(steps) if 'scripts/build_grafana_20261122.py' in step.get('run', ''))
+    grafana = next(i for i, step in enumerate(steps) if 'scripts/build_grafana_20261211.py' in step.get('run', ''))
     prune = next(i for i, step in enumerate(steps)
                  if step.get('run') == 'python scripts/ci_compose_build.py --prune-only')
     build = next(i for i, step in enumerate(steps)

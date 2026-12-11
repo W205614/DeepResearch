@@ -21,13 +21,17 @@ SOURCE_PROFILE_PATH = Path('deployment/security/grafana-source-20261114-profile.
 GRAFANA_1326 = 'deepresearch-grafana-source:20261122'
 GRAFANA_1326_PROFILE = 'grafana-source-20261122'
 GRAFANA_1326_DOCKERFILE = 'deployment/docker/Dockerfile.grafana-20261122'
-GRAFANA_IMAGES = {APPROVED_GRAFANA, SOURCE_GRAFANA, GRAFANA_1326}
+GRAFANA_1328 = 'deepresearch-grafana-source:20261211'
+GRAFANA_1328_PROFILE = 'grafana-source-20261211'
+GRAFANA_1328_DOCKERFILE = 'deployment/docker/Dockerfile.grafana-20261211'
+GRAFANA_IMAGES = {APPROVED_GRAFANA, SOURCE_GRAFANA, GRAFANA_1326, GRAFANA_1328}
 SOURCE_MINIO = 'deepresearch-minio-source:20261115'
 MINIO_PROFILE = 'minio-otel-source-20261115'
 ALPINE_MINIO = 'deepresearch-minio-alpine:20261121'
 ALPINE_MINIO_PROFILE = 'minio-alpine-source-20261121'
 MINIO_IMAGES = {APPROVED_MINIO, SOURCE_MINIO, ALPINE_MINIO}
 SOURCE_PROFILES = {SOURCE_GRAFANA: SOURCE_PROFILE, GRAFANA_1326: GRAFANA_1326_PROFILE,
+                   GRAFANA_1328: GRAFANA_1328_PROFILE,
                    SOURCE_MINIO: MINIO_PROFILE, ALPINE_MINIO: ALPINE_MINIO_PROFILE}
 
 
@@ -55,11 +59,14 @@ def load_grafana_source_profile(root):
 def grafana_selection(root):
     load_grafana_source_profile(root)
     digest = candidate.file_hash(root / SOURCE_PROFILE_PATH)
-    return {'image': GRAFANA_1326, 'profile': 'grafana-source-20261122',
-            'recipe_sha256': candidate.file_hash(root / GRAFANA_1326_DOCKERFILE),
+    from scripts import build_grafana_20261211 as grafana
+
+    return {'image': GRAFANA_1328, 'profile': 'grafana-source-20261211',
+            'recipe_sha256': candidate.file_hash(root / GRAFANA_1328_DOCKERFILE),
             'mode': 'source_build', 'published': False,
-            'subject': {'build_profile': GRAFANA_1326_PROFILE},
-            'retained_backend_source': {'build_profile': SOURCE_PROFILE, 'profile_sha256': digest}}
+            'subject': {'build_profile': GRAFANA_1328_PROFILE,
+                        'security_review_sha256': candidate.file_hash(root / grafana.REVIEW)},
+            'retained_asset_source': {'build_profile': SOURCE_PROFILE, 'profile_sha256': digest}}
 
 
 def load_minio_source_profile(root):
@@ -95,10 +102,15 @@ def matrices(configuration, root):
         grafana = configuration["services"]["grafana"]
         if grafana.get("build"):
             raise ValueError('Grafana source builds must use the profile-bound build entry')
-        if grafana.get('image') in {SOURCE_GRAFANA, GRAFANA_1326}:
+        if grafana.get('image') in {SOURCE_GRAFANA, GRAFANA_1326, GRAFANA_1328}:
             load_grafana_source_profile(root)
             if grafana.get('image') == GRAFANA_1326 and not (root / GRAFANA_1326_DOCKERFILE).is_file():
-                raise ValueError('Grafana 13.2.6 must bind its exact current build entry')
+                raise ValueError('Grafana 13.2.7 must bind its exact build entry')
+            if grafana.get('image') == GRAFANA_1328:
+                from scripts import check_grafana_20261211 as refreshed
+
+                refreshed.load_proof(root)
+                grafana_selection(root)
         elif grafana.get('image') == APPROVED_GRAFANA:
             load_grafana_binding(root)
         else:
@@ -156,8 +168,8 @@ def resolve_configuration(root):
 
 def build_record(root=ROOT):
     configuration = resolve_configuration(root)
-    if configuration['services']['grafana']['image'] != GRAFANA_1326:
-        raise ValueError('The current runtime must select the reviewed Grafana 13.2.6 build')
+    if configuration['services']['grafana']['image'] != GRAFANA_1328:
+        raise ValueError('The current runtime must select the reviewed Grafana 13.2.8 build')
     matrix, custom_matrix = matrices(configuration, root)
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
     workflow_files = sorted(p.relative_to(root).as_posix() for p in (root / '.github/workflows').iterdir()

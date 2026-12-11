@@ -1,0 +1,297 @@
+{
+  "schema": "grafana-1328-exact-security-v1",
+  "version": "13.2.8",
+  "revision": "db943fe6f93c5dcb22699c02e4afa046369dd8cf",
+  "native_sha256": {
+    "usr/share/grafana/bin/grafana": "0fc9c37892dd35826e36c2a990fe4a963abc99e4bc8d88103d9bd21ae2816d1d",
+    "usr/share/grafana/data/plugins-bundled/loki/gpx_grafana-loki-datasource_linux_amd64": "bdb6745812678aafa7136100bd18294ed78702eac52e3839b65520e24e9eebc5",
+    "usr/share/grafana/data/plugins-bundled/jaeger/gpx_grafana-jaeger-datasource_linux_amd64": "8a0786456acfa49f16fb3d33f81f191b5774c441dfbee3a783a9b5d90364325f",
+    "usr/share/grafana/data/plugins-bundled/mysql/gpx_grafana-mysql-datasource_linux_amd64": "ed7f3f087f4380857354b54705aa56164c711d5dfb40715a8128b370e2b6c494",
+    "usr/share/grafana/data/plugins-bundled/opentsdb/gpx_grafana-opentsdb-datasource_linux_amd64": "cc70ca317fc2dcce25c33d4b746b18c004b166230166072d98f9c9dd1d43b188",
+    "usr/share/grafana/data/plugins-bundled/mssql/gpx_grafana-mssql-datasource_linux_amd64": "74a1612c267a7e0d2769512daedd56a04639d15f81bfddb6f3a27a9663c97eff",
+    "usr/share/grafana/data/plugins-bundled/grafana-pyroscope-datasource/gpx_grafana-pyroscope-datasource_linux_amd64": "b1b01cdb0fc4fbcb1c1fa5b278b297757e9d55119a9e2eff4a89dafe1d651691",
+    "usr/share/grafana/data/plugins-bundled/influxdb/gpx_grafana_influxdb_datasource_linux_amd64": "903c380b608cde62bca5ab06cd9803c6ac7a3f2439a2fe10c2251d03eb828a07",
+    "usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource/gpx_grafana_postgresql_datasource_linux_amd64": "f2ba78c405b976b8d1f787097320ef481cb90147ba6b8850f8ab7bda1ee5b4b5",
+    "usr/share/grafana/data/plugins-bundled/elasticsearch/gpx_grafana_elasticsearch_datasource_linux_amd64": "cab6574672e1632041c349c3dec596d9d86c623b9cf9edc33685511147c87662",
+    "usr/share/grafana/data/plugins-bundled/stackdriver/gpx_grafana_cloudmonitoring_datasource_linux_amd64": "cbdce44377f00a7dd5202a3e37fe49b4842eebdb404352825ec897a3df9be1f8",
+    "usr/share/grafana/data/plugins-bundled/prometheus/gpx_grafana-prometheus-datasource_linux_amd64": "2eacddf8c6b0e52b31855dba4e0dd05b25c1f58d2c017720fa7171cdaeeae979",
+    "usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64": "7251cf1a8db4bc5af70eed14097c7cd8ebeabbb1bba068fdcd2cccde4a4c5f26",
+    "usr/share/grafana/data/plugins-bundled/zipkin/gpx_grafana-zipkin-datasource_linux_amd64": "19255d2198df2a26678a53edb3ef9898b9590aba0cb6bb5e7b9235a62fc90890"
+  },
+  "busybox_sha256": "68dba7ae251db2ecca77e6ef405bf781111dc41f87c93c30205745fdbe2c697e",
+  "graph_package_count": 4236,
+  "graph_sha256": "b51738a509539767efa0f7497f881ae64654cef0ebc4d20e4bf0f4025db1bf2c",
+  "native_build_info_sha256": "643f3b4a2699fcf6b4a4df32d1fbf60cd39df44689f5b0db5179444360fef14b",
+  "rebuild_provenance_sha256": "4391388c950127028186cfa179ec8d1a30fb58aa96666020e37a859a0c3606c5",
+  "trivy_inventory_sha256": {
+    "os:alpine": "70e2bc800747149b180d22efa7bf33b810548db2db880fe62ce28dadcb685052",
+    "Node.js": "aafeb03c4cf58486623ab1a0443ee7ca10f53a4805ef9052dbfbb3991ac88bf4",
+    "usr/share/grafana/bin/grafana": "0e31e2dd62b818638ebfbdedce3913aa3e61007d6988473938f8167c5c527eaf",
+    "usr/share/grafana/data/plugins-bundled/elasticsearch/gpx_grafana_elasticsearch_datasource_linux_amd64": "ce18fedeec536275ef082408a7f2bb9b1f99aa0b64a5c6d42ec692b0fda5d955",
+    "usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource/gpx_grafana_postgresql_datasource_linux_amd64": "3cdca13decafe43682e658dfceedb2db0ddfd642315a09c0c11d9082b3132120",
+    "usr/share/grafana/data/plugins-bundled/grafana-pyroscope-datasource/gpx_grafana-pyroscope-datasource_linux_amd64": "8de462f40381d344013fd3cd4bb973d2a793ae22dd08a9409665d70297548449",
+    "usr/share/grafana/data/plugins-bundled/influxdb/gpx_grafana_influxdb_datasource_linux_amd64": "83198fdb160010679b4feb04a0bab519993d9d1b76f1b7fb3307748409943ace",
+    "usr/share/grafana/data/plugins-bundled/jaeger/gpx_grafana-jaeger-datasource_linux_amd64": "0f04f758168d6c6c729abf4e0977edb7388e922415089cd98dacc93dfd4b9eba",
+    "usr/share/grafana/data/plugins-bundled/loki/gpx_grafana-loki-datasource_linux_amd64": "a36a6483d6acfa2ba822697d42c737f7a2c7bdc7f286d0ca7084cfc931a88bcb",
+    "usr/share/grafana/data/plugins-bundled/mssql/gpx_grafana-mssql-datasource_linux_amd64": "b8073952f9ea18f674f3fee09a2db6ff5942f38e862a1a548bf896ee5d41953e",
+    "usr/share/grafana/data/plugins-bundled/mysql/gpx_grafana-mysql-datasource_linux_amd64": "711e96a2f28e15fdbee22607730e4b27f739136f14453f030d8297c3d8fd398c",
+    "usr/share/grafana/data/plugins-bundled/opentsdb/gpx_grafana-opentsdb-datasource_linux_amd64": "ace3e70a4cdfcbb9c1f364b6c758a36820f9bb82e6f6460a3f24f4bcf77f18bf",
+    "usr/share/grafana/data/plugins-bundled/prometheus/gpx_grafana-prometheus-datasource_linux_amd64": "25deb278f5d4892041c35dfc99203411af0daae52656d36787930a928a8b7ba5",
+    "usr/share/grafana/data/plugins-bundled/stackdriver/gpx_grafana_cloudmonitoring_datasource_linux_amd64": "cf3a453161b5b6a7a47e444918e0c7bc91dc33aa435f8119a40a305196762d92",
+    "usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64": "5365f902387ee2e420ce175303893b2c4229d74dbd9fd06969aa6d2184ece73d",
+    "usr/share/grafana/data/plugins-bundled/zipkin/gpx_grafana-zipkin-datasource_linux_amd64": "729eca69d54c8b030bed6de74b0c51f9c1e69bc0095eea7cdefe3bd49716aed9"
+  },
+  "trivy_findings": [
+    {
+      "target": "usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64",
+      "id": "CVE-2026-21728",
+      "package": "github.com/grafana/tempo",
+      "version": "v1.5.1-0.20260910130453-bcfe9f230c1d",
+      "severity": "HIGH"
+    },
+    {
+      "target": "usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64",
+      "id": "CVE-2026-28377",
+      "package": "github.com/grafana/tempo",
+      "version": "v1.5.1-0.20260910130453-bcfe9f230c1d",
+      "severity": "HIGH"
+    }
+  ],
+  "grype_findings": [
+    {
+      "id": "GHSA-p4r4-xvrq-gvmc",
+      "namespace": "github:language:go",
+      "package": "github.com/grafana/tempo",
+      "version": "v1.5.1-0.20260910130453-bcfe9f230c1d",
+      "type": "go-module",
+      "severity": "High",
+      "locations": [
+        "/usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64"
+      ]
+    },
+    {
+      "id": "CVE-2025-60876",
+      "namespace": "nvd:cpe",
+      "package": "busybox",
+      "version": "1.37.0-r32",
+      "type": "apk",
+      "severity": "Medium",
+      "locations": [
+        "/lib/apk/db/installed"
+      ]
+    },
+    {
+      "id": "CVE-2025-60876",
+      "namespace": "nvd:cpe",
+      "package": "busybox-binsh",
+      "version": "1.37.0-r32",
+      "type": "apk",
+      "severity": "Medium",
+      "locations": [
+        "/lib/apk/db/installed"
+      ]
+    },
+    {
+      "id": "GHSA-ffqx-q65f-36jf",
+      "namespace": "github:language:go",
+      "package": "github.com/grafana/tempo",
+      "version": "v1.5.1-0.20260910130453-bcfe9f230c1d",
+      "type": "go-module",
+      "severity": "High",
+      "locations": [
+        "/usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64"
+      ]
+    }
+  ],
+  "scanner_controls": {
+    "syft_catalogers_sha256": "8ce95158e307f9a249c5cd1ff11878b00ac90d0af67c40f702ad198b2aa2509e",
+    "grype_builtin_kernel_header_rules_sha256": "de91806bbc574052d009c46ef8fcbe768232385cd2639ae9853cb6f73692d1d5",
+    "matching_kernel_header_packages": 0
+  },
+  "tempo_revision": "bcfe9f230c1de0f79cfd2110b38062e0f41c81e9",
+  "tempo_fixes": {
+    "CVE-2026-28377": {
+      "ghsa": "GHSA-ffqx-q65f-36jf",
+      "commit": "bb8ca663db34a0980c9758b40d918fda3b4dbec3",
+      "ahead": 597,
+      "behind": 0,
+      "comparison_url": "https://github.com/grafana/tempo/compare/bb8ca663db34a0980c9758b40d918fda3b4dbec3...bcfe9f230c1de0f79cfd2110b38062e0f41c81e9"
+    },
+    "CVE-2026-21728": {
+      "ghsa": "GHSA-p4r4-xvrq-gvmc",
+      "commit": "650eb1985a0776789c8564122990f588a742356f",
+      "ahead": 716,
+      "behind": 0,
+      "comparison_url": "https://github.com/grafana/tempo/compare/650eb1985a0776789c8564122990f588a742356f...bcfe9f230c1de0f79cfd2110b38062e0f41c81e9"
+    }
+  },
+  "input_locks_sha256": {
+    "deployment/vendors/grafana-20261211/main/go.mod": "8bc226b59d27d9f515d23f47e9569fef2d8fc8801d4638957bfc3d9c59670ac8",
+    "deployment/vendors/grafana-20261211/main/go.sum": "c7f219389633464ef498b361c5dfb722c9bc685f348e969a09e14c6b43974ed2",
+    "deployment/vendors/grafana-20261211/main/go.work": "761404d617ef39e78f6a136d9491af82cb86225ec23129d5fd375d9143f05215",
+    "deployment/vendors/grafana-20261211/main/go.work.sum": "6dc12c69a1aad373eec76458f51877d8611c8a9fc6a3eb6126d1f727bb5e2225",
+    "deployment/vendors/grafana-20261211/plugins/elasticsearch/go.mod": "4a3d200e465bddd93ba311fd104143e9647c9349ec37500b6da5fafb60774b30",
+    "deployment/vendors/grafana-20261211/plugins/elasticsearch/go.sum": "3064612bb1472638305a338e181624e5d8b91a7c3ebcd738ff799fe2c9937233",
+    "deployment/vendors/grafana-20261211/plugins/grafana-postgresql-datasource/go.mod": "21994ba0937578fe1ad7ddea17640fa580a73ea0ffddfb1748c2e13a9d59906b",
+    "deployment/vendors/grafana-20261211/plugins/grafana-postgresql-datasource/go.sum": "006522454e5e39bc2da4f0584e488c8b7d1f3022ec6de96d2b608987cba3843b",
+    "deployment/vendors/grafana-20261211/plugins/grafana-pyroscope-datasource/go.mod": "704c99ee606bab525310838d80a7d9cfb5c306d0b6f663441a62f1089bde476b",
+    "deployment/vendors/grafana-20261211/plugins/grafana-pyroscope-datasource/go.sum": "73dff82b4f29e01772f7233cfaf7c83360a6f022b8f8aa9be44cb3eef152dbd0",
+    "deployment/vendors/grafana-20261211/plugins/influxdb/go.mod": "bb621e85cb0b7420cff83d3fbe7fc140726daf333da08c207d1db8c843bdf28d",
+    "deployment/vendors/grafana-20261211/plugins/influxdb/go.sum": "fedde3e505cdf475e18bb4354bd1a544d1aa1712c30a2b0364ec22d28843d9c5",
+    "deployment/vendors/grafana-20261211/plugins/jaeger/go.mod": "af7b4bb1ac3e59382245204cbbf626c3ad0e62ec9ff35cfec18c8b04f2c0367d",
+    "deployment/vendors/grafana-20261211/plugins/jaeger/go.sum": "6d59bfa52d2442c54cac8aead6cd76468f8ec47154471de54f67b107cc920523",
+    "deployment/vendors/grafana-20261211/plugins/loki/go.mod": "ac7b05aa61f1a255114c3958e0ff8d91255ce006c92cc5af47266e317416a369",
+    "deployment/vendors/grafana-20261211/plugins/loki/go.sum": "153edfc5aafc1b9ccddbad14905fef3dc525703f6d274cc1a873e02f7c85a746",
+    "deployment/vendors/grafana-20261211/plugins/mssql/go.mod": "6ea5d61e82b1ca5177c82b2872b380a43d729b70c8128b01cf03f3b08c04bd64",
+    "deployment/vendors/grafana-20261211/plugins/mssql/go.sum": "5338bd6fe0cb3fbef93660cd3e33bc4c4c8f6d9933e311c50c3ff23a9f47c2fd",
+    "deployment/vendors/grafana-20261211/plugins/mysql/go.mod": "5ddc261dde67c9d6d0ca24dd15e79fc7cf8838bf5678f70d71811d50257d633c",
+    "deployment/vendors/grafana-20261211/plugins/mysql/go.sum": "de2181393642012883d3e73ae0d53c40b585107a99f318946d05e39581e1fafa",
+    "deployment/vendors/grafana-20261211/plugins/opentsdb/go.mod": "abdfa6fc221d489334ba88d0f1a2a8af20ff61f82b4db4956b19af3ce4a99656",
+    "deployment/vendors/grafana-20261211/plugins/opentsdb/go.sum": "d8dfff608e435af2af82ce8bfe9154b2baa7ef52ebe7c7e65a9ca3b0dab692dd",
+    "deployment/vendors/grafana-20261211/plugins/prometheus/go.mod": "6dfbaa38555033dfd3a982cdf7236a93b559bf8734d22033cecbbed81ee9127c",
+    "deployment/vendors/grafana-20261211/plugins/prometheus/go.sum": "3377d5ac38df2aa1738a095f119e75ab56af06d629ef2e889e79f0df0545af70",
+    "deployment/vendors/grafana-20261211/plugins/prometheus/pkg/promlib/go.mod": "614cdc16455af82b5702efb5bed60999c976257714fb482bba971df9b4d4f5d6",
+    "deployment/vendors/grafana-20261211/plugins/prometheus/pkg/promlib/go.sum": "eb4cad2c1874e2853329dcf8fdd6684e49529bfd16ce0c00d8f620495fa32e7a",
+    "deployment/vendors/grafana-20261211/plugins/stackdriver/go.mod": "847d079cbf15ae899cde7265008e95acea8f9e32a130e875d1f485eddab988e6",
+    "deployment/vendors/grafana-20261211/plugins/stackdriver/go.sum": "e90dee56d63ad9029b3d79a8810851fa4caa4cc2c406abcd0fa1981d68b1f597",
+    "deployment/vendors/grafana-20261211/plugins/tempo/go.mod": "9bb042c0329b4242ddf04b061c9bf0ee188f6283e159cc968be0deb9af5cb196",
+    "deployment/vendors/grafana-20261211/plugins/tempo/go.sum": "18f42ab695a88fc78fb3c03962ee82211dd70c5a2615b8a5ebf1d89095c02d6a",
+    "deployment/vendors/grafana-20261211/plugins/zipkin/go.mod": "31f7672c707d36d3f01340f53d4300cc561155ed23c9df2205070ea882887b70",
+    "deployment/vendors/grafana-20261211/plugins/zipkin/go.sum": "79b112bfee34d491e771ac275ccb3a63f6743f4db1d5327116115277f015f7ed"
+  },
+  "raw_local_report_sha256": {
+    "trivy": "79c8c40b29374eadf367fe3c892c46220ca67b10b33d52ffceba8a7774a4854c",
+    "grype": "2ba271b3adf9ab073cd2e3578cbc5d51f984d84242d2f18de0deefda8b258387",
+    "sbom": "b555c36157c38dba04b1b414073de246dc5dea4aa64eb3466911bb8106374eee"
+  },
+  "binary_redistribution_approved": false,
+  "source_scan": {
+    "scan_targets": [
+      [
+        "deployment/vendors/grafana-20261211/main/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/elasticsearch/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/grafana-postgresql-datasource/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/grafana-pyroscope-datasource/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/influxdb/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/jaeger/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/loki/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/mssql/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/mysql/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/opentsdb/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/prometheus/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/prometheus/pkg/promlib/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/stackdriver/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/tempo/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ],
+      [
+        "deployment/vendors/grafana-20261211/plugins/zipkin/go.mod",
+        "lang-pkgs",
+        "gomod"
+      ]
+    ],
+    "target_inventory_sha256": {
+      "deployment/vendors/grafana-20261211/main/go.mod": "c3f29a5c241e824d472cee366544cc2ea12d5504e1d85fe00fc08996046b2b10",
+      "deployment/vendors/grafana-20261211/plugins/elasticsearch/go.mod": "c1ac6033ca60dbb017a2bfe71eb218094a049d053e7a6009e7d15ec289e5bc13",
+      "deployment/vendors/grafana-20261211/plugins/grafana-postgresql-datasource/go.mod": "e392b9b76041ca2f9822d2c2c99e9ab7b03c8c9bfb0437c6aa14429bf3728fa0",
+      "deployment/vendors/grafana-20261211/plugins/grafana-pyroscope-datasource/go.mod": "9c75455e044392579d947b488d1576f965c16657ffe1cde0d9858b134091d71f",
+      "deployment/vendors/grafana-20261211/plugins/influxdb/go.mod": "efc386e130a6ea2f3f2430f40313f6522fb369f468a6a88707b9f9ba897d84de",
+      "deployment/vendors/grafana-20261211/plugins/jaeger/go.mod": "2af2be6ce91fff2a6deea246eced605465f62b0a7bc162ff72cf79eb995058e7",
+      "deployment/vendors/grafana-20261211/plugins/loki/go.mod": "ef810e0b3e897724266e5eb1ac9ae39ff45ef4c8353392203a50401802722b96",
+      "deployment/vendors/grafana-20261211/plugins/mssql/go.mod": "d7ec39b8729da63b263f4430660e0da3aa57ab37a89745ffd6f5fa3e279e1732",
+      "deployment/vendors/grafana-20261211/plugins/mysql/go.mod": "b6dac44be001c7ba7bab6d27a842776c075bcedf348399a3d1ce316cd4473cf9",
+      "deployment/vendors/grafana-20261211/plugins/opentsdb/go.mod": "93c2aee975f481bb9fe3730fc411b6c4f8885b89cc2b322dbe8d1e88aa22232b",
+      "deployment/vendors/grafana-20261211/plugins/prometheus/go.mod": "4eda5b33c07a54e2209119f8136663a708fb3dc7f2761c817d51c431ef71a0dc",
+      "deployment/vendors/grafana-20261211/plugins/prometheus/pkg/promlib/go.mod": "4d7e1c681e01985bc7473df0043839690d41b99ada987240e08dd8fe78286417",
+      "deployment/vendors/grafana-20261211/plugins/stackdriver/go.mod": "03f79342c1040f9597d13822f41c6513a920d27a7d6165e8e939a5221cf02b93",
+      "deployment/vendors/grafana-20261211/plugins/tempo/go.mod": "5ad0359ca3a791d60796f3da1949be49d67630590f91b5314ed0e95c6d2e95fe",
+      "deployment/vendors/grafana-20261211/plugins/zipkin/go.mod": "f0d13746009481ed4390341689754da3b16d5bfa7b159988dd6aee7df63942d3"
+    },
+    "findings": [
+      {
+        "id": "CVE-2026-21728",
+        "target": "deployment/vendors/grafana-20261211/main/go.mod",
+        "package": "github.com/grafana/tempo",
+        "version": "v1.5.1-0.20260427112133-525d1bab07e0",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-28377",
+        "target": "deployment/vendors/grafana-20261211/main/go.mod",
+        "package": "github.com/grafana/tempo",
+        "version": "v1.5.1-0.20260427112133-525d1bab07e0",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-21728",
+        "target": "deployment/vendors/grafana-20261211/plugins/tempo/go.mod",
+        "package": "github.com/grafana/tempo",
+        "version": "v1.5.1-0.20260910130453-bcfe9f230c1d",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-28377",
+        "target": "deployment/vendors/grafana-20261211/plugins/tempo/go.mod",
+        "package": "github.com/grafana/tempo",
+        "version": "v1.5.1-0.20260910130453-bcfe9f230c1d",
+        "severity": "HIGH"
+      }
+    ]
+  },
+  "unlinked_source_dependencies": [
+    "github.com/grafana/tempo"
+  ]
+}

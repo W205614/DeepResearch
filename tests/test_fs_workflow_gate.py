@@ -15,7 +15,7 @@ PROFILE_CONTRACTS = {
     'grafana-source-20261110': ('check_grafana_source_scan_20261110.py', {}, 'check_grafana_source_build_20261110'),
     'grafana-source-20261112': ('check_grafana_source_scan_20261112.py', {}, 'check_grafana_source_build_20261112'),
     'grafana-source-20261114': ('check_grafana_source_scan_20261121.py', {}, 'check_grafana_source_build_20261114'),
-    'grafana-source-20261122': ('check_grafana_source_scan_20261121.py', {}, 'check_grafana_source_build_20261114'),
+    'grafana-source-20261211': ('check_grafana_source_scan_20261121.py', {}, 'check_grafana_source_build_20261114'),
 }
 BASE = '.cache/eval/'
 SOURCE_READY = "always() && steps.source_scan.outcome == 'success'"
@@ -88,7 +88,7 @@ def command(steps, script, *, artifact=None):
     assert not any(token in run for token in ('||', '&&', ';', '|', '`'))
     tokens = shlex.split(run)
     if script in {'build_go_otel_security_20261114.py', 'build_minio_otel_20261115.py',
-                  'build_grafana_20261122.py', 'build_minio_alpine_20261121.py'}:
+                  'build_grafana_20261211.py', 'build_minio_alpine_20261121.py'}:
         assert tokens[:4] == ['uv', 'run', '--frozen', '--no-dev']
         tokens = tokens[4:]
     assert tokens[:2] == ['python', 'scripts/' + script] and len(tokens[2:]) % 2 == 0
@@ -290,7 +290,7 @@ def test_minio_native_repair_requires_new_producer_complete_scans_and_strict_con
     prefetch_index, prefetch = next((i, step) for i, step in enumerate(steps)
                                     if step.get('uses') == './.github/actions/minio-native-inputs')
     historic_steps = [step for step in steps if not any(profile in step.get('if', '') for profile in
-                      ('minio-alpine-source-20261121', 'grafana-source-20261122'))]
+                      ('minio-alpine-source-20261121', 'grafana-source-20261211'))]
     _, native, native_args = command(historic_steps, 'collect_minio_os_native_20261113.py')
     native_index = steps.index(native)
     gate_index, gate, gate_args = command(steps, 'check_minio_otel_20261115.py')
@@ -371,7 +371,7 @@ def test_default_minio_alpine_requires_both_raw_scans_and_the_exact_gate():
 def test_enterprise_and_compose_consume_source_image_without_a_second_uncontrolled_build():
     ci = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8'))
     steps = ci['jobs']['enterprise-compose-smoke']['steps']
-    build_index, _, args = command(steps, 'build_grafana_20261122.py')
+    build_index, _, args = command(steps, 'build_grafana_20261211.py')
     compile_index = next(i for i, step in enumerate(steps)
                          if step.get('run') == 'python scripts/ci_compose_build.py')
     cache_index = next(i for i, step in enumerate(steps)
@@ -388,13 +388,13 @@ def test_enterprise_and_compose_consume_source_image_without_a_second_uncontroll
         assert not steps[index].get('continue-on-error')
         if index != cache_index:
             assert steps[index].get('if') is None
-    assert args == {'--output-dir': BASE + 'grafana-1326-build'}
+    assert args == {'--output-dir': BASE + 'grafana-1328-build'}
     assert not any('scripts/fetch_grafana_fixed_20261107.py' in step.get('run', '') for step in steps)
     receipt_upload = next(step for step in steps if step.get('with', {}).get('name', '').startswith('enterprise-grafana-source-'))
     assert 'always()' in receipt_upload['if']
     assert set(receipt_upload['with']['path'].splitlines()) == {
-        BASE + 'grafana-1326-build/build-receipt.json', BASE + 'grafana-1326-build/image-inspect.json',
-        BASE + 'grafana-1326-build/actual-payload/runtime-manifest.json.gz'}
+        BASE + 'grafana-1328-build/build-receipt.json', BASE + 'grafana-1328-build/image-inspect.json',
+        BASE + 'grafana-1328-build/actual-payload/runtime-manifest.json.gz'}
     grafana = yaml.safe_load((ROOT / 'compose.yaml').read_text(encoding='utf-8'))['services']['grafana']
-    assert grafana['image'] == 'deepresearch-grafana-source:20261122' and 'build' not in grafana
-    assert grafana['x-deepresearch-source-build'] == 'grafana-source-20261122' and grafana['pull_policy'] == 'never'
+    assert grafana['image'] == 'deepresearch-grafana-source:20261211' and 'build' not in grafana
+    assert grafana['x-deepresearch-source-build'] == 'grafana-source-20261211' and grafana['pull_policy'] == 'never'

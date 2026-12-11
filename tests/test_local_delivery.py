@@ -123,7 +123,7 @@ def test_observability_prepares_source_profile_before_start_and_never_reuses_old
     assert calls[0][:2] == [local.sys.executable, str(local.ROOT / 'scripts/build_minio_alpine_20261121.py')]
     assert ('--no-build' in calls[0]) is no_build
     assert '--prepare' not in calls[0] and '--artifact' not in calls[0]
-    assert calls[1][:2] == [local.sys.executable, str(local.ROOT / 'scripts/build_grafana_20261122.py')]
+    assert calls[1][:2] == [local.sys.executable, str(local.ROOT / 'scripts/build_grafana_20261211.py')]
     assert ('--no-build' in calls[1]) is no_build
     assert calls[2][:2] == ['docker', 'compose'] and 'up' in calls[2]
     assert calls[2][calls[2].index('-p') + 1] == 'isolated-fixture'
@@ -145,7 +145,7 @@ def test_missing_or_changed_source_image_blocks_local_start_without_old_artifact
 
     def run(command, **kwargs):
         calls.append(command)
-        if str(local.ROOT / 'scripts/build_grafana_20261122.py') in command:
+        if str(local.ROOT / 'scripts/build_grafana_20261211.py') in command:
             raise subprocess.CalledProcessError(1, command)
 
     monkeypatch.setattr(local.subprocess, 'run', run)

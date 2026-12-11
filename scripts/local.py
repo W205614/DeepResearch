@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.no_build:
             builders.append([sys.executable, str(ROOT / 'scripts/build_go_otel_security_20261114.py'),
                              '--artifact', 'grafana'])
-        builders.append([sys.executable, str(ROOT / 'scripts/build_grafana_20261122.py')])
+        builders.append([sys.executable, str(ROOT / 'scripts/build_grafana_20261211.py')])
     for candidate in builders:
         if args.no_build:
             candidate.append('--no-build')

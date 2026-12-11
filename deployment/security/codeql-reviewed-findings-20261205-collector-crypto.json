@@ -86,7 +86,7 @@
         "deployment/security/agent-native-evidence/supplement-20261107/sqlite-release-3_54_1.html": "69bf98f8cb8730c88b01414cdc4436fb3c65443dae405957b40efab9976f1e12",
         "deployment/security/agent-native-fixed-code-supplement-20261107.json": "f0960cbc117072656b5038706634e11f79281fe876f84642fa234953f25338df",
         "scripts/check_agent_native_packages.py": "f58993e9d958b39e8dad90883cd1af2ece225fcc2ee6f0f5d60ed8df92a04ac7",
-        "compose.yaml": "e8636e6e72eec89ee2577d1ccd7e71a20bc597b49f31f984ab222fdf94018fff",
+        "compose.yaml": "2c696ddf23d654fb8f207d19e6d4133aa57408ac776dd96edbc5ab5c630effe9",
         "frontend/Dockerfile": "bb0c1c10335026de25da0a9d5617a4cedb53b28927ac1ffd04802741ef5d0173",
         "frontend/nginx.conf": "9dfa67b7fe4d3159b2dabf772c51a82e625b3757de35ca37bd36db297c15ccb2",
         "Dockerfile": "8884e246dc45c42c8b632b49d99f3cb9ed2e601b25ef4bed06ee87fafd61693f",
@@ -170,9 +170,9 @@
         "deployment/vendors/grafana-20261110/busybox/wget-http-request-boundary.patch": "2c0e1249492901997598679ad17f381b7ca8fb1c13c0ae3872abb9da6b6c2602",
         "deployment/vendors/grafana-20261110/busybox/write_metadata.py": "1c0bf813198bf3acfaf9aff0259cacc6377c7d6863f51d38a130bc3e52966448",
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
-        ".github/workflows/ci.yml": "078ba0dde6c1fe0277e7de131417408be899e2d22b2201fcad1cf5c502bdf477",
+        ".github/workflows/ci.yml": "ea901923db34c086cd30c67bcebd9bb3969f29adcd20bd74852f46279cfc1c30",
         ".github/workflows/rag-quality.yml": "51e1c64c2825fac25e1a90ca28a4722c71c01e6dca7996a9069239db1a3825fa",
-        ".github/workflows/security.yml": "681617c88d283337b43737e5b8982b256e09f787935214030a849ec6dee50bb1",
+        ".github/workflows/security.yml": "91b275159f820ff9c765e82b85f679acb67887f35211ab14a80beca577325ad8",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
         "deployment/compose/compose.cloud.yaml": "fe7e40d52ad9a73bfea5abb85b50f87ae2036124164eec38987316b1506e8707",
         "deployment/compose/compose.verify.yaml": "28ad817012b9f3e7a6d64d6564331bc02b6890ffb93379d0d60802467189dbc8",
@@ -195,12 +195,12 @@
         "scripts/build_minio_os_20261113.py": "28700eed440f39872674c80dfb55b7bbe298375be628ecd9c2eb2401a6178b54",
         "scripts/check_production_config.py": "e1fdae7f8f2719ba7232f134f1d5eb5c1c3a07a9e4a2ab194da948602064ff41",
         "scripts/collect_minio_os_native_20261113.py": "1adfa20b2ca496dc19117808cfbb136051ec99e5aa74cb03e69da4bb0bad8076",
-        "scripts/local.py": "59cb81b5bf98a5b84ad5a249b6beca7a83434cbe295bfa5951af8c5b0b472fa7",
+        "scripts/local.py": "4b069473fb854acfaed0f1caf49c32684a8594936bf658a799217cb4ed183b4b",
         "scripts/minio_rpm_facts_20261113.py": "23e7fd3ef3666e212bc1f3eb49704e9d6ee6b260e90b3b82e55d45162e293d3e",
         "scripts/prefetch_go_security_modules_20261112.py": "2b6864129c0f8e1d2b555cd135eef9f1aba90a0146af06f22bd7d21b15bad391",
         "scripts/prefetch_minio_os_inputs_20261113.py": "2cb68b0a148f496c37aa42cd066d9e62702ebfff1d5d3a4daad33c6e6d6fac34",
         "scripts/prefetch_minio_source_20261112.py": "97f8de995d1fb62e8210b778193b9571c2bf5f86a9011640959531676e4b859b",
-        "scripts/runtime_ci_inventory.py": "a4748db1b0547278fe7e1477413a72dcfbc6bed7764841f19fb2c79b2bf6e4b0",
+        "scripts/runtime_ci_inventory.py": "970f3352cc024a0d8f6a044ec1d1c374f04c7193cd4872ba78d6da417ca74563",
         "deployment/security/codeql-native-defaults-addendum-20261113.json": "f6cfccdfe4cac220810a059e64d1d58f8da5deaa959d300cc350e4cea12fc77f",
         ".env.example": "10c36b88924dd6fe2b092ec3810e0d95a11cd6f41ebc3542e07436514032f42a",
         "deployment/security/codeql-search-timeout-defaults-addendum-20261113.json": "60c012109985248c7409d87d289e1458098eb2884e6fcfe0c6c708496982ea77",
@@ -408,8 +408,8 @@
         "deployment/security/agent-structured-locator-20261113-evidence/source-native-comparison.json": "5188273f78b3be8e531c51d7bdfaaad34a144bfe8445ebf3d27ecc4f863b5b54",
         "deployment/security/grafana-source-20261110-evidence/runtime/runtime-manifest-canonical.json.gz": "e7eac53d6007f52858ba1e8c8cdfa33bc4e387a8e2e500bfe8b4e394ff8d559a",
         "scripts/ci_compose_build.py": "5f8228753e251d3904ad493b3a46dcb0fd72ea980c2fd100d0ec0eac969783b2",
-        "tests/test_ci_compose_build.py": "ac4a3188c47701bfd488e85fcdd2827c1a8d87fbfc82868968d1bd8960ec50bd",
-        "tests/test_fs_workflow_gate.py": "c336b019d519f6d8591ac3363957318835b57218e514a8ebf58711692a3abfde",
+        "tests/test_ci_compose_build.py": "0ba51e48b7e423702f383f1acf2471c6ca09c2e219c581b08aa7a3d4605e2999",
+        "tests/test_fs_workflow_gate.py": "5b5bcdd9aa685b8b2ad6b2f3f92e6cbb410723318899229ac188eebf7d26550b",
         "scripts/build_codeql_ci_disk_review_20261114.py": "c3957cb702e9d93b1d0b276277c71d21b95266daa7bd7dab9acd4926879379a7",
         ".gitattributes": "066d5b097a92cd9d61adf5d7dd886f3c101f71a9de8b4263e4a7318bd836a503",
         "deployment/security/codeql-reviewed-findings-20261113-exact-image-cache.json": "1648a79bd36430717a266da278afe733711d28ec183893335d01f140cc4bdb78",
@@ -462,7 +462,7 @@
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "5f0e7762dd778d31556891aedbe904bfd08ee6c194929488d4f1682776de2389",
+        "scripts/check_grafana_source_scan_20261121.py": "5343a3e474ffc14d1c682df0818b46c351394084f7b9e2ecb09b68b346ab6fa3",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9"
       }
     }
@@ -772,5 +772,42 @@
       }
     },
     "scope": "Bind the measured Tempo module inventory and the Compose image name for the independently reviewed Tempo rebuild. CodeQL finding identities and thresholds retain their original values."
+  },
+  "grafana_1328_20261211": {
+    "changed_bindings": {
+      "compose.yaml": {
+        "before": "e8636e6e72eec89ee2577d1ccd7e71a20bc597b49f31f984ab222fdf94018fff",
+        "after": "2c696ddf23d654fb8f207d19e6d4133aa57408ac776dd96edbc5ab5c630effe9"
+      },
+      ".github/workflows/ci.yml": {
+        "before": "078ba0dde6c1fe0277e7de131417408be899e2d22b2201fcad1cf5c502bdf477",
+        "after": "ea901923db34c086cd30c67bcebd9bb3969f29adcd20bd74852f46279cfc1c30"
+      },
+      ".github/workflows/security.yml": {
+        "before": "681617c88d283337b43737e5b8982b256e09f787935214030a849ec6dee50bb1",
+        "after": "91b275159f820ff9c765e82b85f679acb67887f35211ab14a80beca577325ad8"
+      },
+      "scripts/local.py": {
+        "before": "59cb81b5bf98a5b84ad5a249b6beca7a83434cbe295bfa5951af8c5b0b472fa7",
+        "after": "4b069473fb854acfaed0f1caf49c32684a8594936bf658a799217cb4ed183b4b"
+      },
+      "scripts/runtime_ci_inventory.py": {
+        "before": "a4748db1b0547278fe7e1477413a72dcfbc6bed7764841f19fb2c79b2bf6e4b0",
+        "after": "970f3352cc024a0d8f6a044ec1d1c374f04c7193cd4872ba78d6da417ca74563"
+      },
+      "tests/test_ci_compose_build.py": {
+        "before": "ac4a3188c47701bfd488e85fcdd2827c1a8d87fbfc82868968d1bd8960ec50bd",
+        "after": "0ba51e48b7e423702f383f1acf2471c6ca09c2e219c581b08aa7a3d4605e2999"
+      },
+      "tests/test_fs_workflow_gate.py": {
+        "before": "c336b019d519f6d8591ac3363957318835b57218e514a8ebf58711692a3abfde",
+        "after": "5b5bcdd9aa685b8b2ad6b2f3f92e6cbb410723318899229ac188eebf7d26550b"
+      },
+      "scripts/check_grafana_source_scan_20261121.py": {
+        "before": "5f0e7762dd778d31556891aedbe904bfd08ee6c194929488d4f1682776de2389",
+        "after": "5343a3e474ffc14d1c682df0818b46c351394084f7b9e2ecb09b68b346ab6fa3"
+      }
+    },
+    "scope": "Bind the Grafana 13.2.8 source profile selection, build workflows, full-report gate and measured source locks. Existing CodeQL finding identities and thresholds retain their values."
   }
 }

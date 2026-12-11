@@ -410,10 +410,15 @@ def test_source_grafana_inventory_binds_selected_recipe_and_does_not_claim_old_a
     dockerfile = tmp_path / inventory.SOURCE_DOCKERFILE
     dockerfile.parent.mkdir(parents=True)
     dockerfile.write_text('FROM scratch\n')
-    active_dockerfile = tmp_path / inventory.GRAFANA_1326_DOCKERFILE
+    from scripts.build_grafana_20261211 import REVIEW
+
+    reviewed = tmp_path / REVIEW
+    reviewed.parent.mkdir(parents=True)
+    reviewed.write_text('synthetic security review\n')
+    active_dockerfile = tmp_path / inventory.GRAFANA_1328_DOCKERFILE
     active_dockerfile.write_text('FROM checked-donor\n')
     profile_path = tmp_path / inventory.SOURCE_PROFILE_PATH
-    profile_path.parent.mkdir(parents=True)
+    profile_path.parent.mkdir(parents=True, exist_ok=True)
     profile_path.write_text('synthetic exact profile\n')
     profile = {'profile': inventory.SOURCE_PROFILE, 'image': inventory.SOURCE_GRAFANA,
                'context': '.', 'dockerfile': inventory.SOURCE_DOCKERFILE,
@@ -421,11 +426,14 @@ def test_source_grafana_inventory_binds_selected_recipe_and_does_not_claim_old_a
     monkeypatch.setattr(scripts, 'check_grafana_source_build_20261114',
                         SimpleNamespace(load_profile=lambda root: profile), raising=False)
     selection = inventory.grafana_selection(tmp_path)
-    assert selection['profile'] == inventory.GRAFANA_1326_PROFILE and selection['mode'] == 'source_build'
+    assert selection['profile'] == inventory.GRAFANA_1328_PROFILE and selection['mode'] == 'source_build'
     assert selection['published'] is False and 'authorization_verified' not in selection
     assert selection['recipe_sha256'] == inventory.candidate.file_hash(active_dockerfile)
-    assert selection['subject'] == {'build_profile': inventory.GRAFANA_1326_PROFILE}
-    assert selection['retained_backend_source'] == {'build_profile': inventory.SOURCE_PROFILE,
+    assert selection['subject'] == {
+        'build_profile': inventory.GRAFANA_1328_PROFILE,
+        'security_review_sha256': inventory.candidate.file_hash(reviewed),
+    }
+    assert selection['retained_asset_source'] == {'build_profile': inventory.SOURCE_PROFILE,
                                                    'profile_sha256': inventory.candidate.file_hash(profile_path)}
     dockerfile.write_text('FROM changed-recipe\n')
     with pytest.raises(ValueError, match='exact current build entry'):

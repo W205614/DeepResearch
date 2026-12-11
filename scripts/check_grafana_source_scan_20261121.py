@@ -17,6 +17,7 @@ from scripts import check_grafana_source_build_20261110 as prior_build  # noqa: 
 from scripts import check_grafana_source_build_20261114 as current  # noqa: E402
 from scripts.retained_source_review_20261112 import snapshot  # noqa: E402
 from scripts import go_lock_upgrade_20261122 as lock_upgrade  # noqa: E402
+from scripts import check_grafana_20261211 as grafana_refresh  # noqa: E402
 
 
 from scripts.source_dependency_migration_20261115 import (  # noqa: E402
@@ -182,9 +183,14 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
                         'The retained Grafana OpenFGA lock changed: ' + archived_path)
     openfga_rows = [{'id': 'CVE-2026-137181', 'target': path, 'package': 'github.com/openfga/openfga',
                      'version': 'v1.18.3', 'severity': 'HIGH'} for path in OPENFGA_RETAINED_LOCKS]
-    expected = {**review, 'target_inventory_sha256': inventories,
+    refreshed_grafana = grafana_refresh.load_proof(root)['source_scan']
+    current.require(not (inventories.keys() & refreshed_grafana['target_inventory_sha256'].keys()),
+                    'Refreshed Grafana must have its own immutable lock paths')
+    expected = {**review, 'scan_targets': sorted(review['scan_targets'] + refreshed_grafana['scan_targets']),
+                'target_inventory_sha256': inventories | refreshed_grafana['target_inventory_sha256'],
                 'findings': [row for row in review['findings']
-                             if prior_build.finding_key(row) not in SOURCE_ONLY_FINDINGS] + openfga_rows}
+                             if prior_build.finding_key(row) not in SOURCE_ONLY_FINDINGS]
+                + openfga_rows + refreshed_grafana['findings']}
     verify_observed(observed, expected)
     from scripts.check_go_runtime_20261115 import load_observability_context
 
@@ -232,7 +238,8 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
     prior.verify_busybox(historical_root, historical)
     new = [row for row in observed['findings'] if prior_build.finding_key(row) not in retained_keys]
     minio_rows = [row for row in new if row['target'] == MINIO_TARGET]
-    new = [row for row in new if row['target'] != MINIO_TARGET and row not in openfga_rows]
+    new = [row for row in new if row['target'] != MINIO_TARGET and row not in openfga_rows
+           and row not in refreshed_grafana['findings']]
     current.require(new == review['additional_historical_otel_findings'] and not minio_rows,
                     'Additional source findings exceed the exact reviewed migration scope')
     profile = current.load_profile(root)
@@ -260,6 +267,7 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
             'verified_all_severity_findings': len(observed['findings']),
             'additional_historical_otel_findings': new, 'retained_openfga_findings': openfga_rows,
             'current_retained_proofs': current_proofs,
+            'new_grafana_source_findings': refreshed_grafana['findings'],
             'additional_minio_findings': minio_rows,
             'upgraded_source_dependency_alerts_absent': list(SOURCE_ONLY_FINDINGS),
             'raw_report_modified': False, 'historical_compilation_is_current': False,
@@ -279,9 +287,9 @@ def evaluate(scan, receipt, original, candidate, inventory, *, raw_sha256, origi
         source_commit=source_commit, tracked_clean=tracked_clean,
         historical=historical, historical_root=historical_root, root=root)
     current.require(inventory == runtime_ci_inventory.build_record(root)
-                    and inventory['grafana_selection']['profile'] == runtime_ci_inventory.GRAFANA_1326_PROFILE
+                    and inventory['grafana_selection']['profile'] == runtime_ci_inventory.GRAFANA_1328_PROFILE
                     and inventory['grafana_selection']['mode'] == 'source_build'
-                    and inventory['grafana_selection']['retained_backend_source']['build_profile'] == current.PROFILE,
+                    and inventory['grafana_selection']['retained_asset_source']['build_profile'] == current.PROFILE,
                     'Actual current Compose/CI selection differs from the new source subject')
     return result
 
