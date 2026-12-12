@@ -102,6 +102,7 @@ async def main_async(args):
                 if args.demo else Settings(demo_mode=False, data_dir=data_dir, database_url='', queue_backend='local',
                                                object_store_backend='filesystem', document_scan_mode='disabled',
                                                vector_collection_prefix=f"dr_eval_{uuid.uuid4().hex[:12]}"))
+    settings.reranker_enabled = args.with_reranker
     if not args.demo and settings.missing():
         raise ValueError("真实评测缺少配置：" + "、".join(settings.missing()))
     settings.allow_internal_model_processing = True  # Explicit isolated corpus-evaluation CLI only.
@@ -110,9 +111,9 @@ async def main_async(args):
     runtime = await Runtime(settings, isolated_mode=True).start()
     try:
         await runtime.db.ensure_personal_workspace('evaluator', 'Isolated retrieval evaluation', (0, 2))
-        configured_reranker = bool(runtime.settings.reranker_url and runtime.settings.reranker_model)
+        configured_reranker = settings.reranker_model and (settings.reranker_provider == "openai" or settings.reranker_url)
         if args.with_reranker and not configured_reranker:
-            raise ValueError("--with-reranker requires RERANKER_URL and a reachable compatible service")
+            raise ValueError("--with-reranker requires a configured reranker")
         for row in corpus:
             path = (corpus_path.parent / row["path"]).resolve()
             document = await runtime.documents.add("evaluator", row["name"], path.read_bytes())
@@ -150,7 +151,8 @@ async def main_async(args):
             row.update({f"vector_{key}": value for key, value in metrics(vector_hits, expected, args.cutoffs).items()})
             row.update({f"hybrid_{key}": value for key, value in metrics(hybrid, expected, args.cutoffs).items()})
             if args.with_reranker:
-                row.update({"reranked_retrieved_documents": document_titles(reranked),
+                row.update({"ranking_stage": reranked[0]["ranking_stage"] if reranked else "empty",
+                            "reranked_retrieved_documents": document_titles(reranked),
                             "reranked_cold_ms": timing[f"reranked-cold-{case['id']}"]["total_ms"],
                             "reranked_warm_ms": timing[f"reranked-warm-{case['id']}"]["total_ms"],
                             "reranked_warm_cache_hit": timing[f"reranked-warm-{case['id']}"]["cache_hit"]})
@@ -181,7 +183,7 @@ async def main_async(args):
                               "vector_only_query_embedding_inputs_per_query": 1,
                               "hybrid_cold_query_embedding_inputs_per_query": 1,
                               "hybrid_warm_query_embedding_inputs_per_query": 0,
-                              "llm_calls_for_retrieval_evaluation": 0,
+                              "llm_calls_for_retrieval_evaluation": (len(rows) if args.with_reranker and settings.reranker_provider == "openai" else 0),
                               "reranker_calls_per_cold_query": 1 if args.with_reranker else 0,
                               "note": "请求计数，不是货币成本；实际金额取决于部署时的嵌入与重排服务定价。"},
                "cases": rows}
@@ -190,11 +192,13 @@ async def main_async(args):
         quality_improved = (reranked_summary["ndcg_at_5"] > optimized["ndcg_at_5"]
                             or reranked_summary["mrr_at_max_k"] > optimized["mrr_at_max_k"])
         summary["reranker_gate"] = {
+            "all_reranked": all(row["ranking_stage"] == "rerank" for row in rows),
             "recall_not_lower": reranked_summary[recall_key] >= optimized[recall_key],
             "ranking_improved": quality_improved,
             "p95_added_ms": round(reranked_summary["p95_cold_ms"] - optimized["p95_cold_ms"], 2),
         }
-        summary["reranker_gate"]["passed"] = (summary["reranker_gate"]["recall_not_lower"]
+        summary["reranker_gate"]["passed"] = (summary["reranker_gate"]["all_reranked"]
+            and summary["reranker_gate"]["recall_not_lower"]
             and quality_improved and summary["reranker_gate"]["p95_added_ms"] <= 2000)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")

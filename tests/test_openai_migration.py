@@ -18,6 +18,19 @@ def official(provider):
     return provider
 
 
+def test_openai_reranker_needs_no_separate_secret_and_requires_official_destination():
+    values = dict(_env_file=None, demo_mode=False, reranker_provider="openai", reranker_enabled=True,
+                  reranker_model="gpt-6-luna", llm_api_key="fixture", embedding_api_key="fixture",
+                  reranker_url="", reranker_api_key="")
+    assert Settings(**values).missing() == []
+    with pytest.raises(ValueError, match="official OpenAI"):
+        Settings(**values, llm_base_url="https://example.org/v1")
+    with pytest.raises(ValueError, match="official OpenAI"):
+        Settings(**values, llm_provider="compatible")
+    with pytest.raises(ValueError, match="GPT model"):
+        Settings(**{**values, "reranker_model": "bge"})
+
+
 def test_openai_defaults_preserve_specialized_embedding_and_bge_reranker():
     settings = Settings(_env_file=None)
     assert settings.llm_model_id == settings.vision_model_id == 'gpt-6.1-sol'
@@ -33,7 +46,12 @@ def test_legacy_api_check_is_configuration_only_without_http_or_ledger(tmp_path,
     def forbidden(*args, **kwargs):
         raise AssertionError('Configuration checks must not construct a network client')
     monkeypatch.setattr(httpx, 'AsyncClient', forbidden)
-    report = inspect_configuration(Settings(_env_file=None, llm_api_key='fixture', embedding_api_key='fixture'))
+    report = inspect_configuration(Settings(_env_file=None, llm_api_key='fixture', embedding_api_key='fixture',
+                                            reranker_provider='openai', reranker_model='gpt-6-luna'))
+    assert report['reranker_provider'] == 'openai' and report['reranker_model'] == 'gpt-6-luna'
+    legacy = inspect_configuration(Settings(_env_file=None, llm_api_key='fixture', embedding_api_key='fixture',
+                                            reranker_provider='http', reranker_api_key=''))
+    assert not legacy['configuration_present'] and legacy['missing_variables'] == ['RERANKER_API_KEY']
     assert report['configuration_present'] and report['supplier_http_requests'] == 0
     assert report['live_connectivity'] == 'not_checked'
     assert 'openai_smoke.py' in report['next_step']

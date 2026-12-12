@@ -7,7 +7,7 @@ import hashlib
 
 import asyncpg
 
-from .db import now, uid
+from .consistency import now, uid
 from .run_views import read_owned_run
 
 

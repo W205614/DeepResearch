@@ -36,8 +36,8 @@ async def main_async(args):
     if not settings.llm_api_key.get_secret_value() or not settings.embedding_api_key.get_secret_value():
         raise ValueError("本地问答联合评测需要真实 LLM_API_KEY 与 EMBEDDING_API_KEY")
     if args.with_reranker:
-        if not settings.reranker_url or not settings.reranker_model:
-            raise ValueError("--with-reranker requires RERANKER_URL and RERANKER_MODEL")
+        if not settings.reranker_model or (settings.reranker_provider == "http" and not settings.reranker_url):
+            raise ValueError("--with-reranker requires a configured reranker")
         settings.reranker_enabled = True
     else:
         settings.reranker_enabled = False
@@ -69,6 +69,7 @@ async def main_async(args):
             retrieved = {row["title"] for row in hits}
             expected = set(case.get("relevant_documents", []))
             retrieval_pass = expected.issubset(retrieved) if expected else True
+            verdict["ranking_stage"] = hits[0]["ranking_stage"] if hits else "empty"
             verdict["retrieval_pass"] = retrieval_pass
             verdict["passed"] = verdict["passed"] and retrieval_pass
             verdict["retrieved_documents"] = sorted(retrieved)
@@ -101,7 +102,7 @@ async def main_async(args):
                         "reranker": reranker_calls},
         "results": results,
     }
-    gate_passed = summary["passed"]
+    gate_passed = summary["passed"] and not any(row["ranking_stage"] == "fusion_fallback" for row in results)
     if args.baseline:
         baseline = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
         added = round(report["latency"]["p95_ms"] - baseline["latency"]["p95_ms"], 2)

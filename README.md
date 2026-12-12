@@ -185,7 +185,7 @@ Java 管理公开接口、权限、任务准入、Outbox 和正式报告。Pytho
 
 从 `main` 构建时，`scripts/local.py start` 会先准备固定的 Silo 和 mcli，再构建 Alpine 存储镜像。日常 Compose 沿用 `/minio_data` 挂载，隔离组件测试使用 `/data`。Agent 从固定输入重新编译 glibc、libstdc++ 和 OpenSSL，[源码锁](deployment/vendors/agent-native-20261122/source.lock.json)记录归档摘要和补丁来源。Security 会用原始扫描的全部严重级别检查实际运行镜像。公开应用镜像按各版本页提供。
 
-同一启动入口为 Milvus 准备固定的 Go 和 Kafka 组件，再构建 Ubuntu 24.04 运行层。加上 `--observability` 会构建 Grafana 13.2.7 与仓库已核验的 13 个内置后端。已有部署可继续通过原 Compose 覆盖文件固定各服务的镜像摘要。
+同一启动入口为 Milvus 准备固定的 Go 和 Kafka 组件，再构建 Ubuntu 24.04 运行层。加上 `--observability` 会构建 Grafana 13.2.8 与仓库已核验的 13 个内置后端。已有部署可继续通过原 Compose 覆盖文件固定各服务的镜像摘要。
 
 `main` 的 MinIO 源码锁使用 NATS Server `v2.12.15`，Loki 源码锁使用 containerd `v2.2.10`。NATS Server 和 containerd 均未编入这两个服务的运行程序。
 
@@ -197,7 +197,9 @@ Java 管理公开接口、权限、任务准入、Outbox 和正式报告。Pytho
 | --- | --- |
 | `LLM_API_KEY` | 所配置模型服务的密钥，默认官方 OpenAI |
 | `EMBEDDING_API_KEY` | 官方嵌入；新安装默认 `text-embedding-3-large`、3072 维 |
-| `RERANKER_API_KEY` | 可选 SiliconFlow 重排；不用时设置 `RERANKER_ENABLED=false` |
+| `BOCHA_API_KEY` | 显式选择 `WEB_SEARCH_PROVIDER=bocha` 时必填 |
+| `RERANKER_PROVIDER` | 本分支新建配置使用 `openai`，由 `gpt-6-luna` 复用 `LLM_API_KEY` 重排。关闭时设置 `RERANKER_ENABLED=false` |
+| `RERANKER_API_KEY` | v0.1.13 和本分支的 `http` 模式使用独立重排密钥。GPT 重排无需填写 |
 | 初始化生成的数据库、存储、内部服务及管理端凭据 | 不同角色独立身份，不需重复填写同一密码 |
 | `PLATFORM_OPERATOR_SUBJECTS` | 需要平台治理时填写 IdP 账号稳定 `sub`，多个值用逗号分隔 |
 

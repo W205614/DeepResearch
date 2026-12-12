@@ -15,6 +15,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg.errors import UniqueViolation
 from arq.jobs import Job
 
+from .research_context import build_context
 from .research_supplements import merge_supplement, supplement_context
 from ..core.config import Settings
 from ..core.db import Database, now, uid
@@ -25,15 +26,16 @@ from ..research.graph import ResearchGraph
 from ..research.verification_contract import CURRENT_VERIFICATION
 from ..core.observability import configure_task_logger, error_category, inject_trace_context, run_label
 from ..core.metrics import DLQ_DEPTH, DLQ_EVENTS, FAILURES, QUEUE_DEPTH, RUNS, RUN_SECONDS, FALLBACKS
-from ..infrastructure.providers import Providers, ServiceError
+from ..infrastructure.providers import Providers
+from ..core.errors import ServiceError
 from ..infrastructure.reranker import RerankerClient
 from ..infrastructure.vectors import VectorIndex
-from ..core.reliability import Execution, execution, quality, ServiceError as ReliabilityError
+from ..core.reliability import Execution, execution, quality
 from ..core.checkpoints import FencedCheckpointer
 from ..core.consistency import affected
 from ..research.source_validity import validate_sources
 from ..core.recovery_contract import parse_schedule
-from ..core.usage_governance import usage_scope, UsageScope
+from ..core.usage_governance import paid_scope, usage_scope, UsageScope
 from .retention import Retention
 from .run_cleanup import RunCleanup, RunDeletion, CleanupResult
 
@@ -55,7 +57,7 @@ class Runtime:
         self.db = PostgresDatabase(settings.database_url) if settings.database_url else Database(settings.data_dir / "research.sqlite3")
         self.db.reliability_settings = settings
         self.providers = Providers(settings, self.db)
-        self.reranker = RerankerClient(settings, db=self.db)
+        self.reranker = RerankerClient(settings, db=self.db, providers=self.providers)
         self.vectors = VectorIndex(settings, self.db)
         self.documents = Documents(settings, self.db, self.providers, self.vectors, self.reranker)
         self.attachments = Attachments(self.db, settings, self.documents.store)
@@ -288,9 +290,9 @@ class Runtime:
             COUNT(*) FILTER (WHERE user_id=?) AS workspace_total
             FROM runs WHERE status IN ('queued','interrupted')""", (workspace_id,))
         if waiting["total"] >= self.settings.max_queued_runs:
-            raise ReliabilityError("平台待处理任务已满，请稍后重试", code="queue_full")
+            raise ServiceError("平台待处理任务已满，请稍后重试", code="queue_full")
         if waiting["workspace_total"] >= self.settings.workspace_max_queued_runs:
-            raise ReliabilityError("当前工作空间待处理任务已满，请稍后重试", code="workspace_queue_full")
+            raise ServiceError("当前工作空间待处理任务已满，请稍后重试", code="workspace_queue_full")
 
     async def create(self, user, request, actor_subject: str | None = None):
         actor_subject = actor_subject or user
@@ -307,7 +309,7 @@ class Runtime:
                 return await self.db.owned_run(previous["id"], user)
             if request.data_policy == "restricted" or (request.data_policy == "internal" and
                     not self.settings.demo_mode and not self.settings.allow_internal_model_processing):
-                raise ReliabilityError("内部资料尚未获准由已配置模型处理；敏感资料禁止外发", code="egress_denied", retryable=False)
+                raise ServiceError("内部资料尚未获准由已配置模型处理；敏感资料禁止外发", code="egress_denied", retryable=False)
             if not self.settings.demo_mode:
                 from ..core.reliability import fingerprint
                 from ..core.config import endpoint
@@ -392,79 +394,9 @@ class Runtime:
         return f"research:{run_id}:{max(1, number)}"
 
     async def context(self, run):
-        from ..core.usage_governance import paid_scope
         with paid_scope(run["user_id"], run.get("created_by") or run["user_id"], "research"):
-            return await self._authorized_context(run)
-
-    async def _authorized_context(self, run):
-        if run.get("data_policy") == "public":
-            # Public search must never inherit private thread reports or memories.
-            return ""
-        owner_subject = run.get("created_by") or run["user_id"]
-        from .document_access import require_sources
-        member = await self.db.membership(run["user_id"], owner_subject)
-        async def visible_history(row):
-            if not self.settings.demo_mode and not member:
-                return False
-            if (not member or member["role"] != "admin") and row.get("created_by") != owner_subject:
-                return False
-            try:
-                raw = row.get("sources") or "[]"
-                await require_sources(self.db, run["user_id"], json.loads(raw) if isinstance(raw, str) else raw)
-            except (ServiceError, ValueError, TypeError):
-                return False
-            return True
-        preferences = await self.db.rows("""SELECT content FROM memories
-            WHERE owner_subject=? AND kind='preference' ORDER BY created_at DESC LIMIT 20""", (owner_subject,))
-        profile = await self.db.one("SELECT content FROM memories WHERE owner_subject=? AND kind='profile'",
-                                    (owner_subject,))
-        history_params = (run["thread_id"], run["user_id"], run["id"])
-        turn_index = await self.db.rows("""SELECT id,topic,status,created_by,sources FROM runs WHERE thread_id=? AND user_id=?
-            AND id!=? AND status IN ('completed','insufficient') ORDER BY created_at DESC LIMIT ?""",
-            history_params + (self.settings.conversation_turn_limit,))
-        detailed_history = await self.db.rows("""SELECT id,topic,report,status,created_by,sources FROM runs WHERE thread_id=? AND user_id=?
-            AND id!=? AND status IN ('completed','insufficient') ORDER BY created_at DESC LIMIT ?""",
-            history_params + (self.settings.conversation_recent_runs,))
-        turn_index = [row for row in turn_index if await visible_history(row)]
-        detailed_history = [row for row in detailed_history if await visible_history(row)]
-        summaries, seen = [], set()
-        if await self.db.one("SELECT id FROM memories WHERE user_id=? AND kind='semantic' LIMIT 1", (run["user_id"],)):
-            try:
-                vector = (await self.providers.embed([run["topic"]]))[0]
-                hits = await self.vectors.search("memories", run["user_id"], vector, limit=3, thread_id=run["thread_id"])
-                for hit in hits:
-                    try:
-                        score = float(hit.get("score", -1))
-                    except (TypeError, ValueError):
-                        continue
-                    if score < self.settings.semantic_memory_min_score:
-                        continue
-                    memory = await self.db.one("""SELECT m.content,r.sources,r.created_by FROM memories m JOIN runs r ON r.id=m.run_id
-                        WHERE m.id=? AND m.user_id=? AND r.user_id=? AND m.kind='semantic' AND r.thread_id=?""",
-                        (hit["id"], run["user_id"], run["user_id"], run["thread_id"]))
-                    if memory and await visible_history(memory) and memory["content"] not in seen:
-                        seen.add(memory["content"])
-                        summaries.append({"content": memory["content"], "similarity": round(score, 3), "_source_run": memory})
-            except ServiceError as exc:
-                await self.db.event(run["id"], "warning", {"message": str(exc)})
-        # Embedding/vector awaits may overlap a grant revocation. Recheck all
-        # selected history immediately before constructing a model context.
-        turn_index = [row for row in turn_index if await visible_history(row)]
-        detailed_history = [row for row in detailed_history if await visible_history(row)]
-        summaries = [{key: value for key, value in summary.items() if key != "_source_run"}
-                     for summary in summaries if await visible_history(summary["_source_run"])]
-        await self.db.event(run["id"], "memory_context", {"preferences": len(preferences),
-                            "session_runs": len(turn_index), "session_detail_runs": len(detailed_history),
-                            "semantic_memories": len(summaries),
-                            "semantic_min_score": self.settings.semantic_memory_min_score})
-        return json.dumps({"当前用户个人设定": profile["content"] if profile else "",
-            "用户明确保存的偏好": [p["content"] for p in preferences],
-            "会话问题索引_仅用于延续对话_不是新事实证据": [
-                {"topic": h["topic"][:160], "status": h["status"]} for h in reversed(turn_index)],
-            "最近会话记录_仅用于延续对话_不是新事实证据": [
-                {"topic": h["topic"], "report": h["report"][:1400], "status": h["status"]}
-                for h in reversed(detailed_history)],
-            "相关语义记忆_仅供理解上下文_必须重新核查": summaries}, ensure_ascii=False)[:14000]
+            return await build_context(run, db=self.db, settings=self.settings,
+                                       providers=self.providers, vectors=self.vectors)
 
     async def save_summary(self, run, report):
         summary = f"主题：{run['topic']}\n历史研究摘要（需重新核查）：\n{report[:2000]}"
@@ -613,7 +545,7 @@ class Runtime:
                                           or validation.get("checked_claims") or validation.get("supported_claims")
                                           or re.search(r"\[[WL]-[a-f0-9]+\]", report))
                     if carries_claims and not CURRENT_VERIFICATION.matches_result(validation):
-                        raise ReliabilityError("保存的研究核验合同已更新，请重新发起研究",
+                        raise ServiceError("保存的研究核验合同已更新，请重新发起研究",
                                                code="verification_contract_changed", retryable=False,
                                                action="重新发起研究，不复用旧核验结果")
                     validation["quality"] = quality(validation)
@@ -633,7 +565,7 @@ class Runtime:
                     async with self.db.guard("workspace:" + run["user_id"]), self.db.guard("documents:" + run["user_id"]), self.db.guard("execution:" + run_id):
                         await execution.get().check()
                         if corpus_revision >= 0 and corpus_revision != await self.documents.lifecycle.revision(run["user_id"]):
-                            raise ReliabilityError("研究期间资料范围发生变化，请重新研究",code="source_changed",retryable=False)
+                            raise ServiceError("研究期间资料范围发生变化，请重新研究",code="source_changed",retryable=False)
                         await self.documents.lifecycle.revision_context(run)
                         if supplement:
                             await supplement_context(self.db, run, check_sources=not self.settings.demo_mode)
@@ -698,9 +630,9 @@ class Runtime:
             RUNS.labels(status="failed").inc()
             RUN_SECONDS.observe(time.monotonic() - started)
             self.logger.error("run=%s phase=failed category=%s", run_label(run_id), category)
-            if not isinstance(exc, ReliabilityError) or exc.code != "execution_lost":
+            if not isinstance(exc, ServiceError) or exc.code != "execution_lost":
                 await self.fail(run_id, str(exc) if isinstance(exc, ServiceError) else "研究执行失败，请检查服务配置或重试", category=category, attempt=attempt,
-                                detail=exc.detail() if isinstance(exc, ReliabilityError) else None)
+                                detail=exc.detail() if isinstance(exc, ServiceError) else None)
         finally:
             if heartbeat:
                 heartbeat.cancel()
@@ -826,7 +758,7 @@ class Runtime:
             if run["status"] not in {"cancelled", "interrupted", "failed"}:
                 raise ConflictError("当前任务状态不能继续；需要重新研究时请提交新任务")
             if not run.get("can_resume", False) or run["call_attempts"] >= self.settings.max_run_call_attempts or run["reserved_tokens"] >= self.settings.max_run_reserved_tokens:
-                raise ReliabilityError("该任务不可继续；请处理错误原因或缩小问题重新提交", code="resume_denied", retryable=False)
+                raise ServiceError("该任务不可继续；请处理错误原因或缩小问题重新提交", code="resume_denied", retryable=False)
             if run_id in self.tasks:
                 raise ConflictError("任务尚未停止")
             if run["status"] != "interrupted":
@@ -898,7 +830,7 @@ class Runtime:
                                                 (now(), now(), run_id, attempt))
                 if changed:
                     continue
-            except ReliabilityError as exc:
+            except ServiceError as exc:
                 if exc.code != "execution_lost":
                     await self.fail(run_id, str(exc), attempt=attempt, detail=exc.detail())
                     if owner:

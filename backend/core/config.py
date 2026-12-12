@@ -6,6 +6,8 @@ from typing import Literal
 from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .provider_keys import required_provider_keys
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True, hide_input_in_errors=True)
@@ -104,6 +106,8 @@ class Settings(BaseSettings):
     rag_max_corpus_chunks: int = Field(4000, ge=1, le=20000)
     rag_corpus_cache_users: int = Field(4, ge=1, le=32)
     reranker_enabled: bool = True
+    # Existing installations without a provider retain their explicit /rerank service.
+    reranker_provider: Literal["http", "openai"] = "http"
     reranker_url: str = "https://api.siliconflow.cn/v1/rerank"
     reranker_api_key: SecretStr = SecretStr("")
     reranker_model: str = "Pro/BAAI/bge-reranker-v2-m3"
@@ -187,6 +191,15 @@ class Settings(BaseSettings):
             raise ValueError("API base URL must be an HTTP(S) address without credentials or query")
         return value.rstrip("/")
 
+    @model_validator(mode="after")
+    def validate_openai_reranker(self):
+        if self.reranker_enabled and self.reranker_provider == "openai":
+            if self.llm_provider != "openai" or self.llm_base_url != "https://api.openai.com/v1":
+                raise ValueError("OpenAI reranking requires the official OpenAI LLM endpoint")
+            if not self.reranker_model.startswith("gpt-"):
+                raise ValueError("Set RERANKER_MODEL to a GPT model for OpenAI reranking")
+        return self
+
     @field_validator("reranker_url")
     @classmethod
     def validate_optional_api_url(cls, value: str) -> str:
@@ -232,12 +245,8 @@ class Settings(BaseSettings):
     def missing(self) -> list[str]:
         if self.demo_mode:
             return []
-        required = [
-            ("LLM_API_KEY", self.llm_api_key), ("EMBEDDING_API_KEY", self.embedding_api_key),
-        ]
-        if self.web_search_provider == "bocha":
-            required.append(("BOCHA_API_KEY", self.bocha_api_key))
-        return [name for name, val in required if not val.get_secret_value()]
+        required = required_provider_keys(self.web_search_provider, self.reranker_enabled, self.reranker_provider)
+        return [name for name in required if not getattr(self, name.lower()).get_secret_value()]
 
     def prepare(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)

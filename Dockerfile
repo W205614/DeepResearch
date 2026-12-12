@@ -19,6 +19,7 @@ FROM native-toolchain AS glibc-security
 COPY --from=agent-native-sources /glibc_2.43-7.dsc /glibc_2.43.orig.tar.xz /glibc_2.43-7.debian.tar.xz /inputs/
 COPY deployment/vendors/agent-native-20261122/glibc-local-production-only.patch deployment/vendors/agent-native-20261122/glibc-iso2022-production-only.patch /patches/
 COPY deployment/vendors/agent-native-20261122/glibc-stateful-charmaps.patch deployment/vendors/agent-native-20261122/glibc-catalog-locale.patch /patches/
+COPY deployment/vendors/agent-native-20261122/glibc-regex-regs.patch /patches/
 WORKDIR /build
 RUN echo 'a99e5beb8f568765d191f3d0d074cf6b60d2c89dec84f2f4bb70573e52e0a835  /inputs/glibc_2.43-7.dsc' | sha256sum -c - \
     && dpkg-source -x /inputs/glibc_2.43-7.dsc /src \
@@ -26,6 +27,7 @@ RUN echo 'a99e5beb8f568765d191f3d0d074cf6b60d2c89dec84f2f4bb70573e52e0a835  /inp
     && patch -d /src -p1 --fuzz=0 < /patches/glibc-iso2022-production-only.patch \
     && patch -d /src -p1 --fuzz=0 < /patches/glibc-stateful-charmaps.patch \
     && patch -d /src -p1 --fuzz=0 < /patches/glibc-catalog-locale.patch \
+    && patch -d /src -p1 --fuzz=0 < /patches/glibc-regex-regs.patch \
     && ln -s x86_64-linux-gnu/asm /usr/include/asm \
     && /src/configure --prefix=/usr --libdir=/usr/lib/x86_64-linux-gnu --with-headers=/usr/include \
         --enable-kernel=4.19 --enable-stack-protector=strong --enable-bind-now --disable-werror \
@@ -62,9 +64,12 @@ FROM debian:trixie-slim@sha256:38a76d01668772e381ad2826d876627c89e7133e2f8a0f5d5
 # The fixed 3.5.10 release includes the preceding 3.5 fixes.
 COPY --from=agent-native-sources /openssl.tar.gz /tmp/openssl.tar.gz
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential perl && rm -rf /var/lib/apt/lists/*
+COPY deployment/vendors/agent-native-20261122/CVE-2026-95690.patch deployment/vendors/agent-native-20261122/CVE-2026-121481.patch /patches/
 WORKDIR /src
 RUN echo '809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03  /tmp/openssl.tar.gz' | sha256sum -c - \
     && tar -xzf /tmp/openssl.tar.gz --strip-components=1 \
+    && patch -p1 --fuzz=0 < /patches/CVE-2026-95690.patch \
+    && patch -p1 --fuzz=0 < /patches/CVE-2026-121481.patch \
     && ./Configure linux-x86_64 shared no-tests --prefix=/usr --libdir=lib/x86_64-linux-gnu --openssldir=/usr/lib/ssl \
     && SOURCE_DATE_EPOCH=1794873600 make -j4 build_libs \
     && strip --strip-unneeded libcrypto.so.3 libssl.so.3 \

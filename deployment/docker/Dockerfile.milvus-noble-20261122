@@ -18,6 +18,8 @@ RUN printf '%s\n' \
          'cc7cf38a3060a282011e83c946b6cec1aebe9b04e21e133449abe28340a710f6  glibc_2.39-0ubuntu8.12.debian.tar.xz' \
          | sha256sum -c -
 COPY deployment/vendors/agent-native-20261122/glibc-local-production-only.patch deployment/vendors/agent-native-20261122/glibc-iso2022-production-only.patch /patches/
+COPY deployment/vendors/agent-native-20261122/glibc-regex-regs.patch deployment/vendors/agent-native-20261122/glibc-output-charset.patch /patches/
+COPY deployment/vendors/agent-native-20261122/glibc-catalog-locale.patch deployment/vendors/agent-native-20261122/glibc-stateful-charmaps.patch /patches/
 COPY deployment/vendors/milvus/runtime-20261202/CVE-2026-100290.patch deployment/vendors/milvus/runtime-20261202/CVE-2026-115819.patch /patches/
 WORKDIR /build
 RUN mkdir /glibc-src \
@@ -35,22 +37,26 @@ RUN mkdir /glibc-src \
     && find /out/usr/lib -type f -name '*.so*' -exec strip --strip-unneeded '{}' + \
     && install -D -m 0644 /glibc-src/glibc-2.39/COPYING.LIB /out/usr/share/licenses/glibc-source/COPYING.LIB
 
+RUN mkdir -p /out/usr/share/deepresearch \
+    && cd /patches && sha256sum *.patch > /out/usr/share/deepresearch/milvus-glibc-patches.sha256
+
 FROM native-toolchain AS openssl-security
 WORKDIR /input
-RUN origin=https://github.com/openssl/openssl/releases/download/openssl-3.5.10 \
-    && curl --fail --location --retry 2 --retry-all-errors --max-time 150 --retry-max-time 210 \
-         --output openssl.tar.gz "$origin/openssl-3.5.10.tar.gz" \
-         --output openssl.tar.gz.asc "$origin/openssl-3.5.10.tar.gz.asc" \
-    && printf '%s\n' \
+ADD --checksum=sha256:809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03 https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz /input/openssl.tar.gz
+ADD --checksum=sha256:4e5d2a47208b18db1859b1c612bdb09b57a53c2941b643ace215081a0582798d https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz.asc /input/openssl.tar.gz.asc
+RUN printf '%s\n' \
          '809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03  openssl.tar.gz' \
          '4e5d2a47208b18db1859b1c612bdb09b57a53c2941b643ace215081a0582798d  openssl.tar.gz.asc' \
          | sha256sum -c -
 COPY deployment/vendors/milvus/runtime-20261202/openssl-signing-key.asc /input/
+COPY deployment/vendors/agent-native-20261122/CVE-2026-95690.patch deployment/vendors/agent-native-20261122/CVE-2026-121481.patch /patches/
 WORKDIR /build
 RUN gpg --batch --no-autostart --dearmor --output /tmp/openssl-release.gpg /input/openssl-signing-key.asc \
     && gpgv --keyring /tmp/openssl-release.gpg --status-fd 1 /input/openssl.tar.gz.asc /input/openssl.tar.gz > /tmp/openssl-signature.txt \
     && grep -E '^\[GNUPG:\] VALIDSIG .* B146647E45A7B33947AB226B2A2C87D161692D40$' /tmp/openssl-signature.txt \
     && tar -xzf /input/openssl.tar.gz --strip-components=1 \
+    && patch -p1 --fuzz=0 < /patches/CVE-2026-95690.patch \
+    && patch -p1 --fuzz=0 < /patches/CVE-2026-121481.patch \
     && ./Configure linux-x86_64 shared enable-fips no-tests --prefix=/usr --openssldir=/usr/lib/ssl --libdir=lib/x86_64-linux-gnu \
     && (make -j4 > /tmp/openssl-build.log 2>&1 || { tail -50 /tmp/openssl-build.log; exit 1; }) \
     && install -D -m 0644 libcrypto.so.3 /out/usr/lib/x86_64-linux-gnu/libcrypto.so.3 \
@@ -60,6 +66,9 @@ RUN gpg --batch --no-autostart --dearmor --output /tmp/openssl-release.gpg /inpu
     && install -D -m 0755 apps/openssl /out/usr/bin/openssl \
     && install -D -m 0644 LICENSE.txt /out/usr/share/licenses/openssl-source/LICENSE.txt \
     && install -D -m 0644 /tmp/openssl-signature.txt /out/usr/share/deepresearch/milvus-openssl-signature.txt
+
+RUN mkdir -p /out/usr/share/deepresearch \
+    && cd /patches && sha256sum *.patch > /out/usr/share/deepresearch/milvus-openssl-patches.sha256
 
 FROM native-toolchain AS zstd-security
 WORKDIR /input

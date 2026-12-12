@@ -22,6 +22,7 @@ import UsageBudget from './UsageBudget.vue'
 import PlatformAdmin from './PlatformAdmin.vue'
 import DocumentCapacity from './DocumentCapacity.vue'
 import {useDocumentLibrary} from './useDocumentLibrary'
+import {useWorkspaceMembers} from './useWorkspaceMembers'
 import { coverageMismatch, reviewBlocked, evidenceLabel, verificationContract } from './lifecycle'
 const attachmentIds=ref<string[]>([]), attachmentBusy=ref(false), imagePicker=ref<InstanceType<typeof ImageAttachments>|null>(null)
 const serviceCapabilities=ref<{reasons:string[];submit_research:boolean;read_only?:boolean;new_writes?:boolean}|null>(null)
@@ -108,10 +109,10 @@ const authenticated = ref(false), authMode = ref<'oidc'>('oidc'), threadSwitchId
 const authReady = ref(false), registrationEnabled = ref(false)
 const platformOperator = ref(false)
 const connection = ref<Record<string,any>|null>(null), checking = ref(false), deadLetters = ref<any[]>([]), workspace = ref<any|null>(null), workspaces = ref<any[]>([])
-const members = ref<{subject:string;role:'admin'|'researcher'|'viewer';created_at:string;creator:boolean}[]>([])
-const memberSubject = ref(''), memberRole = ref<'admin'|'researcher'|'viewer'>('admin'), memberNotice = ref('')
-const savingMember = ref(false)
-const removingMember = ref('')
+const {
+  members, memberSubject, memberRole, memberNotice, savingMember, removingMember,
+  refreshMembers, upsertMember, removeMember,
+} = useWorkspaceMembers(workspace, safely)
 const logOpen = ref(false), rename = ref(false), newTitle = ref('')
 const {documents,selectedDocument,documentChunks,documentQuery,documentResults,documentReasons,documentSearchBusy,versionDocument,uploadBusy,uploadInput,replacementInput,replacingId,upload,deleteDocument,chooseReplacement,replaceDocument,inspectDocument,reindexDocument,searchDocuments}=useDocumentLibrary(workspace,safely)
 let controller: AbortController|null = null, poll: ReturnType<typeof setInterval>|undefined, generation = 0
@@ -277,33 +278,6 @@ async function refreshWorkspace(){
   workspace.value=workspaces.value.find(item=>item.id===preferred)||workspaces.value[0]||null
   if(workspace.value)localStorage.setItem('dr-workspace',workspace.value.id)
   else localStorage.removeItem('dr-workspace')
-}
-async function refreshMembers(){
-  const current=workspace.value
-  if(current?.role!=='admin'){members.value=[];return}
-  const rows=await api<typeof members.value>(`/api/workspaces/${current.id}/members`,{headers:{'X-Workspace-ID':current.id}})
-  if(workspace.value?.id===current.id&&workspace.value?.role==='admin')members.value=rows
-}
-async function upsertMember(){
-  const subject=memberSubject.value.trim(),current=workspace.value,role=memberRole.value
-  if(!current||!subject||savingMember.value)return
-  savingMember.value=true
-  try{await safely(async()=>{
-    await api(`/api/workspaces/${current.id}/members`,{method:'PUT',headers:{'X-Workspace-ID':current.id},body:JSON.stringify({subject,role})})
-    if(workspace.value?.id!==current.id)return
-    await refreshMembers()
-    if(workspace.value?.id!==current.id)return
-    if(memberSubject.value.trim()===subject&&memberRole.value===role)memberSubject.value=''
-    memberNotice.value='成员已更新。请让对方刷新工作空间列表并选择此工作空间。'
-  })}finally{savingMember.value=false}
-}
-async function removeMember(subject:string){
-  if(!workspace.value||!window.confirm(`从当前工作空间移除 ${subject}？对方将失去访问权限，已有研究与审核记录会保留。`))return
-  removingMember.value=subject
-  try{await safely(async()=>{
-    await api(`/api/workspaces/${workspace.value!.id}/members/${encodeURIComponent(subject)}`,{method:'DELETE'})
-    await refreshMembers();memberNotice.value='成员已移除；对方刷新页面后将无法再进入此工作空间。'
-  })}finally{removingMember.value=''}
 }
 async function copyAccountId(){
   const id=currentUser()?.id

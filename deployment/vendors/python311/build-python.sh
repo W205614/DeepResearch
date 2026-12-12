@@ -104,14 +104,6 @@ set -eux; \
 	export PYTHONDONTWRITEBYTECODE=1; \
 	python3 --version; \
 	\
-	pip3 install \
-		--disable-pip-version-check \
-		--no-cache-dir \
-		--no-compile \
-		'setuptools==79.0.1' \
-		'wheel==0.46.3' \
-		'packaging==26.3' \
-	; \
 	pip3 --version
 set -eux; \
 	for src in idle3 pip3 pydoc3 python3 python3-config; do \

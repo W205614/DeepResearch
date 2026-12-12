@@ -12,11 +12,9 @@ import pytest
 from scripts import check_agent_full_scope as gate
 
 
-@pytest.fixture(scope="session")
-def retained_native_backport_root(tmp_path_factory):
-    root = tmp_path_factory.mktemp("released-v0112-agent-review")
-    revision = "5d44d44d0731b8e273fc96fd0c7e869a1ec0bcc2"
-    profile = json.loads(gate.NATIVE_BACKPORT_PROFILE_PATH.read_bytes())
+def retained_review(tmp_path_factory, name, revision):
+    root = tmp_path_factory.mktemp(name)
+    profile = json.loads(gate.profile_identity(name)[0].read_bytes())
     evidence = profile["source_review_evidence"]["path"]
     review = json.loads((gate.ROOT / evidence).read_bytes())
     names = [evidence, *(item["path"] for item in review["additional_evidence_files"])]
@@ -30,12 +28,27 @@ def retained_native_backport_root(tmp_path_factory):
     return root
 
 
+@pytest.fixture(scope="session")
+def retained_native_backport_root(tmp_path_factory):
+    return retained_review(tmp_path_factory, gate.NATIVE_BACKPORT_PROFILE_NAME,
+                           "5d44d44d0731b8e273fc96fd0c7e869a1ec0bcc2")
+
+
+@pytest.fixture(scope="session")
+def retained_research_root(tmp_path_factory):
+    # The research profile predates the two glibc patches in the final v0.1.13 image.
+    return retained_review(tmp_path_factory, gate.RESEARCH_V0113_PROFILE_NAME,
+                           "4eeb4bbc105c6cfd18c0ffe666a17b9da8aee1e7")
+
+
 @pytest.fixture(params=[name for name in gate.PROFILE_NAMES if name != gate.PREVIOUS_SOUP_PROFILE_NAME])
 def reviewed_inputs(request, monkeypatch, retained_agent_record_root):
     if request.param == gate.SOUP_PROFILE_NAME:
         monkeypatch.setattr(gate, 'ROOT', retained_agent_record_root)
     elif request.param == gate.NATIVE_BACKPORT_PROFILE_NAME:
         monkeypatch.setattr(gate, "ROOT", request.getfixturevalue("retained_native_backport_root"))
+    elif request.param == gate.RESEARCH_V0113_PROFILE_NAME:
+        monkeypatch.setattr(gate, "ROOT", request.getfixturevalue("retained_research_root"))
     profile = gate.load_profile(request.param)
     now = datetime(2026, 11, 10, 12, tzinfo=timezone.utc)
     config = copy.deepcopy(profile["runtime_config"])
@@ -146,6 +159,7 @@ def test_exact_review_keeps_original_findings_and_is_not_raw_zero(reviewed_input
         gate.PROFILE_NAME: 88,
         gate.NATIVE_BACKPORT_PROFILE_NAME: 89,
         gate.RESEARCH_V0113_PROFILE_NAME: 89,
+        gate.RESEARCH_V0114_PROFILE_NAME: 83,
     }.get(reviewed_inputs[3]['name'], 92)
     assert verdict["passed"] and verdict["raw_findings"] == expected_count
     assert verdict["unresolved_applicable_findings"] == 0

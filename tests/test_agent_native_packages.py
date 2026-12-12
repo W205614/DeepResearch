@@ -236,6 +236,6 @@ def test_required_agent_workflow_keeps_complete_scan_and_final_gate():
     assert '--list-all-pkgs' in full[0]['run'] and '--scanners vuln,secret' in full[0]['run']
     assert '--severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL' in full[0]['run']
     assert final[0].get('if') == "matrix.name == 'agent'" and not final[0].get('continue-on-error')
-    assert '--review-profile agent-research-v0113' in final[0]['run']
+    assert '--review-profile agent-research-v0114' in final[0]['run']
     assert not any(s.get('continue-on-error') for s in full)
     json.dumps(gate.load_lock())

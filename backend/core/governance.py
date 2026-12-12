@@ -1,6 +1,6 @@
 """Current platform account state shared by HTTP requests and durable jobs."""
-from .db import now
-from .reliability import ServiceError
+from .consistency import now
+from .errors import ServiceError
 
 
 async def register_account(db, principal) -> None:

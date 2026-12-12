@@ -12,10 +12,20 @@ from backend.core.db import uid
 from backend.domain.models import RunRequest
 from backend.infrastructure.providers import ServiceError, SearchResults
 from backend.research.graph import ResearchGraph
+from backend.research.evidence_policy import validate_claim
 from backend.services.attachments import validate_image
 from backend.services.runtime import ConflictError
 from backend.services.runtime import Runtime
 from tests.helpers import finish
+
+
+def test_attachment_title_is_metadata_but_counts_still_need_evidence():
+    source = {"kind": "attachment", "title": "图片 1 · image-2026.png", "text": "白色背景中央有一个红色正方形。"}
+    text = "《图片 1 · image-2026.png》的视觉识别资料记载：白色背景中央的显眼图形是红色正方形。"
+    assert validate_claim(text, [source])[0]
+    assert not validate_claim(text.replace("图片 1", "图片 2"), [source])[0]
+    assert not validate_claim(text.replace("是红色", "是3个红色"), [source])[0]
+    assert not validate_claim("白色背景中央有一个红色正方形。", [source])[0]
 
 
 def picture(format="PNG"):

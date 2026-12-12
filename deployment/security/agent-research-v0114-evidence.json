@@ -1,0 +1,525 @@
+{
+  "schema": "deepresearch-agent-native-backports-review-v1",
+  "date": "2026-12-12",
+  "risk_acceptance": false,
+  "scope": "Retain the previous analysis only for unchanged findings with identical package, version, status, severity and data source. All 124 remaining packages match. Removing the unused Python bootstrap install also removes the global packaging 26.3 copy and its 22 Python sources. New assessments apply exclusively to the locked binaries and source inputs.",
+  "additional_evidence_files": [
+    {
+      "path": "Dockerfile",
+      "sha256": "7a05db7dede20306382cc22a6214f057ef6d484ecbd25aa75d85012ab8f0d6de"
+    },
+    {
+      "path": "alembic.ini",
+      "sha256": "f3b294626480b4efa02cf77095b7d75cd2cbf24ee457e4658b76d79301d9f4fc"
+    },
+    {
+      "path": "backend/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/api/__init__.py",
+      "sha256": "ebfe099174dde8f24299f9abb9fb0c66899a31907da75970cda85c2b74e2ecb5"
+    },
+    {
+      "path": "backend/api/app.py",
+      "sha256": "82978eb835aee2022da1921f4ba07f5e80cc12da02896b6b9b36608d56e3849e"
+    },
+    {
+      "path": "backend/api/source_rechecks.py",
+      "sha256": "09532b8abceb6e7b80102383e1974729dc357ecc0aeb8b81ecaed5dab3faeeab"
+    },
+    {
+      "path": "backend/api/usage.py",
+      "sha256": "8a050efcdb70f7f7212e9dfcd1dea14fa9356605c163b618dd2e3cd5ad7af985"
+    },
+    {
+      "path": "backend/commands/__init__.py",
+      "sha256": "c1a5220d6d7fd256cc603b570187261f4003af87a646873430f60111e67940bf"
+    },
+    {
+      "path": "backend/commands/cli.py",
+      "sha256": "a74391ba8ca06bb1a539d612bd1e67df6db9c00d2130dfa7f9698cf6fdf4ea7a"
+    },
+    {
+      "path": "backend/core/__init__.py",
+      "sha256": "a0582f0276b21c290bcf566921bd2afd6d5f0f8d99fe5b935cc47511f3a2b13c"
+    },
+    {
+      "path": "backend/core/alerts.py",
+      "sha256": "73237091d44b7cbebee19c15d351b8b4ef092b8665b3db24b0b99077747cf2c1"
+    },
+    {
+      "path": "backend/core/attachments.py",
+      "sha256": "5f121972ee1ad86e9a2dfd4e6e3c121dcb389fa23354b9de67315b4bd6148a6e"
+    },
+    {
+      "path": "backend/core/auth.py",
+      "sha256": "1424c1ae68d4712ce699591b6338ad95361a45cc6687e61870f8f88ca5735790"
+    },
+    {
+      "path": "backend/core/checkpoints.py",
+      "sha256": "623d3c1ebd8751190e165309932384b429f02d47e8e968f11e156106a69641a8"
+    },
+    {
+      "path": "backend/core/clamav.py",
+      "sha256": "864c621a1972074bf95f666e910b71004eb453794f06d3bc206bcbf564c4888f"
+    },
+    {
+      "path": "backend/core/config.py",
+      "sha256": "57970766b32dd014e0d934d87e984e3490224beb0a2cefff0ec18b9b6e5e8187"
+    },
+    {
+      "path": "backend/core/consistency.py",
+      "sha256": "3f65b3ac79c97052c8c2bfc72ebba9dcfc5f2151aeeb2fa7394ed892c04b40f9"
+    },
+    {
+      "path": "backend/core/db.py",
+      "sha256": "c651fe30cd271e9b7371fe27b143905f063f2ab99d7d0ae872949547b296a1b0"
+    },
+    {
+      "path": "backend/core/errors.py",
+      "sha256": "66bd7b6d6cd426923f001872b100340e23f0be8ac0a45ab762fdd9ebae4a6140"
+    },
+    {
+      "path": "backend/core/governance.py",
+      "sha256": "644071e3bdea2eb199d04739830525dda9df6481b21095f2690448d1be0e6559"
+    },
+    {
+      "path": "backend/core/lifecycle_schema.py",
+      "sha256": "f6ee9486ea937b6ee35a0e6445142d51b7dd986e55caeeb7f9b1e7eeff79ebb8"
+    },
+    {
+      "path": "backend/core/metrics.py",
+      "sha256": "dea168070d972113a61cee4378bb5e874d65aba85c8f0e25c808db10f4b20a01"
+    },
+    {
+      "path": "backend/core/observability.py",
+      "sha256": "58f92129a613d25ab628ef33819e4c717eb53bbadff366e42c098deeba3829a7"
+    },
+    {
+      "path": "backend/core/platform_schema.py",
+      "sha256": "d8f7fa340aaa4c609655ef931ea017939a88d4bb4d3d5ff1d59994335c89f90b"
+    },
+    {
+      "path": "backend/core/postgres.py",
+      "sha256": "6081e70a90aaee665cc05faa95369d2f102f5e1d28e00ac8af058e7dae7c8123"
+    },
+    {
+      "path": "backend/core/product_schema.py",
+      "sha256": "12ab6e1c5db847b56c85fdff994c5c42f80ba7528fcb501c3348a3c328d2886f"
+    },
+    {
+      "path": "backend/core/provider_keys.py",
+      "sha256": "68fae2ecf1e4e65fbd4ba345dd2f9965b9dfa8b2a5097497e3a756d8e19989ac"
+    },
+    {
+      "path": "backend/core/queue.py",
+      "sha256": "caabdd8bb6e0aa29392f05f233ea98a140a58d512b9f7b79206ddd8796e908bd"
+    },
+    {
+      "path": "backend/core/recovery_contract.py",
+      "sha256": "6bdf1451b03b58f52fe794f48c33d18dceb8515f83001f263bba0f56b1dacf35"
+    },
+    {
+      "path": "backend/core/recovery_schema.py",
+      "sha256": "9fc163e14977c426d46c8e7089bf39362f25e5b92a6d3a9449c6310b0b68f0ef"
+    },
+    {
+      "path": "backend/core/reliability.py",
+      "sha256": "d22a5fba69642d89a100caeef94fc1aa14d93b1434793269cc4a95c59be2b473"
+    },
+    {
+      "path": "backend/core/research_command_contract.json",
+      "sha256": "a9866fad7d1fd5cf2f97f0c45ff865152b4fad9fd1cc4a586e1b228bb176ae59"
+    },
+    {
+      "path": "backend/core/run_views.py",
+      "sha256": "dc0d574a7254a2325297f03c77320a784dcf9f95c53bff9908a0cd6f05debbab"
+    },
+    {
+      "path": "backend/core/security.py",
+      "sha256": "7528a8cdc8f56d0f71e2430ee7f7f456ddb8ea9ab847c5aae959eb1f477383af"
+    },
+    {
+      "path": "backend/core/usage_governance.py",
+      "sha256": "d8be1cdfa927e163139fd97117da8db3a7e0b7e3e062fa4da24acc4492e6b039"
+    },
+    {
+      "path": "backend/core/worker_health.py",
+      "sha256": "f0451c160737b689d9f6c86ba088785f8975a58c9b300bb1f9e8e8efdc3f8d62"
+    },
+    {
+      "path": "backend/domain/__init__.py",
+      "sha256": "6ae8301df95a7a1e17134e3b7a745cb4da6a0e6d775ed3b3e0be0e3d7ee00e61"
+    },
+    {
+      "path": "backend/domain/models.py",
+      "sha256": "f7a1d3f8919a4a8ce38522d8f39b284c04c7d21fbdd0f9964a80ab95690c8a30"
+    },
+    {
+      "path": "backend/infrastructure/__init__.py",
+      "sha256": "a2a91bad1ffc50e15103a44ce754a11c9ab0603dc76455d5b8b7211a5fa42d1e"
+    },
+    {
+      "path": "backend/infrastructure/demo.py",
+      "sha256": "be656044e848ad69ecf7b539e9eac280d328249ee073fc0905f3513045a8b2b5"
+    },
+    {
+      "path": "backend/infrastructure/object_store.py",
+      "sha256": "3966c113e1981b7a38d1d64693282a8f1ceb7dae4ab58208cc3f8d6c63ff3c81"
+    },
+    {
+      "path": "backend/infrastructure/providers.py",
+      "sha256": "dbf99cdf75c78e71b4e1f2841578f12ef8e1b11589ba954925dd18976c79b388"
+    },
+    {
+      "path": "backend/infrastructure/reranker.py",
+      "sha256": "1ba2000acbc624c85dcd20b0e545445c204b746bfaf3f43774fc72d83fd5e713"
+    },
+    {
+      "path": "backend/infrastructure/vectors.py",
+      "sha256": "5c8b78a9cc770202771b2e5693afab4866749116f823c4fde3885b503acc74fa"
+    },
+    {
+      "path": "backend/quality_gate.py",
+      "sha256": "03fb64e6536755531614c22da8508f449f5939bb46d99588ed65957e058870b7"
+    },
+    {
+      "path": "backend/research/__init__.py",
+      "sha256": "0836cde4bfa09dfa593a85a9082b438115ec9660c781d4013147aa8d84268e1b"
+    },
+    {
+      "path": "backend/research/agents.py",
+      "sha256": "e1cfc4f48c72f2c5f744d4b7ae2850cb9d2d9ecd08de7561cbe7818722271713"
+    },
+    {
+      "path": "backend/research/coverage.py",
+      "sha256": "e05bb0dd7f41a461289f215f0593f197d72df93e3652cba3adf928a4a513e45f"
+    },
+    {
+      "path": "backend/research/evidence_policy.py",
+      "sha256": "f5e53c73c17744986fe89fe28df8a6162f0885e3b80482af9f105cdbed0e3e62"
+    },
+    {
+      "path": "backend/research/graph.py",
+      "sha256": "d04ba176fc5c194fa2efcd0982b6e31b14981dcdf9cbe74807d58f78f2ed0ba4"
+    },
+    {
+      "path": "backend/research/reporting.py",
+      "sha256": "748c048b68c4b2453bbaf7e0207434f57933c77ff664c473464546fdd19d4ef1"
+    },
+    {
+      "path": "backend/research/routing.py",
+      "sha256": "6f0cb19873dd8789cd9c1d685930b993eaf1f02b4292491b37c683b399434e0a"
+    },
+    {
+      "path": "backend/research/search_policy.py",
+      "sha256": "27b7a28ef4a900b88b374272bc11b044370364b632d70b7698d42b0e7289400c"
+    },
+    {
+      "path": "backend/research/source_comparisons.py",
+      "sha256": "c9db5c6b2bc7bf625fd69c1951664937f25df2e06b2a193e003801d500e1d872"
+    },
+    {
+      "path": "backend/research/source_validity.py",
+      "sha256": "52c553e523b50121f5b274268ea9877483c7f4673563470639f4ce531a48675c"
+    },
+    {
+      "path": "backend/research/verification_contract.py",
+      "sha256": "d94044c1cabd14725854b283769338820251486261f93c48c1b0d45bc4e1ef0e"
+    },
+    {
+      "path": "backend/services/__init__.py",
+      "sha256": "6a41496536737d2b76603cf1ed8064ced71e8205337498c8e029ae4c3e0869d3"
+    },
+    {
+      "path": "backend/services/attachments.py",
+      "sha256": "1d07a48a1ee0e30cfe71917c379461dbb6a4793b4be341a8b33b72528c923f36"
+    },
+    {
+      "path": "backend/services/document_access.py",
+      "sha256": "b1f6de433ac03020aac61226efd4781f010d15e5afa0b16c959264b4c516d06a"
+    },
+    {
+      "path": "backend/services/document_parsing.py",
+      "sha256": "fe4b11ef4d6c1f984be807848a0ba06ea45c54c939ebc065630ecdd6d8afd0de"
+    },
+    {
+      "path": "backend/services/documents.py",
+      "sha256": "5c4924601300c2180ae30cc977efbe4102acf19c0d44ac50eea6912de609ce43"
+    },
+    {
+      "path": "backend/services/embedding_migration.py",
+      "sha256": "c5cee85082d3a496cdb70ef73cd86d8f1d8c3e65ebe1d2e48c5844cd19c1f323"
+    },
+    {
+      "path": "backend/services/evidence_lifecycle.py",
+      "sha256": "de8b92a3b500282094b094ba105820225d5f89dea2d760e62e13ea8d09ba5260"
+    },
+    {
+      "path": "backend/services/lexical_retrieval.py",
+      "sha256": "d2d893a9243a618c4b93832a0e1577deeff64c013ea1af2b8fc6db3fe20314ca"
+    },
+    {
+      "path": "backend/services/parser_process.py",
+      "sha256": "6773df3249af70122d662dfbb6d5a7ede528f7275c226391ef9f58821dca1530"
+    },
+    {
+      "path": "backend/services/parser_worker.py",
+      "sha256": "5e529f32b91853d77223a3fc15be7dc9d5c12dbf6f1d7309ac47e50ac51b5f5e"
+    },
+    {
+      "path": "backend/services/research_context.py",
+      "sha256": "75bce279c0968a329ed025678bff0b686b419c7e4d69395638d1c0cab3b122fb"
+    },
+    {
+      "path": "backend/services/research_supplements.py",
+      "sha256": "9e04b966c75c4298269da777eacfc23edf381aa2a652eb3e0dfc055801f85487"
+    },
+    {
+      "path": "backend/services/retention.py",
+      "sha256": "d0f76c01f9fa4328297dfa3ecbca7c519e778fea9eda447d2bf6be59341c7959"
+    },
+    {
+      "path": "backend/services/retrieval_contract.py",
+      "sha256": "44db28cb9b148a545afbba147e369d69c16bfa6eafad2768c7b69b4752be68db"
+    },
+    {
+      "path": "backend/services/run_cleanup.py",
+      "sha256": "8e24e9bcd52a71f0fd915ac40f121586028ba7239f67f8140f63e9736c1255c9"
+    },
+    {
+      "path": "backend/services/runtime.py",
+      "sha256": "4b3c89625d01723e2fff61476d488be30345bd5dabc80338d1454af1d4f60b82"
+    },
+    {
+      "path": "backend/worker.py",
+      "sha256": "e92214bdeb12e4dcd146431a7999d62b6aa9d083750f21966f5683ee5da85313"
+    },
+    {
+      "path": "deployment/security/agent-liblzma-20261204-evidence.json",
+      "sha256": "9768954314b987ba7f40e8d759b2e0f14a3f8838403102e11e4a6f98e96252ba"
+    },
+    {
+      "path": "deployment/security/agent-native-backports-20261122-profile.json",
+      "sha256": "254d46777bcbd43201d2caa733cb01466428463f967c11f5fad6fa9833036652"
+    },
+    {
+      "path": "deployment/security/agent-research-v0112-evidence.json",
+      "sha256": "88babfc285c82e3338a336a466c2611cddada045c5af0f9e9ab58a2416e19a16"
+    },
+    {
+      "path": "deployment/security/agent-research-v0113-profile.json",
+      "sha256": "0931bbf9ce3599164dfd58a5f04dad5182f9070e7bb3ef33ef950766052a960a"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/CVE-2026-121481.patch",
+      "sha256": "75de7806eea2c224e541cf8b234555c1d6d052045e423e6e2407c090447cf675"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/CVE-2026-95690.patch",
+      "sha256": "132ed8a61a5e9d2c6f16c2a0c6bcf6d0da53d3859dd82d3642ffa591cca61503"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/gcc-filebuf-production-only.patch",
+      "sha256": "47823358764d185e0627d6c310184cf0770756a2263cbdcc2c044a82a0d38e84"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/glibc-catalog-locale.patch",
+      "sha256": "5e40124410e732eb46817075e0dd34ac20016cb5e5cbf3a1baf4e5e3892e061b"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/glibc-iso2022-production-only.patch",
+      "sha256": "6b0cde363ccf8dfb51d3fe75bafaef8cdb002df8d2a7adf7e70adc48aeb59748"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/glibc-local-production-only.patch",
+      "sha256": "f6ec85f16fdf638b61830b9b0da8fc5b8393124e571740e9a4a920db6536b93d"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/glibc-regex-regs.patch",
+      "sha256": "48b396e17f653737aa7466e92d8ef753d05876b1d8cc78aa055be01159ef2641"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/glibc-stateful-charmaps.patch",
+      "sha256": "2cb81bb85b6010ad09dcf4d153d0d3255bdb10018fb0c16d1db5fae00e1f7cf9"
+    },
+    {
+      "path": "deployment/vendors/agent-native-20261122/source.lock.json",
+      "sha256": "b4eecdf3d231ac2d5c4557d835dbead0658f7be84b9cb244f9738682017fee97"
+    },
+    {
+      "path": "deployment/vendors/python311/build-python.sh",
+      "sha256": "3a9a787dee90ff8dc2f727df9cf875f87862e8610204e464176f0875b81835b1"
+    },
+    {
+      "path": "deployment/vendors/python311/source-lock.json",
+      "sha256": "ec017d58392479407175c2cb44bdced7e84005f0e9157e5c89651dbaa9dfd9d3"
+    },
+    {
+      "path": "migrations/README.md",
+      "sha256": "9339782a5734a3afdecbf6461187b8e631726f7d3f7b05a24c4d7f6f5a49603d"
+    },
+    {
+      "path": "migrations/env.py",
+      "sha256": "85d8d69b5515531d6e105ac481f857f231819343f157845611f9734944606924"
+    },
+    {
+      "path": "migrations/versions/0001_enterprise_workspace.py",
+      "sha256": "3224655be86dc330ebecc97a07cb5000e528fdebc04c402c204bc1ca1adcff05"
+    },
+    {
+      "path": "migrations/versions/0002_dead_letter_runs.py",
+      "sha256": "04adb21c379a669ea0cb53308ac215444e0a462fb72484a0755ceb0636f96523"
+    },
+    {
+      "path": "migrations/versions/0003_personal_memory_ownership.py",
+      "sha256": "efe9049e7fbd3c7b81ec938141a07b4fc71f2fcbfb82430816812893978c4db3"
+    },
+    {
+      "path": "migrations/versions/0004_consistency.py",
+      "sha256": "330da39e892359295f525502f4a86b6ff86811f79e2145583cbb6f6bf16b8f8e"
+    },
+    {
+      "path": "migrations/versions/0005_image_attachments.py",
+      "sha256": "26b5ae07cf9aeb931f29a9957948ede53c24bfce45ef165e5c36c2c1a1115579"
+    },
+    {
+      "path": "migrations/versions/0006_search_accounting.py",
+      "sha256": "7829f7a0b43b8642dca8f2142029e6c57107dda2d2070f3aef3a8e26c958ca9b"
+    },
+    {
+      "path": "migrations/versions/0007_chunk_order.py",
+      "sha256": "079d1f3e98568665ffaac8bff2d9cdb6ca72130bdf32f97e61768434df32b3fb"
+    },
+    {
+      "path": "migrations/versions/0008_reliability.py",
+      "sha256": "0fafef2a04a47c1b6f3b75a59a6f39be1104d212535f3b8c5f86a16d3a6a45a4"
+    },
+    {
+      "path": "migrations/versions/0009_java_business_outbox.py",
+      "sha256": "e5cae1b92cde81ebbda9785f03ce9494d0d21e1852836239872060eb75d28968"
+    },
+    {
+      "path": "migrations/versions/0010_outbox_leases.py",
+      "sha256": "09f962c61e203702697f527ef3cd1a785e9e2ba7a1a35964b3210aab260a40c6"
+    },
+    {
+      "path": "migrations/versions/0011_document_hot_update.py",
+      "sha256": "b439de0ab4130f55e2cd7831cad93e56756eafc50f35f15242410581d4f82134"
+    },
+    {
+      "path": "migrations/versions/0012_report_publication.py",
+      "sha256": "45207caa2b913ca2b1b53607129b76a4ebf1f6958fdf5eb097746fe1a24fdfc8"
+    },
+    {
+      "path": "migrations/versions/0013_evidence_lifecycle.py",
+      "sha256": "9aa711d2f727f4cc426e5a5aa57a334432efe830641428a90aad7ac95ddcdfec"
+    },
+    {
+      "path": "migrations/versions/0014_runtime_reliability.py",
+      "sha256": "dcb0108fd9b10325591c6265be64f89b236ff265c24e4b2bc581c510470abd00"
+    },
+    {
+      "path": "migrations/versions/0015_usage_governance.py",
+      "sha256": "089c658ef50f9c1bbf0c75769ad269904a7487ef5af0689331bdfd02e647b50f"
+    },
+    {
+      "path": "migrations/versions/0016_service_privileges.py",
+      "sha256": "3f404093724f51c9441f15809f11272d02d2fa64fa3192a3c482809f81688e69"
+    },
+    {
+      "path": "migrations/versions/0017_product_governance.py",
+      "sha256": "190a5a286eff699d648dd934667775694babe224c6f9985278de304df53e562b"
+    },
+    {
+      "path": "migrations/versions/0018_platform_governance.py",
+      "sha256": "3d2d44bd512d2509330a4d05005528f5274c13d18c24cc237d993e88de343947"
+    },
+    {
+      "path": "migrations/versions/0019_embedding_migrations.py",
+      "sha256": "829eaa20d26a47965d681f57c9ef867ed17e76b58f09c06d0b762fa2cd4c6ee5"
+    },
+    {
+      "path": "migrations/versions/0020_research_supplements.py",
+      "sha256": "4b2c29dfb4353d4b83e8a4263d8090e3db2fdfd0430a646fd6f9cee3c33b2fbc"
+    },
+    {
+      "path": "migrations/versions/0021_supplement_query.py",
+      "sha256": "8eaf380c1749403339289d570f0e2decdda3c8a52af5f58d8d430af97dc0adeb"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "aa7cdfcd78c790289d396e5ca55b87de73691806fbe90eab314e56064786de32"
+    },
+    {
+      "path": "scripts/agent_full_scope_probe.py",
+      "sha256": "ae725f53ec1d962b12197c2aef160be253f7b1fe6b4ea2a79dc6b0e7b5bc2aec"
+    },
+    {
+      "path": "scripts/alert_relay_service.py",
+      "sha256": "e1e46fa57003ca604d51ed44dacd4024170afd1fdedd0c0086ad0b56bf262fa7"
+    },
+    {
+      "path": "scripts/bootstrap_services.py",
+      "sha256": "f972f9fe38819b6ae4e7c56633e0d963d4ca8128a950eb2332f9656e0ba868a1"
+    },
+    {
+      "path": "scripts/embedding_migration.py",
+      "sha256": "971d63a141f07bba75a040df2db1fc716815bb940d717b2be3f12d31d3995e63"
+    },
+    {
+      "path": "scripts/migrate_legacy_sqlite.py",
+      "sha256": "eabc6af42714ac420f8f9a02bef03d922553edb49df1d633e2ce25bba231bf85"
+    },
+    {
+      "path": "scripts/migrate_services.py",
+      "sha256": "577871b49ec88e0c0b8c43e6c236a3edea34095c7f13ee60b55f045674ee24bc"
+    },
+    {
+      "path": "scripts/openai_smoke.py",
+      "sha256": "a29d0c0ff4f998c2c7342bea49aa52236f1ff6bbda43e930d83f12dca2d424bd"
+    },
+    {
+      "path": "scripts/ops_metrics.py",
+      "sha256": "7cd77dedff31752c189493551e5b089126e1b7bbeaeaea44fc21b092c2d50036"
+    },
+    {
+      "path": "scripts/rebuild_lexical_index.py",
+      "sha256": "e2122b5a48a9c6a4a406cf804c97f95143bdab19a8c1297156e866ae9ef882ac"
+    },
+    {
+      "path": "scripts/stage_glibc_runtime.py",
+      "sha256": "1c3d32d9b2cb311a96abcfc394682e794cbcb50afc52428c6d9a6521e8de218c"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb"
+    }
+  ],
+  "application_source_commit": "138924c201eff9495e7987c6a045301e11a30355",
+  "probed_candidate_engine_id": "sha256:b6704fccd32a100a371ae40f86d08b05c0036aa04f2c102603cb5792f52dd509",
+  "raw_scan_sha256": "8616389f9c01db5f34d67434cf254dc340532abf7cbbaa4f4f727b1d342e28a4",
+  "native_changes_from_v0113": [
+    "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+    "/usr/lib/x86_64-linux-gnu/libssl.so.3"
+  ],
+  "native_elf_closure": {
+    "files": 514,
+    "sha256": "c8543116f6349498c1e0e457108a0ecb06427f12a67d7382123d69c2e3f63b2d"
+  },
+  "python_source_closure": {
+    "files": 5963,
+    "sha256": "2ea014f22b08a3d5f91fa337673a869008a034fe6febed14645fa2f27fefc8f9"
+  },
+  "checked_glibc_files": 290,
+  "review": {
+    "CVE-2026-145112": "Applied the production re_copy_regs hunk from the proposed upstream change to glibc 2.43-7. The failed allocation path clears freed storage and the successful reallocation is recorded immediately. This is a local backport pending an upstream release. https://sourceware.org/pipermail/libc-alpha/2026-December/182981.html",
+    "CVE-2026-146837": "glibc-catalog-locale.patch rejects unsafe catalog locale names in catopen. The rebuilt libc is pinned independently of the two Debian binary package records.",
+    "CVE-2026-146838": "The probe requires no installed locale trees and only C/POSIX messages. CP1255 locales are absent. The build also applies glibc-stateful-charmaps.patch.",
+    "CVE-2026-145576": "The loaded SQLite 3.54.1 has no zipfile table or function and extension loading is denied. https://security-tracker.debian.org/tracker/CVE-2026-145576",
+    "CVE-2026-145577": "The probe pins the actual SQLite 3.54.1 library, beyond the affected versions before 3.54.0. https://security-tracker.debian.org/tracker/CVE-2026-145577",
+    "OpenSSL": "3.5.10 contains the published fixes including CVE-2026-120666 and CVE-2026-121482. Apply the production checks for CVE-2026-121481 and CVE-2026-95690 separately from upstream review changes 33652 and 33729, pinned in source.lock.json. These two are local backports. https://openssl-library.org/news/vulnerabilities-3.5/"
+  }
+}
