@@ -14,10 +14,12 @@ it('uses the Java gateway by default and rejects a proxy back to Vite', async ()
 })
 
 it('forwards intake requests and workspace identity to the configured gateway', async () => {
+  let received
   const gateway = createHttpServer(async (req, res) => {
     let body = ''
     for await (const chunk of req) body += chunk
-    res.end(JSON.stringify({ method: req.method, path: req.url, workspace: req.headers['x-workspace-id'], body }))
+    received = { method: req.method, path: req.url, workspace: req.headers['x-workspace-id'], body }
+    res.writeHead(204).end()
   })
   let vite, app
   try {
@@ -35,7 +37,8 @@ it('forwards intake requests and workspace identity to the configured gateway', 
     const response = await fetch(`http://127.0.0.1:${app.address().port}${path}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Workspace-ID': 'demo' }, body,
     })
-    expect(await response.json()).toEqual({ method: 'POST', path, workspace: 'demo', body })
+    expect(response.status).toBe(204)
+    expect(received).toEqual({ method: 'POST', path, workspace: 'demo', body })
   } finally {
     app?.close()
     await vite?.close()
