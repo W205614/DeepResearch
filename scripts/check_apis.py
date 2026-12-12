@@ -24,6 +24,8 @@ def inspect_configuration(settings):
             'model': settings.llm_model_id, 'vision_model': settings.vision_model_id,
             'search_provider': settings.web_search_provider, 'embedding_model': settings.embedding_model,
             'embedding_dimension': settings.embedding_dimension,
+            'reranker_enabled': settings.reranker_enabled, 'reranker_provider': settings.reranker_provider,
+            'reranker_model': settings.reranker_model,
             'openai_destination_valid': valid_destination,
             'supplier_http_requests': 0, 'live_connectivity': 'not_checked',
             'next_step': 'python scripts/openai_smoke.py --env-file <private_env_file>',

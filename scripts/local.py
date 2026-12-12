@@ -24,7 +24,7 @@ def initialize(root: Path, env_file: Path) -> bool:
         stream.write((root / ".env.example").read_text(encoding="utf-8"))
     count = prepare(env_file)
     print(f"Created private .env and {count} service credentials; values withheld.")
-    print("Set LLM_API_KEY and EMBEDDING_API_KEY. Set RERANKER_API_KEY when reranking is enabled "
+    print("Set LLM_API_KEY and EMBEDDING_API_KEY. Set RERANKER_API_KEY for enabled HTTP reranking "
           "and BOCHA_API_KEY when WEB_SEARCH_PROVIDER=bocha.")
     return True
 
@@ -40,7 +40,10 @@ def check_configuration(env_file: Path) -> None:
     # Compose gives exported process variables precedence over --env-file.
     values.update(os.environ)
     rerank = (values.get("RERANKER_ENABLED") or "true").lower() in {"1", "on", "t", "true", "y", "yes"}
-    required = [*KEYS, *required_provider_keys(values.get("WEB_SEARCH_PROVIDER", "openai"), rerank)]
+    provider = values.get("RERANKER_PROVIDER") or "http"
+    if provider not in {"openai", "http"}:
+        raise ValueError("RERANKER_PROVIDER must be openai or http")
+    required = [*KEYS, *required_provider_keys(values.get("WEB_SEARCH_PROVIDER", "openai"), rerank, provider)]
     missing = [key for key in required if not values.get(key)]
     if missing:
         raise ValueError("Missing configuration: " + ", ".join(missing))

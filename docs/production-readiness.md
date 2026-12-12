@@ -8,7 +8,7 @@
 
 | 领域 | 已实现入口 | 验证边界 |
 | --- | --- | --- |
-| 模型 | OpenAI Chat Completions、Responses web_search、官方 3072 维嵌入；保留 BGE/SiliconFlow 重排 | 四类真实连接请求均 HTTP 200；完整模型质量未评测 |
+| 模型 | OpenAI Chat Completions、Responses web_search、官方 3072 维嵌入；源码支持 GPT 重排与独立 HTTP 重排 | 四类真实连接请求均 HTTP 200；完整模型质量未评测 |
 | 索引迁移 | 只读检查、累计预算、持久进度、影子集合、显式激活/中止 | 真实历史只读评估完成；没有全量重新嵌入或日常切换 |
 | 多副本 | Redis 共享限流、PostgreSQL 准入/执行状态、Outbox、执行轮次和迟到结果保护 | 本地双副本负载、故障与恢复已实测；目标云环境另行复测 |
 | 账号治理 | 停用/恢复、旧会话撤销、当前所有者、交接、取消、治理审计和管理页 | 本地双Java/双Python真实OIDC验证通过；目标IdP策略与真实入口待验收 |
@@ -33,7 +33,7 @@ EMBEDDING_DIMENSION=3072
 SEND_EMBEDDING_DIMENSIONS=true
 ```
 
-新安装将同一 OpenAI 项目密钥分别注入 `LLM_API_KEY` 和 `EMBEDDING_API_KEY`；运维脚本读取 `OPENAI_API_KEY`。仅使用本地私密配置、Secret 或秘密管理平台，密钥保存在本地私密配置、Secret或秘密管理平台。**有历史索引的旧部署保留原嵌入配置及其原密钥，完成迁移后再切换。** 旧第三方嵌入端点使用其原独立凭据。BGE/SiliconFlow 重排仍用原独立端点、模型与凭据。
+新安装将同一 OpenAI 项目密钥分别注入 `LLM_API_KEY` 和 `EMBEDDING_API_KEY`；运维脚本读取 `OPENAI_API_KEY`。仅使用本地私密配置、Secret 或秘密管理平台，密钥保存在本地私密配置、Secret或秘密管理平台。**有历史索引的旧部署保留原嵌入配置及其原密钥，完成迁移后再切换。** 旧第三方嵌入端点使用其原独立凭据。GPT 重排使用官方 OpenAI 端点与 `LLM_API_KEY`。旧版 BGE/SiliconFlow 重排仍用原独立端点、模型与凭据，切换方式见[重排配置](retrieval-document-hardening.md#可选重排与版本化替换)。
 
 文字/视觉使用 `max_completion_tokens` 和 `reasoning_effort=low`，保留既有输出与上下文上限；不发送旧 temperature、top_p、logprobs 或 DeepSeek thinking 参数。输出用量包含推理 Token，预算预留覆盖输出上限。搜索解析官方原生引用和 `web_search_call.action.sources`，不采信正文任意 URL。OpenAI 模式失败明确报错，不自动回退 DeepSeek/Bocha。
 

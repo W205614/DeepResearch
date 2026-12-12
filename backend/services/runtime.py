@@ -57,7 +57,7 @@ class Runtime:
         self.db = PostgresDatabase(settings.database_url) if settings.database_url else Database(settings.data_dir / "research.sqlite3")
         self.db.reliability_settings = settings
         self.providers = Providers(settings, self.db)
-        self.reranker = RerankerClient(settings, db=self.db)
+        self.reranker = RerankerClient(settings, db=self.db, providers=self.providers)
         self.vectors = VectorIndex(settings, self.db)
         self.documents = Documents(settings, self.db, self.providers, self.vectors, self.reranker)
         self.attachments = Attachments(self.db, settings, self.documents.store)

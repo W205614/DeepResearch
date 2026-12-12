@@ -78,7 +78,7 @@ SDK 失败返回 storage_unavailable，只有真实404/NoSuchKey等才视为缺�
 
 ## 模型、扫描、观测与入口
 
-模型默认与四次探测见[生产文档](production-readiness.md#openai-配置与四次真实验证)。LLM_PROVIDER=openai 使用官方参数；compatible接口逐项验证视觉、JSON、usage、dimensions和Responses搜索能力，再按实际支持项配置。OpenAI 模式不自动换供应商。BGE/SiliconFlow 的 RERANKER_URL/MODEL/API_KEY/文档格式保持原契约，OpenAI 密钥不传给它。
+模型默认与四次探测见[生产文档](production-readiness.md#openai-配置与四次真实验证)。LLM_PROVIDER=openai 使用官方参数；compatible接口逐项验证视觉、JSON、usage、dimensions和Responses搜索能力，再按实际支持项配置。OpenAI 模式不自动换供应商。云端示例默认关闭重排。启用 `RERANKER_PROVIDER=openai` 时使用 `gpt-6-luna` 和原 `LLM_API_KEY`，同时需允许内部资料处理。`http` 模式仍使用独立端点与密钥，禁止向它发送 OpenAI 密钥。
 
 ClamAV 配 CLAMAV_HOST/PORT，INSTREAM 无认证，必须私网，不能公网暴露3310。扫描不可用资料继续隔离，不绕过上传扫描；验收允许样本、拒绝样本、超时与错误。
 

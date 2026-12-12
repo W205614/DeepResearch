@@ -198,7 +198,8 @@ Java 管理公开接口、权限、任务准入、Outbox 和正式报告。Pytho
 | `LLM_API_KEY` | 所配置模型服务的密钥，默认官方 OpenAI |
 | `EMBEDDING_API_KEY` | 官方嵌入；新安装默认 `text-embedding-3-large`、3072 维 |
 | `BOCHA_API_KEY` | 显式选择 `WEB_SEARCH_PROVIDER=bocha` 时必填 |
-| `RERANKER_API_KEY` | 可选 SiliconFlow 重排；不用时设置 `RERANKER_ENABLED=false` |
+| `RERANKER_PROVIDER` | 本分支新建配置使用 `openai`，由 `gpt-6-luna` 复用 `LLM_API_KEY` 重排。关闭时设置 `RERANKER_ENABLED=false` |
+| `RERANKER_API_KEY` | v0.1.13 和本分支的 `http` 模式使用独立重排密钥。GPT 重排无需填写 |
 | 初始化生成的数据库、存储、内部服务及管理端凭据 | 不同角色独立身份，不需重复填写同一密码 |
 | `PLATFORM_OPERATOR_SUBJECTS` | 需要平台治理时填写 IdP 账号稳定 `sub`，多个值用逗号分隔 |
 

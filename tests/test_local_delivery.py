@@ -83,17 +83,23 @@ def test_prepare_retains_last_filled_assignment_after_an_empty_one(tmp_path):
 @pytest.fixture
 def provider_env(tmp_path, monkeypatch):
     for key in ("LLM_API_KEY", "EMBEDDING_API_KEY", "WEB_SEARCH_PROVIDER", "BOCHA_API_KEY",
-                "RERANKER_ENABLED", "RERANKER_API_KEY"):
+                "RERANKER_ENABLED", "RERANKER_PROVIDER", "RERANKER_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     return initialize(tmp_path)
 
 
 def test_configuration_requires_providers_and_allows_explicit_reranker_opt_out(provider_env):
     path = provider_env
-    with pytest.raises(ValueError, match="LLM_API_KEY, EMBEDDING_API_KEY, RERANKER_API_KEY"):
+    with pytest.raises(ValueError, match="LLM_API_KEY, EMBEDDING_API_KEY$"):
         local.check_configuration(path)
     text = path.read_text().replace("LLM_API_KEY=\n", "LLM_API_KEY=synthetic-only\n")
     text = text.replace("EMBEDDING_API_KEY=\n", "EMBEDDING_API_KEY=synthetic-only\n")
+    path.write_text(text)
+    local.check_configuration(path)
+    text = text.replace("RERANKER_PROVIDER=openai", "RERANKER_PROVIDER=http")
+    path.write_text(text)
+    with pytest.raises(ValueError, match="RERANKER_API_KEY"):
+        local.check_configuration(path)
     path.write_text(text.replace("RERANKER_ENABLED=true", "RERANKER_ENABLED=false"))
     local.check_configuration(path)
 
@@ -110,7 +116,7 @@ def test_provider_keys_match_runtime_status(provider_env, search, rerank, missin
     path = provider_env
     with path.open("a", encoding="utf-8") as stream:
         stream.write("\nLLM_API_KEY=fixture\nEMBEDDING_API_KEY=fixture\n")
-        stream.write(f"WEB_SEARCH_PROVIDER={search}\nRERANKER_ENABLED={str(rerank).lower()}\n")
+        stream.write(f"RERANKER_PROVIDER=http\nWEB_SEARCH_PROVIDER={search}\nRERANKER_ENABLED={str(rerank).lower()}\n")
     settings = Settings(_env_file=None, demo_mode=False, llm_api_key="fixture", embedding_api_key="fixture",
                         web_search_provider=search, bocha_api_key="", reranker_enabled=rerank, reranker_api_key="")
     assert settings.missing() == missing

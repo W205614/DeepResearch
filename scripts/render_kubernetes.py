@@ -42,8 +42,8 @@ def resources():
         'LLM_REASONING_EFFORT': 'low', 'LLM_EXTRA_BODY': '{}', 'WEB_SEARCH_PROVIDER': 'openai',
         'EMBEDDING_BASE_URL': 'https://api.openai.com/v1', 'EMBEDDING_MODEL': 'text-embedding-3-large',
         'EMBEDDING_DIMENSION': '3072', 'SEND_EMBEDDING_DIMENSIONS': 'true',
-        'RERANKER_ENABLED': 'false', 'RERANKER_URL': 'https://api.siliconflow.cn/v1/rerank',
-        'RERANKER_MODEL': 'Pro/BAAI/bge-reranker-v2-m3', 'ALLOW_INTERNAL_MODEL_PROCESSING': 'false',
+        'RERANKER_ENABLED': 'false', 'RERANKER_PROVIDER': 'openai', 'RERANKER_TIMEOUT_SECONDS': '8',
+        'RERANKER_MODEL': 'gpt-6-luna', 'ALLOW_INTERNAL_MODEL_PROCESSING': 'false',
         'PLATFORM_OPERATOR_SUBJECTS': '', 'PLATFORM_ACTIVE_RUN_LIMIT': '5', 'MAX_QUEUED_RUNS': '20',
         'WORKSPACE_CONCURRENT_RUN_LIMIT': '2', 'MAX_CONCURRENT_RUNS': '3', 'RESEARCH_WORKER_MAX_JOBS': '3',
         'WORKER_DRAIN_SECONDS': '30', 'WORKSPACE_DOCUMENT_LIMIT': '500', 'WORKSPACE_CHUNK_LIMIT': '50000',
@@ -174,7 +174,7 @@ def main():
                 raise SystemExit('Kubernetes resources are stale: run python scripts/render_kubernetes.py')
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(output, encoding='utf-8')
+            path.write_text(output, encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':
