@@ -6,6 +6,8 @@ from typing import Literal
 from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .provider_keys import required_provider_keys
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True, hide_input_in_errors=True)
@@ -232,12 +234,8 @@ class Settings(BaseSettings):
     def missing(self) -> list[str]:
         if self.demo_mode:
             return []
-        required = [
-            ("LLM_API_KEY", self.llm_api_key), ("EMBEDDING_API_KEY", self.embedding_api_key),
-        ]
-        if self.web_search_provider == "bocha":
-            required.append(("BOCHA_API_KEY", self.bocha_api_key))
-        return [name for name, val in required if not val.get_secret_value()]
+        required = required_provider_keys(self.web_search_provider, self.reranker_enabled)
+        return [name for name in required if not getattr(self, name.lower()).get_secret_value()]
 
     def prepare(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)

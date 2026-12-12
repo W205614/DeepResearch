@@ -82,6 +82,18 @@ def utf8_prefix(text: str, limit: int) -> str:
     return raw[:limit].decode("utf-8", errors="ignore")
 
 
+def supplement_scope(state: ResearchState) -> str:
+    original = state.get("supplement_scope", "")
+    if not original or not state.get("supplement_url"):
+        return original
+    return (
+        f"本轮针对所选待查项核对用户新增的候选来源 {state['supplement_url']} 。"
+        "仅限初稿的检索约束不延续到本轮。保留所选问题的对象、版本和证据要求，"
+        "来源须经正文核验，不能仅凭指定地址认定可信。\n"
+        f"初稿问题：{original}"
+    )
+
+
 def evidence_context(items: list[dict], text_limit=4500, total_limit=48000, query="") -> list[dict]:
     """Bound evidence by UTF-8 bytes, matching the provider's conservative budget."""
     if not items:
@@ -504,7 +516,7 @@ class ResearchGraph:
                 "evidence": []}
 
     async def planner(self, state):
-        if scope := state.get("supplement_scope"):
+        if scope := supplement_scope(state):
             target = state["topic"]
             queries = normalize_queries([state.get("supplement_query") or target])
             plan = Plan(title="定向补查", questions=[target], queries=queries, scope=scope[:1000]).model_dump(
@@ -791,7 +803,7 @@ class ResearchGraph:
                 "revision": {k:v for k,v in state.get("revision_plan", {}).items() if k not in {"seed_sources"}},
                 "evidence": evidence_context(state["evidence"], query=state.get("topic", "")),
                 "conflicts": state["conflicts"], "source_comparisons": state.get("source_comparisons", [])}
-        if scope := state.get("supplement_scope"):
+        if scope := supplement_scope(state):
             data["original_constraints"] = scope
         input_hash = digest(json.dumps(data, ensure_ascii=False, sort_keys=True))
         if state.get("analysis_input_hash") == input_hash:
@@ -814,7 +826,8 @@ class ResearchGraph:
             "本身是可核验事实，应保留来源范围与 source_ids 写入 claims，接受通常核验，不要仅放入 gaps。"
             "选段未出现某项或未经证明的全文缺失不能据此写成事实，仍放入 gaps。"
             "先逐源保留主体、数量、状态、适用范围与并列限制，避免为了概括统计口径再改写一遍。"
-            "仅引用本地资料时，以‘《文件名》记载’明确归属。source_ids 会渲染引用的页码和字符范围，"
+            "仅引用图片时，以‘图中显示’限定可见内容，不把图片中的说法当成外部事实。"
+            "仅引用本地文档时，以‘《文件名》记载’明确归属。source_ids 会渲染引用的页码和字符范围，"
             "无需把这些引用定位写入事实正文；要求原文时保留支持结论的连续引文。"
             "证据不支持的内容不要写为事实，列入 gaps。数字必须保留年份、地域、统计定义。"
             "问题措辞与证据术语不一致时，先按原文回答主体、数量和肯否关系；对应关系未知只列入 gaps，"
@@ -902,7 +915,7 @@ class ResearchGraph:
                        if failed else "# 研究资料不足\n\n未取得足以支持结论的证据。请补充资料、上传清晰图片或调整问题范围后重试。")
             return {"draft": {}, "report": message + "\n\n" + "\n".join("- " + md_text(gap) for gap in state["gaps"]),
                     "validation": {"retrieval_failed": failed}}
-        if scope := state.get("supplement_scope"):
+        if scope := supplement_scope(state):
             selection = await self.ask("writer",
                 "本任务只选择候选结论，不补写事实。只选能直接回答 selected_requirement 的结论或必要限定。"
                 "original_context 只用来识别比较对象和约束。其他原题要求、同名应用、通用背景或操作旁支均不得选中。"
@@ -1074,7 +1087,7 @@ class ResearchGraph:
                     "每个 index 最多一条 replacement；无法被原文支持时 replacement=null。"
                     "缩窄无依据结论或修复引用，不得扩写、拆分出新结论，也不要返回已通过的结论。"
                     "原文引述只保留直接支撑所问事实的连续片段，可删去无关的示例编号、返回条数或代码参数。"
-                    "本地资料结论用‘《文件名》记载’明确归属，引用定位由 source_ids 渲染。"
+                    "图片结论保留‘图中显示’限定，本地文档结论用‘《文件名》记载’明确归属，引用定位由 source_ids 渲染。"
                     "逐项修复 unsupported_parts 与 omitted_conditions：保留可支持的核心事实，补全原文要求的并列条件；"
                     "关于来源是否逐字陈述、未提供额外细节或片段截断的元说明不拼进带引用结论，无法修复就删除。"
                     "无法修复的内容直接删除，不为凑篇幅强行改写。不得添加来源以外的信息。"
@@ -1108,7 +1121,7 @@ class ResearchGraph:
                 for i in sorted(excluded)]
         focused = None
         focused_comparisons = []
-        if scope := state.get("supplement_scope"):
+        if scope := supplement_scope(state):
             candidates = [(i, claim.model_dump()) for i, claim in enumerate(
                 c for section in draft.sections for c in section.claims) if i in approved]
             decision = await self.ask("coverage",

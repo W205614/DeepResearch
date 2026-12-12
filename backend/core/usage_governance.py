@@ -14,7 +14,9 @@ from uuid import uuid4
 from urllib.parse import urlsplit
 
 from .consistency import affected
-from .reliability import ServiceError, execution
+from .errors import ServiceError
+from .governance import require_active_subject
+from .reliability import execution
 
 
 USAGE_SCHEMA = """
@@ -70,7 +72,6 @@ async def resolve_scope(db, settings):
     if not scope or not scope.workspace_id or not scope.subject:
         raise ServiceError("付费调用缺少费用归属，已阻止外发", code="usage_scope_required", retryable=False)
     if not settings.demo_mode and scope.purpose != "evaluation":
-        from .governance import require_active_subject
         await require_active_subject(db, scope.subject)
         member = await db.membership(scope.workspace_id, scope.subject)
         if not member or (scope.purpose in {"indexing", "embedding_migration"} and member["role"] not in {"admin", "researcher"}):

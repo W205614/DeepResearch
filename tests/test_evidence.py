@@ -60,11 +60,12 @@ async def test_mixed_public_private_dns_is_blocked(monkeypatch):
         await public_addresses("example.com",443)
 
 
-async def test_docker_egress_proxy_uses_verified_public_dns(monkeypatch):
+@pytest.mark.parametrize("addresses", [("198.18.0.239",), ("198.18.1.26", "2001:2::117")])
+async def test_docker_egress_proxy_uses_verified_public_dns(monkeypatch, addresses):
     import asyncio
 
     async def resolve(*args, **kwargs):
-        return [(2, 1, 6, "", ("198.18.0.239", 443))]
+        return [(2, 1, 6, "", (ip, 443)) for ip in addresses]
 
     async def verified(host):
         assert host == "example.com"
@@ -73,6 +74,18 @@ async def test_docker_egress_proxy_uses_verified_public_dns(monkeypatch):
     monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", resolve)
     monkeypatch.setattr(security, "verified_public_addresses", verified)
     assert await public_addresses("example.com", 443) == ["8.8.8.8"]
+
+
+@pytest.mark.parametrize("extra", ["::1", "192.168.1.1", "2001:db8::1", "8.8.8.8"])
+async def test_proxy_mixed_with_other_ranges_is_rejected(monkeypatch, extra):
+    import asyncio
+
+    async def resolve(*args, **kwargs):
+        return [(2, 1, 6, "", (ip, 443)) for ip in ("198.18.1.26", "2001:2::117", extra)]
+
+    monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", resolve)
+    with pytest.raises(ServiceError, match="已阻止"):
+        await public_addresses("example.com", 443)
 
 
 def test_document_chunk_locations_and_limits():

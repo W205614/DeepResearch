@@ -16,6 +16,7 @@
 | `examples/` | 示例材料；核对文档和测试引用后再调整 |
 | `deployment/compose/` | 开发、资源受限、验收、组件验证、性能与告警测试编排 |
 | `deployment/cloud.env.example`、`deployment/postgres/`、`deployment/nginx/` | 外部服务配置模板、专用云数据库初始化与 TLS 入口示例；按[接入指南](production-readiness.md)使用 |
+| `deployment/kubernetes/` | [应用层清单和迁移作业](../deployment/kubernetes/README.md)，通过生成器维护 |
 | `deployment/docker/` | 未绑定固定审查路径的基础组件与验证镜像构建配方 |
 | `deployment/vendors/`、`deployment/security/` | 上游依赖、锁定来源、安全审查及绑定证据 |
 | `docs/` | 使用说明、职责边界、运维与历史交付证据 |
@@ -30,6 +31,14 @@
 3. **调度与执行**　[OutboxService](../business-backend/src/main/java/com/deepresearch/business/service/OutboxService.java) 投递命令，[Python 内部 API](../backend/api/app.py) 接受调度。[Worker](../backend/worker.py) 调用 [Runtime.execute_run](../backend/services/runtime.py) 执行[研究图](../backend/research/graph.py)。调整公开检索策略看 [search_policy.py](../backend/research/search_policy.py)，调整内部资料检索看 [documents.py](../backend/services/documents.py)。
 4. **进度与报告**　[前端 API](../frontend/src/api.ts) 按事件游标接收进度；工作台加载报告并处理引用点击，[ReportReader.vue](../frontend/src/ReportReader.vue) 负责报告阅读布局。
 
+## 修改与测试入口
+
+- 研究上下文由 [research_context.py](../backend/services/research_context.py) 筛选，向量检索后重查工作空间角色和资料授权。权限回归见 [test_document_acl.py](../tests/test_document_acl.py)。
+- 启动器与运行时共用 [provider_keys.py](../backend/core/provider_keys.py)。配置改动验证 [test_local_delivery.py](../tests/test_local_delivery.py)。
+- 工作空间成员操作由 [useWorkspaceMembers.ts](../frontend/src/useWorkspaceMembers.ts) 维护。前端代理和成员回归随 Vitest 运行。
+- 数据库迁移和历史数据升级见 [migrations](../migrations/README.md)。真实组件测试位于 [tests/integration](../tests/integration)，使用独立环境。
+- Python 核心层依赖约束见 [test_core_dependencies.py](../tests/test_core_dependencies.py)。安全证据回放与当前候选的扫描分别执行，旧证据不能给新镜像放行。
+
 ## 常用脚本
 
 从仓库根目录使用。先按任务选入口，再核对其运行前提。
@@ -41,7 +50,9 @@
 | 压测 | [load-health.js](../scripts/load-health.js) 是 k6 健康端点负载场景；通过 `BASE_URL` 选择目标，`VUS` 和 `DURATION` 控制负载。 |
 | 运维：本地备份轮换 | 从根目录手动运行 [install-backup-task.ps1](../scripts/install-backup-task.ps1)，无必填参数。它注册或覆盖 Windows 任务 `DeepResearchDailyBackup`，默认 02:00 调用 [backup-retention.ps1](../scripts/backup-retention.ps1)，保留最近七份并清理过期备份。 |
 | 运维：校验冷备与容量探测 | [运维手册](deployment-security-operations.md#配置调度) 使用 [install_backup_task.ps1](../scripts/install_backup_task.ps1)，必填 `-Configuration` 私密配置。它在宿主机注册 `DeepResearch-Verified-Cold-Backup` 与 `DeepResearch-Host-Probe` 两个任务，分别调用 [scheduled_backup.py](../scripts/scheduled_backup.py) 和 [ops_probe.py](../scripts/ops_probe.py)。安装这两类调度均应在明确选择备份策略后进行。 |
-| 安全审查 | [fetch_approved_image.py](../scripts/fetch_approved_image.py) 和 [fetch_grafana_fixed_20261107.py](../scripts/fetch_grafana_fixed_20261107.py) 按批准记录验证镜像，成功后载入本机 Docker；首次部署的参数见[快速部署](../README.md#本地快速部署)。 |
+| 当前构建 | [local.py](../scripts/local.py) 选择核心或完整观测栈，调用固定的构建脚本。首次部署见[启动方式](../README.md#选择启动方式)。 |
+| 交付检查 | [check_release_startup.py](../scripts/check_release_startup.py) 核对版本和镜像角色。[Security 工作流](../.github/workflows/security.yml) 选择扫描和审查工具。 |
+| 历史制品 | [fetch_approved_image.py](../scripts/fetch_approved_image.py) 和 [fetch_grafana_fixed_20261107.py](../scripts/fetch_grafana_fixed_20261107.py) 供对应的历史归档回放。日期命名的脚本也可能仍被当前构建引用，调整前检查调用方和证据绑定。 |
 
 ## 根目录入口
 

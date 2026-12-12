@@ -2,7 +2,7 @@
 import asyncio
 import struct
 
-from ..infrastructure.providers import ServiceError
+from .errors import ServiceError
 
 
 class ScanUnavailable(ServiceError):

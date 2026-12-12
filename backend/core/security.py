@@ -8,10 +8,11 @@ from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
 import httpx
 from bs4 import BeautifulSoup
 
-from ..infrastructure.providers import ServiceError
+from .errors import ServiceError
 
 
 DOCKER_EGRESS_PROXY = ipaddress.ip_network("198.18.0.0/15")
+DOCKER_EGRESS_PROXY_V6 = ipaddress.ip_network("2001:2::/48")
 PUBLIC_DNS_CACHE_SECONDS = 600
 _public_dns_cache: dict[str, tuple[float, list[str]]] = {}
 
@@ -39,10 +40,11 @@ async def public_addresses(host: str, port: int) -> list[str]:
         raise ServiceError("已阻止本机、内网或保留地址访问")
     parsed = [ipaddress.ip_address(ip) for ip in addresses]
     if any(not address.is_global for address in parsed):
-        # Docker Desktop may route all public DNS answers through 198.18/15.
-        # Verify the hostname with a fixed public resolver, then connect only
-        # to the verified public address. Other reserved ranges stay blocked.
-        if all(address.version == 4 and address in DOCKER_EGRESS_PROXY for address in parsed):
+        # Docker Desktop can supply paired synthetic A and AAAA answers.
+        # Never connect to those addresses. Resolve the hostname independently.
+        if any(address in DOCKER_EGRESS_PROXY for address in parsed) and all(
+            address in DOCKER_EGRESS_PROXY or address in DOCKER_EGRESS_PROXY_V6 for address in parsed
+        ):
             return await verified_public_addresses(host)
         raise ServiceError("已阻止本机、内网或保留地址访问")
     return addresses
