@@ -170,7 +170,7 @@
         "deployment/vendors/grafana-20261110/busybox/wget-http-request-boundary.patch": "2c0e1249492901997598679ad17f381b7ca8fb1c13c0ae3872abb9da6b6c2602",
         "deployment/vendors/grafana-20261110/busybox/write_metadata.py": "1c0bf813198bf3acfaf9aff0259cacc6377c7d6863f51d38a130bc3e52966448",
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
-        ".github/workflows/ci.yml": "7e77f36733852a867832bc336225c4443fba7d17fa0801e1382f9228e0b88a05",
+        ".github/workflows/ci.yml": "ffdabd6a05256cc75e0766e7778e351bacd31fd385d60b4b6658f77dfd845382",
         ".github/workflows/rag-quality.yml": "496970161c53fdbac3bf2f0c44f8992862a3f6a29a4e51e79802d96d78d6b090",
         ".github/workflows/security.yml": "a5277fde4d8dfcfa4880ac0a3343ab85e8e1b0852b2fa9645568c5d51c21cc2e",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
@@ -1023,5 +1023,14 @@
       }
     },
     "scope": "Rechecked the unchanged offline SQLite HTML only. The reranker settings and provider validation, the native Agent build, and the workflow and exact profile selection do not serve that file. The Web build context is frontend, the runtime serves only the built dist, and the isolated Web image inspection found no deployment evidence in its web root. The HTML contains no element with id mtimelink. No new rule, location or exception is accepted."
+  },
+  "milvus_native_ci_20261212": {
+    "changes": {
+      ".github/workflows/ci.yml": {
+        "before": "7e77f36733852a867832bc336225c4443fba7d17fa0801e1382f9228e0b88a05",
+        "after": "ffdabd6a05256cc75e0766e7778e351bacd31fd385d60b4b6658f77dfd845382"
+      }
+    },
+    "scope": "The CI change transfers only the Milvus native scratch image within one workflow attempt. The frontend source context, dist copy, Nginx root and offline SQLite document are unchanged. No HTML enters the Web runtime through the native archive."
   }
 }

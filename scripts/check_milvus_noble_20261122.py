@@ -13,8 +13,9 @@ from scripts.go_stdlib_rebuild_20261112 import require
 NOBLE_RECIPE = 'deployment/docker/Dockerfile.milvus-noble-20261122'
 NOBLE_RECIPE_SHA256 = 'f67a9de51f4dece3538ac3ab45d1dc0c48e9c6281e4aec6f23792e9cf0c81a19'
 NATIVE_RECIPE = 'deployment/docker/Dockerfile.milvus-native-20261205'
-NATIVE_RECIPE_SHA256 = '5b22a5c6ecb753bb9ef127045bb1aa8447be5d5868be70fa265dc5d01c5d3928'
+NATIVE_RECIPE_SHA256 = 'b6623ae8fbf715da3ba1ba47a9a044fd95db8838901cf3a655aec43ee946c947'
 NATIVE_SOURCE_DIR = 'deployment/vendors/milvus/runtime-20261205'
+NATIVE_PROGRESS_SHA256 = '56c75bf9b811709f1d6df6c0e20ecbfb85963c6e4f4c3f7cc5d99db6628ae325'
 NATIVE_STAGE_SHA256 = 'd4150d791387cd02cf9cbfa96211d8731e1c8ba65f681048554ad2070b485398'
 GCC_SIGNER = b'[GNUPG:] VALIDSIG D3A93CAD751C2AF4F8C7AD516C35B99309B5FA62 '
 CURL_SHA256 = '87a27363c9be038b49b6121dea98b5b6c86b2cb36ee14d3f2185ff2a840481bb'
@@ -185,6 +186,7 @@ def verify_rebuilt_cpp_libraries(archive, rows, elf_paths):
 def verify(facts, scan, rootfs):
     require(hashlib.sha256((legacy.ROOT / NOBLE_RECIPE).read_bytes()).hexdigest() == NOBLE_RECIPE_SHA256
             and hashlib.sha256((legacy.ROOT / NATIVE_RECIPE).read_bytes()).hexdigest() == NATIVE_RECIPE_SHA256
+            and hashlib.sha256((legacy.ROOT / NATIVE_SOURCE_DIR / 'build-progress.sh').read_bytes()).hexdigest() == NATIVE_PROGRESS_SHA256
             and hashlib.sha256((legacy.ROOT / NATIVE_SOURCE_DIR / 'stage-native.sh').read_bytes()).hexdigest() == NATIVE_STAGE_SHA256
             and hashlib.sha256((legacy.ROOT / 'Dockerfile.milvus').read_bytes()).hexdigest() == LEGACY_RECIPE_SHA256,
             'The reviewed Noble runtime recipe or retained Milvus application build changed')

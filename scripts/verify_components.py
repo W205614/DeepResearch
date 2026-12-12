@@ -31,7 +31,10 @@ def main(args):
     result = {}
     try:
         if not args.reuse:
-            run([sys.executable, 'scripts/build_milvus_legacy.py'])
+            build = [sys.executable, 'scripts/build_milvus_legacy.py']
+            if args.native_archive_sha256 is not None:
+                build.extend(['--native-archive-sha256', args.native_archive_sha256])
+            run(build)
             run(['docker', 'build', '-t', 'deepresearch-verify-base', '.'])
             run(['docker', 'build', '-f', 'deployment/docker/Dockerfile.verify', '-t', 'deepresearch-verify', '.'])
             run(COMPOSE + ['up', '-d', '--wait', '--wait-timeout', '600'])
@@ -79,6 +82,7 @@ def main(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument('--native-archive-sha256')
     parser.add_argument('--reuse', action='store_true')
     parser.add_argument('--keep', action='store_true')
     parser.add_argument('--load', action='store_true')

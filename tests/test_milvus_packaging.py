@@ -159,3 +159,53 @@ def test_internal_tls_patch_is_hash_bound_and_tests_are_required_before_runtime_
     test = next(line for line in lines if patch['Go_test_command'] in line)
     main = next(line for line in lines if '-o /out/milvus ./cmd/main.go' in line)
     assert lines.index(test) < lines.index(main) < lines.index('FROM scratch')
+
+
+@pytest.mark.parametrize('mode', ['produce', 'verified', 'corrupt'])
+def test_hosted_milvus_native_job_handoff(tmp_path, monkeypatch, mode):
+    calls = []
+    for key, value in {'GITHUB_ACTIONS': 'true', 'RUNNER_ENVIRONMENT': 'github-hosted', 'RUNNER_OS': 'Linux'}.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(legacy, 'ROOT', tmp_path)
+    monkeypatch.setattr(legacy, 'prepare_source', lambda *args: None)
+    monkeypatch.setattr(legacy, 'snapshot_recipe', lambda source: '')
+    monkeypatch.setattr(legacy, 'prepare_packages', lambda directory: None)
+    monkeypatch.setattr(legacy, 'build_native', lambda *args: calls.append('native'))
+    monkeypatch.setattr(legacy.subprocess, 'run', lambda command, **kwargs: calls.append(command))
+    archive = tmp_path / '.cache/eval/milvus-native.tar'
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b'ci-native-image')
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    if mode == 'produce':
+        legacy.main(native_only=True)
+        assert calls[-1] == 'native' and not any(cmd[0] == 'docker' for cmd in calls)
+    elif mode == 'verified':
+        legacy.main(native_archive_sha256=digest)
+        assert 'native' not in calls
+        assert [cmd[:3] for cmd in calls if cmd[0] == 'docker'] == [
+            ['docker', 'image', 'load'], ['docker', 'image', 'inspect'], ['docker', 'build', '--platform']]
+        assert calls[1][-1] == str(archive) and calls[2][-1] == legacy.NATIVE_IMAGE
+    else:
+        archive.write_bytes(b'changed')
+        with pytest.raises(ValueError, match='exact native archive'):
+            legacy.main(native_archive_sha256=digest)
+        assert not any(cmd[0] == 'docker' for cmd in calls)
+
+
+def test_ci_shares_only_the_native_build_within_one_attempt():
+    import yaml
+
+    jobs = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_bytes())['jobs']
+    producer = jobs['milvus-native']['steps']
+    assert any('--native-only' in step.get('run', '') for step in producer)
+    pack = next(step['run'] for step in producer if step.get('id') == 'pack')
+    assert 'milvus-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT' in pack
+    assert legacy.NATIVE_IMAGE in pack and 'sha256sum' in pack
+    for job in ('real-components', 'enterprise-compose-smoke'):
+        assert jobs[job]['needs'] == 'milvus-native'
+        steps = jobs[job]['steps']
+        restore = next(s['with'] for s in steps if s.get('uses') == 'actions/cache/restore@v5')
+        assert restore == {'path': '.cache/eval/milvus-native.tar',
+                           'key': '${{ needs.milvus-native.outputs.cache_key }}', 'fail-on-cache-miss': True}
+        assert any('--native-archive-sha256 "${{ needs.milvus-native.outputs.sha256 }}"' in s.get('run', '')
+                   for s in steps)

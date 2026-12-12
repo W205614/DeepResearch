@@ -13,7 +13,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Keep third-party binaries out of public workflow artifacts. Each run passes
+  # only the scratch image to its consumers, bound to the producer's SHA-256.
+  milvus-native:
+    runs-on: ubuntu-24.04
+    permissions: { contents: read }
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+      cache_key: ${{ steps.pack.outputs.cache_key }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Build the pinned GCC and Milvus C++ libraries once for both integration jobs
+        run: python scripts/build_milvus_legacy.py --native-only
+      - id: pack
+        run: |
+          docker image save -o .cache/eval/milvus-native.tar deepresearch-milvus-native:20261205
+          echo "sha256=$(sha256sum .cache/eval/milvus-native.tar | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "cache_key=milvus-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v5
+        with:
+          key: ${{ steps.pack.outputs.cache_key }}
+          path: .cache/eval/milvus-native.tar
   real-components:
+    needs: milvus-native
     runs-on: ubuntu-latest
     permissions: { contents: read }
     steps:
@@ -50,7 +73,13 @@ jobs:
             .cache/eval/minio-source-build/build-evidence/go-repair/*.json
             .cache/eval/minio-source-build/build-evidence/**/*.txt
           if-no-files-found: warn
-      - run: python scripts/verify_components.py --drill
+      - uses: actions/cache/restore@v5
+        with:
+          key: ${{ needs.milvus-native.outputs.cache_key }}
+          path: .cache/eval/milvus-native.tar
+          fail-on-cache-miss: true
+      - name: Verify components and recovery against the same native libraries
+        run: python scripts/verify_components.py --drill --native-archive-sha256 "${{ needs.milvus-native.outputs.sha256 }}"
   quality:
     runs-on: ubuntu-latest
     steps:
@@ -91,6 +120,7 @@ jobs:
         env:
           ENTERPRISE_RESULT: ${{ needs.enterprise-compose-smoke.result }}
   enterprise-compose-smoke:
+    needs: milvus-native
     # The locked Playwright 1.55 browser dependencies support Ubuntu 24.04.
     runs-on: ubuntu-24.04
     permissions: { contents: read }
@@ -166,8 +196,13 @@ jobs:
           if-no-files-found: error
       # Run 43437807833 exhausted disk while Loki, Prometheus, Tempo, Milvus
       # and Python compiled concurrently, before the old final prune could run.
-      - name: Build the existing Milvus Go and Kafka source
-        run: python scripts/build_milvus_legacy.py
+      - uses: actions/cache/restore@v5
+        with:
+          key: ${{ needs.milvus-native.outputs.cache_key }}
+          path: .cache/eval/milvus-native.tar
+          fail-on-cache-miss: true
+      - name: Build Milvus Go and Kafka against the same native libraries
+        run: python scripts/build_milvus_legacy.py --native-archive-sha256 "${{ needs.milvus-native.outputs.sha256 }}"
       - name: Build enterprise recipes sequentially with bounded compiler cache
         run: python scripts/ci_compose_build.py
       - name: Validate the maintained collector with the current complete telemetry configuration
