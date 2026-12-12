@@ -38,6 +38,15 @@
           "CVE-2026-146837"
         ],
         "origin": "DeepResearch local candidate reviewed against pinned GNU stable source c35a0335cad5f6d0a48f38b59c08610e2e166711"
+      },
+      {
+        "file": "glibc-regex-regs.patch",
+        "sha256": "48b396e17f653737aa7466e92d8ef753d05876b1d8cc78aa055be01159ef2641",
+        "advisories": [
+          "CVE-2026-145112"
+        ],
+        "upstream": "https://sourceware.org/pipermail/libc-alpha/2026-December/182981.html",
+        "origin": "DJ Delorie, upstream proposal v1, 2026-12-12. Production hunk for posix/regexec.c only."
       }
     ]
   },
@@ -119,6 +128,26 @@
     "source_url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
     "source_sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
     "advisory": "https://www.openssl-library.org/news/vulnerabilities-3.5/",
-    "patches": []
+    "patches": [
+      {
+        "file": "CVE-2026-95690.patch",
+        "sha256": "132ed8a61a5e9d2c6f16c2a0c6bcf6d0da53d3859dd82d3642ffa591cca61503",
+        "advisories": [
+          "CVE-2026-95690"
+        ],
+        "upstream": "https://github.com/openssl/openssl/pull/33729",
+        "upstream_review_head": "dc0efc6bda4fb374e2d19084924b8321e98643ee"
+      },
+      {
+        "file": "CVE-2026-121481.patch",
+        "sha256": "75de7806eea2c224e541cf8b234555c1d6d052045e423e6e2407c090447cf675",
+        "advisories": [
+          "CVE-2026-121481"
+        ],
+        "upstream": "https://github.com/openssl/openssl/pull/33652",
+        "upstream_review_head": "f4c021ea8b904d86cebccf6a74347ab9d8103d4d",
+        "origin": "Production checks adapted to the scalar 3.5.10 entry points and HTTP client."
+      }
+    ]
   }
 }

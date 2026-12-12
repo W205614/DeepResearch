@@ -15,7 +15,8 @@
     "Omit profile-guided training to reproduce ELF bytes across runners and retain link-time optimization",
     "Exclude the development interpreter startup object from the runtime filesystem",
     "publicGPGfingerprint environment variable renamed to avoid confusing it with a privatekey",
-    "runtimesourceidentity JSON is distinct from scannerpackage inventory"
+    "runtimesourceidentity JSON is distinct from scannerpackage inventory",
+    "Keep the bundled ensurepip tools only until builder cleanup. The runtime uses uv.lock and uninstalls the bootstrap tools."
   ],
   "source_modified": false,
   "base": "debian:trixie-slim@sha256:38a76d01668772e381ad2826d876627c89e7133e2f8a0f5d567306798b0f2a16",

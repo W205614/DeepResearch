@@ -159,6 +159,7 @@ def test_exact_review_keeps_original_findings_and_is_not_raw_zero(reviewed_input
         gate.PROFILE_NAME: 88,
         gate.NATIVE_BACKPORT_PROFILE_NAME: 89,
         gate.RESEARCH_V0113_PROFILE_NAME: 89,
+        gate.RESEARCH_V0114_PROFILE_NAME: 83,
     }.get(reviewed_inputs[3]['name'], 92)
     assert verdict["passed"] and verdict["raw_findings"] == expected_count
     assert verdict["unresolved_applicable_findings"] == 0

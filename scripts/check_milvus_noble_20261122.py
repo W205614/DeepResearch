@@ -11,7 +11,7 @@ from scripts.go_stdlib_rebuild_20261112 import require
 
 
 NOBLE_RECIPE = 'deployment/docker/Dockerfile.milvus-noble-20261122'
-NOBLE_RECIPE_SHA256 = 'c32c28e45a81d6406ec0027fcb0d77e4465820965758052c5aac6a1803f0d26d'
+NOBLE_RECIPE_SHA256 = 'f67a9de51f4dece3538ac3ab45d1dc0c48e9c6281e4aec6f23792e9cf0c81a19'
 NATIVE_RECIPE = 'deployment/docker/Dockerfile.milvus-native-20261205'
 NATIVE_RECIPE_SHA256 = '5b22a5c6ecb753bb9ef127045bb1aa8447be5d5868be70fa265dc5d01c5d3928'
 NATIVE_SOURCE_DIR = 'deployment/vendors/milvus/runtime-20261205'
@@ -48,7 +48,15 @@ NATIVE_PATHS = {
         'ossl-modules/legacy.so', 'ossl-modules/fips.so',
     )),
 }
+OPENSSL_PATCHES = {
+    'agent-native-20261122/CVE-2026-95690.patch': '132ed8a61a5e9d2c6f16c2a0c6bcf6d0da53d3859dd82d3642ffa591cca61503',
+    'agent-native-20261122/CVE-2026-121481.patch': '75de7806eea2c224e541cf8b234555c1d6d052045e423e6e2407c090447cf675',
+}
 GLIBC_PATCHES = {
+    'agent-native-20261122/glibc-regex-regs.patch': '48b396e17f653737aa7466e92d8ef753d05876b1d8cc78aa055be01159ef2641',
+    'agent-native-20261122/glibc-output-charset.patch': 'a73f12a8650219491b218c937ec0455c93e44ab0fac4f9d3b489b598bc8d62ba',
+    'agent-native-20261122/glibc-catalog-locale.patch': '5e40124410e732eb46817075e0dd34ac20016cb5e5cbf3a1baf4e5e3892e061b',
+    'agent-native-20261122/glibc-stateful-charmaps.patch': '2cb81bb85b6010ad09dcf4d153d0d3255bdb10018fb0c16d1db5fae00e1f7cf9',
     'agent-native-20261122/glibc-local-production-only.patch': 'f6ec85f16fdf638b61830b9b0da8fc5b8393124e571740e9a4a920db6536b93d',
     'agent-native-20261122/glibc-iso2022-production-only.patch': '6b0cde363ccf8dfb51d3fe75bafaef8cdb002df8d2a7adf7e70adc48aeb59748',
     'milvus/runtime-20261202/CVE-2026-100290.patch': 'ca35f9533f8eaf193bd79c6c1852c34d8805019cebdf9aa395d6acb0e31bcadb',
@@ -57,31 +65,59 @@ GLIBC_PATCHES = {
 OS_FINDINGS = {
     ('CVE-2026-102473', 'dash', '0.5.12-6ubuntu5', 'MEDIUM', 'affected', ''): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
     ('CVE-2026-102474', 'dash', '0.5.12-6ubuntu5', 'MEDIUM', 'affected', ''): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
-    ('CVE-2026-18477', 'tar', '1.35+dfsg-3ubuntu0.4', 'MEDIUM', 'affected', ''): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
-    ('CVE-2026-18508', 'tar', '1.35+dfsg-3ubuntu0.4', 'MEDIUM', 'affected', ''): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
-    **{(advisory, package, '2.39-0ubuntu8.12', 'MEDIUM', 'affected', ''):
+    ('CVE-2026-18477', 'tar', '1.35+dfsg-3ubuntu0.4', 'MEDIUM', 'fixed', '1.35+dfsg-3ubuntu0.5'): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
+    ('CVE-2026-18508', 'tar', '1.35+dfsg-3ubuntu0.4', 'MEDIUM', 'fixed', '1.35+dfsg-3ubuntu0.5'): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
+    ('CVE-2026-91094', 'dpkg', '1.22.6ubuntu6.6', 'MEDIUM', 'affected', ''): 'DPKG_SOURCE_COMPONENT_ABSENT',
+    **{(advisory, 'perl-base', '5.38.2-3.2ubuntu0.7', 'MEDIUM', 'affected', ''):
+       'AFFECTED_PERL_MODULE_ABSENT' for advisory in ('CVE-2026-148636', 'CVE-2026-40558')},
+    **{(advisory, package, '2.39-0ubuntu8.12', severity, status, fixed):
        'FIXED_IN_VERIFIED_MILVUS_GLIBC_BUILD' for package in ('libc-bin', 'libc6')
-       for advisory in ('CVE-2026-100290', 'CVE-2026-115819', 'CVE-2026-121757',
-                        'CVE-2026-121758', 'CVE-2026-124024', 'CVE-2026-126765')},
+       for advisory, severity, status, fixed in (
+           ('CVE-2026-121757', 'MEDIUM', 'affected', ''),
+           ('CVE-2026-145112', 'MEDIUM', 'affected', ''),
+           ('CVE-2026-136270', 'HIGH', 'fixed', '2.39-0ubuntu8.13'),
+           *((cve, 'MEDIUM', 'fixed', '2.39-0ubuntu8.13') for cve in
+             ('CVE-2026-100290', 'CVE-2026-115819', 'CVE-2026-121758', 'CVE-2026-124024', 'CVE-2026-126765')))},
     # USN-9466-1 updated the Ubuntu package records. The shipped ELF files
     # come from the signed OpenSSL 3.5.10 source, which fixes all four CVEs.
     **{(advisory, package, '3.0.13-0ubuntu3.17', 'MEDIUM', 'fixed', '3.0.13-0ubuntu3.18'):
        'FIXED_IN_VERIFIED_MILVUS_OPENSSL_BUILD' for package in ('libssl3t64', 'openssl')
        for advisory in ('CVE-2026-107493', 'CVE-2026-107496', 'CVE-2026-121482', 'CVE-2026-84786')},
-    ('CVE-2026-124851', 'libzstd1', '1.5.5+dfsg2-2build1.1', 'MEDIUM', 'affected', ''):
+    **{(advisory, package, '3.0.13-0ubuntu3.17', 'MEDIUM', 'affected', ''):
+       'FIXED_IN_VERIFIED_MILVUS_OPENSSL_BUILD' for package in ('libssl3t64', 'openssl')
+       for advisory in ('CVE-2026-120666', 'CVE-2026-121481', 'CVE-2026-95690')},
+    ('CVE-2026-124851', 'libzstd1', '1.5.5+dfsg2-2build1.1', 'MEDIUM', 'fixed', '1.5.5+dfsg2-2ubuntu0.1'):
         'FIXED_IN_VERIFIED_MILVUS_ZSTD_BUILD',
     # Ubuntu package records remain independent of the replaced ELF payloads.
-    **{(advisory, package, '14.2.0-4ubuntu2~24.04.1', 'MEDIUM', 'affected', ''):
+    **{(advisory, package, '14.2.0-4ubuntu2~24.04.1', 'MEDIUM', status, fixed):
        'FIXED_IN_VERIFIED_MILVUS_GCC_BUILD' for package in ('gcc-14-base', 'libgcc-s1', 'libatomic1', 'libgomp1', 'libstdc++6')
-       for advisory in ('CVE-2026-102010', 'CVE-2026-114690', 'CVE-2026-114691',
-                        'CVE-2026-115455', 'CVE-2026-115456', 'CVE-2026-125709')},
+       for advisory, status, fixed in (
+           ('CVE-2026-102010', 'fixed', '14.2.0-4ubuntu2~24.04.2'),
+           *((cve, 'affected', '') for cve in ('CVE-2026-114690', 'CVE-2026-114691', 'CVE-2026-115455',
+                                              'CVE-2026-115456', 'CVE-2026-125709')))},
 }
 
 
-def verify_native_libraries(archive, rows, elf_paths):
+def verify_patch_receipts(archive):
     sources = legacy.ROOT / 'deployment/vendors'
-    require(all(hashlib.sha256((sources / name).read_bytes()).hexdigest() == digest
-                for name, digest in GLIBC_PATCHES.items()), 'The applied glibc production fixes changed')
+    for library, patches in (('glibc', GLIBC_PATCHES), ('openssl', OPENSSL_PATCHES)):
+        require(all(hashlib.sha256((sources / name).read_bytes()).hexdigest() == digest
+                    for name, digest in patches.items()), f'The reviewed {library} production fixes changed')
+        path = f'usr/share/deepresearch/milvus-{library}-patches.sha256'
+        actual = archive.extractfile(path).read().decode('ascii').splitlines()
+        expected = [f"{digest}  {name.rsplit('/', 1)[1]}" for name, digest in patches.items()]
+        require(sorted(actual) == sorted(expected), f'Incorrect {library} patch receipt')
+
+
+def verify_absent_components(rows):
+    # These source packages also ship unrelated tools. Inspect the full filesystem, including links.
+    absent = ('/dpkg-source', '/Dpkg/Source/Package/V3/Quilt.pm', '/CPAN/Meta/YAML.pm', '/Net/FTP.pm')
+    require(not any(('/' + name).endswith(absent) for name in rows),
+            'An affected source package tool or Perl module is present')
+
+
+def verify_native_libraries(archive, rows, elf_paths):
+    verify_patch_receipts(archive)
     receipt = archive.extractfile('usr/share/deepresearch/milvus-runtime-libs.sha256').read().decode('ascii')
     recorded = [line.split('  ', 1) for line in receipt.splitlines()]
     require(len(recorded) == len(NATIVE_PATHS)
@@ -172,6 +208,7 @@ def verify(facts, scan, rootfs):
     os_result, = [result for result in scan['Results'] if result.get('Class') == 'os-pkgs']
     require(Counter(legacy.finding_key(row) for row in os_result.get('Vulnerabilities', []))
             == Counter(OS_FINDINGS.keys()), 'The exact Milvus Noble advisory tuples changed')
+    verify_absent_components(rows)
     for name in ('dash', 'tar'):
         owned = payload['packages'][name]['owned_payload']
         live_elfs = {(path, item['resolved_path']) for path, item in owned.items()

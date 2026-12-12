@@ -142,11 +142,15 @@ def build_native(directory, source_directory):
             continue
         with TemporaryDirectory(dir=directory.parent) as scratch:
             pending = Path(scratch) / name
-            for _ in range(3):
+            urls = [record['url']] * 3
+            if name in {'gcc-14.4.0.tar.xz', 'gcc-14.4.0.tar.xz.sig'}:
+                # Keep the original retry budget when the GCC host closes TLS early.
+                urls[1] = 'https://mirrors.kernel.org/gnu/gcc/gcc-14.4.0/' + name
+            for url in urls:
                 result = subprocess.run([curl, '--fail', '--location', '--proto', '=https',
                                          '--proto-redir', '=https', '--continue-at', '-',
                                          '--connect-timeout', '20', '--max-time', '150',
-                                         '--silent', '--show-error', '--output', str(pending), record['url']])
+                                         '--silent', '--show-error', '--output', str(pending), url])
                 if pending.is_file() and archive_matches(pending, record['sha256']):
                     pending.replace(archive)
                     break

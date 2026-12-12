@@ -96,3 +96,37 @@ def test_unreviewed_package_consumer_or_entry_shadow_blocks(reviewed_unit_image,
     facts['runtime_manifest'] = write_image(rootfs, files, links)
     with pytest.raises(ValueError, match='payload changed|component returned'):
         gate.verify(facts, scan, rootfs)
+
+
+@pytest.mark.parametrize("path", ["usr/bin/dpkg-source", "usr/share/perl5/Dpkg/Source/Package/V3/Quilt.pm",
+                                  "usr/lib/perl/CPAN/Meta/YAML.pm", "opt/extra/Net/FTP.pm"])
+def test_noble_checks_all_paths_for_excluded_components(path):
+    from scripts import check_milvus_noble_20261122 as noble
+
+    noble.verify_absent_components({"usr/bin/dpkg", "usr/bin/perl"})
+    with pytest.raises(ValueError, match="Perl module"):
+        noble.verify_absent_components({path})
+
+
+@pytest.mark.parametrize("library", ["glibc", "openssl"])
+def test_noble_rejects_missing_or_foreign_patch_even_if_other_inputs_match(tmp_path, library):
+    from scripts import check_milvus_noble_20261122 as noble
+
+    files = {}
+    recipe = gate.ROOT / noble.NOBLE_RECIPE
+    assert hashlib.sha256(recipe.read_bytes()).hexdigest() == noble.NOBLE_RECIPE_SHA256
+    for name, fixes in (("glibc", noble.GLIBC_PATCHES), ("openssl", noble.OPENSSL_PATCHES)):
+        rows = []
+        for filename in fixes:
+            patch = gate.ROOT / "deployment/vendors" / filename
+            assert patch.name in recipe.read_text()
+            rows.append(f"{hashlib.sha256(patch.read_bytes()).hexdigest()}  {patch.name}\n")
+        files[f"usr/share/deepresearch/milvus-{name}-patches.sha256"] = ("".join(rows).encode(), 0o644)
+    path = tmp_path / "receipts.tar"
+    write_image(path, files, {})
+    with tarfile.open(path) as archive:
+        noble.verify_patch_receipts(archive)
+    files[f"usr/share/deepresearch/milvus-{library}-patches.sha256"] = (b"unexpected", 0o644)
+    write_image(path, files, {})
+    with tarfile.open(path) as archive, pytest.raises(ValueError, match="patch receipt"):
+        noble.verify_patch_receipts(archive)
