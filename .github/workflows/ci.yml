@@ -99,7 +99,8 @@ jobs:
       - run: mvn -B test
         working-directory: business-backend
   frontend:
-    runs-on: ubuntu-latest
+    # Use the same Playwright-supported image as the enterprise browser suite.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

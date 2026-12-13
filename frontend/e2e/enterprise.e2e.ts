@@ -212,7 +212,16 @@ test('document lifecycle and viewer authorization with real adapters', async ({ 
     const found = await (await page.request.post('/api/documents/search', { headers, data: { query: '工作空间成员权限' } })).json()
     expect(found.some((d: any) => d.document_id === documentId)).toBeTruthy()
     await page.locator('.retrieval-debug input').fill('工作空间成员权限')
+    const diagnostic = page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/documents/search' &&
+      new URL(response.url()).searchParams.get('diagnostics') === 'true' &&
+      response.request().method() === 'POST')
     await page.getByRole('button', { name: '检索资料', exact: true }).click()
+    const response = await diagnostic
+    expect(response.status()).toBe(200)
+    const details = await response.json()
+    expect(details.reasons).not.toContain('vector_unavailable')
+    expect(details.reasons).not.toContain('reranker_unavailable')
     const searchResult = page.locator('.retrieval-debug .debug-result').filter({ hasText: '工作空间成员权限' }).first()
     await expect(searchResult).toBeVisible()
     await expect(searchResult.getByText(/融合/)).not.toBeVisible()

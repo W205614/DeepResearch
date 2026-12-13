@@ -170,7 +170,7 @@
         "deployment/vendors/grafana-20261110/busybox/wget-http-request-boundary.patch": "2c0e1249492901997598679ad17f381b7ca8fb1c13c0ae3872abb9da6b6c2602",
         "deployment/vendors/grafana-20261110/busybox/write_metadata.py": "1c0bf813198bf3acfaf9aff0259cacc6377c7d6863f51d38a130bc3e52966448",
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
-        ".github/workflows/ci.yml": "59989dae2fa2de641bc09044b01256e9c28124de11639019a3fc99cef4865b6b",
+        ".github/workflows/ci.yml": "912f868381a008e8be363881d8db9bcf7c7d1ee5da27c97b57b69d1d56336020",
         ".github/workflows/rag-quality.yml": "496970161c53fdbac3bf2f0c44f8992862a3f6a29a4e51e79802d96d78d6b090",
         ".github/workflows/security.yml": "d22b08b7b888534622c68ee87c39e093d3abfb6cd3327b7144fc1194f0cfd5e8",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
@@ -1046,7 +1046,7 @@
       },
       ".github/workflows/ci.yml": {
         "before": "ffdabd6a05256cc75e0766e7778e351bacd31fd385d60b4b6658f77dfd845382",
-        "after": "59989dae2fa2de641bc09044b01256e9c28124de11639019a3fc99cef4865b6b"
+        "after": "912f868381a008e8be363881d8db9bcf7c7d1ee5da27c97b57b69d1d56336020"
       },
       ".github/workflows/security.yml": {
         "before": "a5277fde4d8dfcfa4880ac0a3343ab85e8e1b0852b2fa9645568c5d51c21cc2e",
@@ -1069,6 +1069,6 @@
         "after": "1ab485c531891d7c5873d5afdcfde086fba597395ed4e48d6681a70a21dbc3fd"
       }
     },
-    "review": "Rechecked the authorization transport: current bearer credentials still come from the explicit header, and the workspace selector is tab-local. No cookie authentication added. Rebuilt the nginx image and listed its web root. It contains only the Vite distribution and nginx error page, no SQLite evidence or deployment files. Buttons use DOM text nodes after sanitization. Verified sanitizer, workspace switching, delayed submissions, and two separate citations in Chromium. The reviewed archive has no mtimelink element. The CI preview and native source corrections do not add a public web path. No change to the four accepted identities. Initial Keycloak migration receives a longer startup period with the same health command and dependency condition."
+    "review": "Rechecked the authorization transport: current bearer credentials still come from the explicit header, and the workspace selector is tab-local. No cookie authentication added. Rebuilt the nginx image and listed its web root. It contains only the Vite distribution and nginx error page, no SQLite evidence or deployment files. Buttons use DOM text nodes after sanitization. Verified sanitizer, workspace switching, delayed submissions, and two separate citations in Chromium. The reviewed archive has no mtimelink element. The CI preview and native source corrections do not add a public web path. No change to the four accepted identities. Initial Keycloak migration receives a longer startup period with the same health command and dependency condition. The frontend runner matches the existing Ubuntu 24.04 browser environment; the browser assertion waits for the diagnostic response without changing the application or its deployment paths."
   }
 }
