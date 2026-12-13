@@ -53,7 +53,7 @@
 
 5. **首次使用。** 注册或登录业务账号，创建个人空间并[发起第一条研究](#启动后的第一条研究)。
 
-6. **常见问题。** 镜像路线用 `docker compose @composeFiles ps` 检查状态，用 `docker compose @composeFiles stop --timeout 60` 暂停。源码路线用 `python scripts/local.py stop` 暂停。两种方式都会保留配置和数据卷。若 Docker 报 `all predefined address pools have been fully subnetted`，用 `docker network ls` 和 `docker network inspect` 核对当前网段，为本项目单独配置未使用的网段。若在构建或 ClamAV 首次下载时出现 `unexpected EOF`，检查 Docker 引擎访问对应源站的网络，再从失败步骤继续。[开发、测试与排错](#开发测试与排错)
+6. **常见问题。** 镜像路线用 `docker compose @composeFiles ps` 检查状态，用 `docker compose @composeFiles stop --timeout 60` 暂停。源码路线用 `python scripts/local.py stop` 暂停。两种方式都会保留配置和数据卷。若 Docker 报 `all predefined address pools have been fully subnetted`，用 `docker network ls` 和 `docker network inspect` 核对当前网段，为本项目单独配置未使用的网段。若在构建或 ClamAV 首次下载时出现 `unexpected EOF`，检查 Docker 引擎访问对应源站的网络，再从失败步骤继续。ClamAV 首次启动需要主库和日更库。若下载受限，请按日志提示等待更新窗口，确认 `docker compose @composeFiles exec clamav clamdscan --version` 显示病毒库版本和日期，再上传资料。[开发、测试与排错](#开发测试与排错)
 
 ## 可以做什么
 

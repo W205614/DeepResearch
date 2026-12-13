@@ -205,7 +205,7 @@ class Providers:
                     raise ValueError("not object")
                 await self.db.execute("DELETE FROM provider_health WHERE id=? AND blocked=0 AND open_until<=?", (provider_key, started))
                 return result
-            except (httpx.TimeoutException, httpx.NetworkError, TimeoutError) as exc:
+            except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError, TimeoutError) as exc:
                 unknown = not isinstance(exc, (httpx.ConnectTimeout, httpx.ConnectError, httpx.PoolTimeout))
                 await self.governance.settle(paid_attempt, "unknown" if unknown else "not_connected", not_connected=not unknown)
                 settled = True
@@ -219,7 +219,7 @@ class Providers:
                 if call_id:
                     await self.db.execute("UPDATE call_attempts SET outcome='unknown' WHERE id=?", (call_id,))
                 raise
-            except (ValueError, httpx.RemoteProtocolError):
+            except ValueError:
                 raise ServiceError(f"{label} 返回了无法解析的响应") from None
             finally:
                 if not settled:

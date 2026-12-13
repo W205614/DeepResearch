@@ -42,6 +42,29 @@ async def test_expired_task_and_recovery_cap_do_not_requeue(runtime, monkeypatch
         await runtime.resume(run["id"], "alice")
 
 
+@pytest.mark.parametrize("retries", [0, 1])
+async def test_interrupted_response_preserves_unknown_and_honors_retry_policy(runtime, retries, external_mock_scope):
+    seen = []
+
+    def reply(request):
+        seen.append(request)
+        if len(seen) == 1:
+            raise httpx.RemoteProtocolError("peer disconnected", request=request)
+        return httpx.Response(200, json={"answer": "ok"})
+
+    await runtime.providers.client.aclose()
+    runtime.providers.client = httpx.AsyncClient(transport=httpx.MockTransport(reply))
+    result = runtime.providers.post("https://model.example/test", "fake", {"messages": []}, "模型", retries=retries)
+    if retries:
+        assert await result == {"answer": "ok"}
+    else:
+        with pytest.raises(ServiceError) as failure:
+            await result
+        assert failure.value.code == "upstream_unknown" and failure.value.result_unknown
+    assert len(seen) == retries + 1
+    assert await runtime.db.one("SELECT 1 FROM usage_attempts WHERE kind='model' AND outcome='unknown'")
+
+
 async def test_retry_attempts_share_durable_budget(runtime, monkeypatch):
     run = await held_run(runtime, monkeypatch, data_policy="public")
     await runtime.db.execute("UPDATE runs SET status='running',attempt_count=1 WHERE id=?", (run["id"],))

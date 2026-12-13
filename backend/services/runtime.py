@@ -18,6 +18,7 @@ from arq.jobs import Job
 from .research_context import build_context
 from .research_supplements import merge_supplement, supplement_context
 from ..core.config import Settings
+from ..core.clamav import check_database
 from ..core.db import Database, now, uid
 from ..core.postgres import PostgresDatabase
 from .documents import Documents
@@ -967,9 +968,7 @@ class Runtime:
         if self.settings.document_scan_mode == "clamav":
             try:
                 async with asyncio.timeout(2):
-                    _, writer = await asyncio.open_connection(self.settings.clamav_host, self.settings.clamav_port)
-                    writer.close()
-                    await writer.wait_closed()
+                    await check_database(self.settings)
             except Exception:
                 result["upload_documents"] = False
                 result["reasons"].append("scanner_unavailable")
