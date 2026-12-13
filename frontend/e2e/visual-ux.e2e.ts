@@ -9,6 +9,16 @@ async function fitsViewport(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
 }
 
+async function expectSingleLineWorkspace(page: Page) {
+  const name = page.locator('.workspace-name')
+  await expect(name).toBeVisible()
+  expect(await name.evaluate(el => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    return new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size
+  })).toBe(1)
+}
+
 async function capture(page: Page, name: string) {
   const directory = process.env.E2E_SCREENSHOT_DIR
   if (!directory) return
@@ -60,7 +70,7 @@ test('report reading, source drawer and follow-up controls fit narrow screens', 
   await page.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname
     const data: Record<string, unknown> = {
-      '/api/auth/config': fixtureAuthConfig(), '/api/workspaces': [{ id: 'visual-reader', name: '视觉验收', role: 'admin' }],
+      '/api/auth/config': fixtureAuthConfig(), '/api/workspaces': [{ id: 'visual-reader', name: '视觉验收项目组的长期研究与协作空间', role: 'admin' }],
       '/api/threads': [{ id: 'visual-thread', thread_key: 'thread01', title: run.topic }],
       '/api/status': { mode: 'enterprise', missing: [] }, '/api/capabilities': { reasons: [], submit_research: true },
       '/api/threads/visual-thread/runs': [run], '/api/research/runs/visual-run': run,
@@ -89,6 +99,7 @@ test('report reading, source drawer and follow-up controls fit narrow screens', 
     await expect(page.locator('.node-track')).toContainText('协调路由 Agent')
     await page.getByRole('button', { name: '收起研究过程', exact: true }).click()
     await expect(page.locator('.node-track')).toHaveCount(0)
+    await expectSingleLineWorkspace(page)
     await fitsViewport(page)
     await capture(page, `draft-${size.width}`)
     const second = page.getByRole('button', {name:'[L-def456]',exact:true})
@@ -160,6 +171,7 @@ test('real account can use prompts, scope, memory and all navigation at three si
     await page.getByLabel('研究主题').fill('')
     await expect(page.getByRole('button', { name: '开始研究', exact: true })).toBeDisabled()
     await fitsViewport(page)
+    await expectSingleLineWorkspace(page)
     await capture(page, `workspace-${size.width}`)
     await page.getByRole('button', { name: /读懂自己的资料/ }).click()
     await expect(page.getByRole('button', { name: '选择本地资料' })).toBeVisible()

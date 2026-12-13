@@ -112,7 +112,7 @@ main { margin-left: var(--sidebar); flex: 1; min-width: 0; }
 /* The question is the main object, with compact prompt rows underneath. */
 .research-view { max-width: 1180px; margin: 0 auto; padding: 44px 48px 36px; }
 .welcome { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
-.workspace-name { overflow: hidden; text-overflow: ellipsis; max-width: min(18vw, 240px); }
+.workspace-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(18vw, 240px); }
 .example-link { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; color: var(--link); font-size: 14px; white-space: nowrap; text-underline-offset: 5px; }
 .example-link:not(:hover) { text-decoration: none; }
 .start-area .composer { border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 20px #274c3d08; }
