@@ -98,6 +98,18 @@ def test_document_chunk_locations_and_limits():
         split_document("empty.txt", b"   ")
 
 
+def test_article_reader_preserves_nested_blocks_code_and_ignores_hidden_content():
+    html = ("<header><article>ignored</article></header><main>surrounding"
+            "<article><h2>Spec</h2><div>Token <em>roles</em><!-- hidden -->"
+            "<br>next line</div><pre><code>a  b\n  c</code></pre>"
+            "<script>ignored</script><nav>ignored</nav></article></main>")
+    text = security._article_text(html)
+    assert [line.strip() for line in text.splitlines() if line.strip()] == [
+        "Spec", "Token roles", "next line", "a  b", "c",
+    ]
+    assert "a  b\n  c" in text
+
+
 @pytest.mark.parametrize('max_bytes', [1_500_000, 128])
 async def test_long_web_source_keeps_relevant_paragraphs_within_download_limit(monkeypatch, max_bytes):
     import httpx

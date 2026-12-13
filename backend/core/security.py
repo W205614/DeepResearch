@@ -6,7 +6,7 @@ import time
 from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
 
 import httpx
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, CData, NavigableString, Tag
 
 from .errors import ServiceError
 
@@ -99,21 +99,33 @@ async def fetch_text(url: str, max_bytes: int = 1_500_000) -> str:
                     raw = b"".join(chunks).decode(response.encoding or "utf-8", errors="replace")
         except (httpx.HTTPError, UnicodeError):
             raise ServiceError("来源正文读取失败") from None
-        soup = BeautifulSoup(raw, "html.parser")
-        for element in soup(["script", "style", "nav", "footer", "header", "form", "noscript"]):
-            element.decompose()
-        body = soup.find("article") or soup.find("main") or soup
-        # HTML source wrapping is not a paragraph boundary; keep preformatted blocks intact.
-        for fragment in list(body.strings):
-            if fragment.find_parent("pre") is None:
-                fragment.replace_with(" ".join(fragment.split()))
-        # Preserve block boundaries so bounded evidence selection can find later sections.
-        for block in body.find_all(["p", "div", "section", "li", "dt", "dd", "pre", "blockquote",
-                                    "h1", "h2", "h3", "h4", "h5", "h6", "tr", "br"]):
-            block.insert_before("\n")
-            block.insert_after("\n")
-        text = body.get_text(" ").strip()
+        text = await asyncio.to_thread(_article_text, raw)
         if len(text) < 80:
             raise ServiceError("来源正文不足，可能需要登录或动态加载")
         return text
     raise ServiceError("来源重定向次数过多")
+
+
+def _article_text(raw: str) -> str:
+    soup = BeautifulSoup(raw, "html.parser")
+    for element in soup(["script", "style", "nav", "footer", "header", "form", "noscript"]):
+        element.decompose()
+    body = soup.find("article") or soup.find("main") or soup
+    blocks = {"p", "div", "section", "li", "dt", "dd", "pre", "blockquote",
+              "h1", "h2", "h3", "h4", "h5", "h6", "tr", "br"}
+    # Mutating sibling lists for each paragraph makes long specifications quadratic.
+    fragments = []
+    pending = [(body, False)]
+    while pending:
+        node, pre = pending.pop()
+        if node is None:
+            fragments.append("\n")
+        elif type(node) in (NavigableString, CData):
+            fragments.append(str(node) if pre else " ".join(node.split()))
+        elif isinstance(node, Tag):
+            if node.name in blocks:
+                fragments.append("\n")
+                pending.append((None, False))
+            preserve = pre or node.name == "pre"
+            pending.extend((child, preserve) for child in reversed(node.contents))
+    return " ".join(fragments).strip()
