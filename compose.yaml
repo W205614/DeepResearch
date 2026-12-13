@@ -366,7 +366,8 @@ services:
           grep -qE '^HTTP/1\.[01] 200' <&3
       interval: 10s
       timeout: 5s
-      start_period: 60s
+      # First boot imports the realm after the identity database migration.
+      start_period: 180s
       retries: 12
     restart: unless-stopped
     mem_limit: 1g

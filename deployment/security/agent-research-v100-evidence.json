@@ -1,12 +1,12 @@
 {
   "schema": "deepresearch-agent-native-backports-review-v1",
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "risk_acceptance": false,
-  "scope": "Retain the previous analysis only for unchanged findings with identical package, version, status, severity and data source. All 124 remaining packages match. Removing the unused Python bootstrap install also removes the global packaging 26.3 copy and its 22 Python sources. New assessments apply exclusively to the locked binaries and source inputs.",
+  "scope": "Linux amd64. The full 124-package inventory and 83 previously assessed finding tuples are unchanged. Two additional Debian tuples for CVE-2026-148716 are assessed against the locally corrected runtime. No risk acceptance.",
   "additional_evidence_files": [
     {
       "path": "Dockerfile",
-      "sha256": "7a05db7dede20306382cc22a6214f057ef6d484ecbd25aa75d85012ab8f0d6de"
+      "sha256": "b16d97b72733ba471ed4a3c340c623d9fe61f648b70b85e0bdd99427ccc25a20"
     },
     {
       "path": "alembic.ini",
@@ -174,7 +174,7 @@
     },
     {
       "path": "backend/infrastructure/reranker.py",
-      "sha256": "1ba2000acbc624c85dcd20b0e545445c204b746bfaf3f43774fc72d83fd5e713"
+      "sha256": "68f5efac8f03362569c634607313bfb140a9d5ae5d73613ce5062d7a1d2dacdf"
     },
     {
       "path": "backend/infrastructure/vectors.py",
@@ -341,12 +341,16 @@
       "sha256": "48b396e17f653737aa7466e92d8ef753d05876b1d8cc78aa055be01159ef2641"
     },
     {
+      "path": "deployment/vendors/agent-native-20261122/glibc-res-noaaaa.patch",
+      "sha256": "41813bfdb6f0fe7309e1f37a7727bd089f903eb656e003053779e4c9bbd419f7"
+    },
+    {
       "path": "deployment/vendors/agent-native-20261122/glibc-stateful-charmaps.patch",
       "sha256": "2cb81bb85b6010ad09dcf4d153d0d3255bdb10018fb0c16d1db5fae00e1f7cf9"
     },
     {
       "path": "deployment/vendors/agent-native-20261122/source.lock.json",
-      "sha256": "b4eecdf3d231ac2d5c4557d835dbead0658f7be84b9cb244f9738682017fee97"
+      "sha256": "c8ec1a39d0aad8cc0675c340f822b9f9b94bb05330b2bef46fd140da793908f0"
     },
     {
       "path": "deployment/vendors/python311/build-python.sh",
@@ -497,9 +501,9 @@
       "sha256": "88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb"
     }
   ],
-  "application_source_commit": "138924c201eff9495e7987c6a045301e11a30355",
-  "probed_candidate_engine_id": "sha256:b6704fccd32a100a371ae40f86d08b05c0036aa04f2c102603cb5792f52dd509",
-  "raw_scan_sha256": "8616389f9c01db5f34d67434cf254dc340532abf7cbbaa4f4f727b1d342e28a4",
+  "application_source_commit": "a516037046452414f82fdcb2f8c9afe2e7083517",
+  "probed_candidate_engine_id": "sha256:bf61d68f6d6209bc26186e20473dda229052e9971cfb1bd941664d48e55fdeb6",
+  "raw_scan_sha256": "26d1ffe728ef98ccd4402ca46c31829d1a2c1305d1ce4075a649cc0f662319bf",
   "native_changes_from_v0113": [
     "/usr/lib/x86_64-linux-gnu/libc.so.6",
     "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
@@ -507,11 +511,11 @@
   ],
   "native_elf_closure": {
     "files": 514,
-    "sha256": "c8543116f6349498c1e0e457108a0ecb06427f12a67d7382123d69c2e3f63b2d"
+    "sha256": "fbf16d3e65134b860679d38ffbce215bb3cb2e2a74e7f29830167fc93d95d1d6"
   },
   "python_source_closure": {
     "files": 5963,
-    "sha256": "2ea014f22b08a3d5f91fa337673a869008a034fe6febed14645fa2f27fefc8f9"
+    "sha256": "746151f162fd20c55ed92fd1127673787381b76922ca00e4e4b2033bf344da1c"
   },
   "checked_glibc_files": 290,
   "review": {
@@ -520,6 +524,7 @@
     "CVE-2026-146838": "The probe requires no installed locale trees and only C/POSIX messages. CP1255 locales are absent. The build also applies glibc-stateful-charmaps.patch.",
     "CVE-2026-145576": "The loaded SQLite 3.54.1 has no zipfile table or function and extension loading is denied. https://security-tracker.debian.org/tracker/CVE-2026-145576",
     "CVE-2026-145577": "The probe pins the actual SQLite 3.54.1 library, beyond the affected versions before 3.54.0. https://security-tracker.debian.org/tracker/CVE-2026-145577",
-    "OpenSSL": "3.5.10 contains the published fixes including CVE-2026-120666 and CVE-2026-121482. Apply the production checks for CVE-2026-121481 and CVE-2026-95690 separately from upstream review changes 33652 and 33729, pinned in source.lock.json. These two are local backports. https://openssl-library.org/news/vulnerabilities-3.5/"
+    "OpenSSL": "3.5.10 contains the published fixes including CVE-2026-120666 and CVE-2026-121482. Apply the production checks for CVE-2026-121481 and CVE-2026-95690 separately from upstream review changes 33652 and 33729, pinned in source.lock.json. These two are local backports. https://openssl-library.org/news/vulnerabilities-3.5/",
+    "CVE-2026-148716": "GLIBC-SA-2026-0037. Local source correction in glibc-res-noaaaa.patch against Debian glibc 2.43-7, not an upstream release. The resolver now writes a defined result on every handled branch, preserving nonpositive transport results and rejecting untranslated responses. Both package records refer to the same glibc source; resolver code resides in libc.so.6. Compared all 514 ELF files against the previous candidate; only libc.so.6 changed. The full runtime check pins that file and all 290 glibc payload entries. Retain both scanner findings and recheck any changed build."
   }
 }

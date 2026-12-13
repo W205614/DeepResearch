@@ -110,6 +110,13 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Verify workspace isolation and report interactions
+        working-directory: frontend
+        env:
+          E2E_PREVIEW: "1"
+        run: npx playwright test research-context.e2e.ts visual-ux.e2e.ts --grep "research examples respect|workspace is tab-local|switching workspace discards|report reading, source drawer|sign-in stays readable"
   compose-smoke:
     # Keep the existing check name without building a second enterprise stack.
     needs: enterprise-compose-smoke

@@ -1,21 +1,21 @@
 {
   "schema": "agent-exact-full-scope-profile-v1",
-  "name": "agent-research-v0114",
+  "name": "agent-research-v100",
   "risk_acceptance": false,
   "architecture": "amd64",
   "os": "linux",
   "scanner": "0.75.0",
   "source_review_evidence": {
-    "path": "deployment/security/agent-research-v0114-evidence.json",
-    "sha256": "0962820d9f0c7929f83eadcdb1cffee6a31945a7112c49e4b823378311f6f35f"
+    "path": "deployment/security/agent-research-v100-evidence.json",
+    "sha256": "ef5821960d9c7717060b89bfa62765f3dcfb7d8b9f6dcfb70baa83a838a358bd"
   },
   "native_elf_closure": {
     "files": 514,
-    "sha256": "c8543116f6349498c1e0e457108a0ecb06427f12a67d7382123d69c2e3f63b2d"
+    "sha256": "fbf16d3e65134b860679d38ffbce215bb3cb2e2a74e7f29830167fc93d95d1d6"
   },
   "python_source_closure": {
     "files": 5963,
-    "sha256": "2ea014f22b08a3d5f91fa337673a869008a034fe6febed14645fa2f27fefc8f9"
+    "sha256": "746151f162fd20c55ed92fd1127673787381b76922ca00e4e4b2033bf344da1c"
   },
   "official_glibc_payload": [
     {
@@ -1340,7 +1340,7 @@
     },
     {
       "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
-      "sha256": "5107d320a00ae419bfe05a439d74ec576d78d4ecf23a3af435d84ac4cf49c22b",
+      "sha256": "9c0b7d6508fe163ddc7b0fae4edcc3ec917abbd7924a99fa3ca09700c0da5376",
       "mode": 493
     },
     {
@@ -3091,12 +3091,50 @@
         }
       },
       "disposition": "NOT_AFFECTED_FUNCTION_NOT_IN_CURRENT_APPLICATION_PATH"
+    },
+    {
+      "tuple": {
+        "class": "os-pkgs",
+        "data_source": {
+          "ID": "debian",
+          "Name": "Debian Security Tracker",
+          "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+        },
+        "id": "CVE-2026-148716",
+        "package": "libc-gconv-modules-extra",
+        "package_id": "libc-gconv-modules-extra@2.43-7",
+        "purl": "pkg:deb/debian/libc-gconv-modules-extra@2.43-7?arch=amd64&distro=debian-13.7",
+        "severity": "UNKNOWN",
+        "status": "affected",
+        "type": "debian",
+        "version": "2.43-7"
+      },
+      "disposition": "FIXED_IN_VERIFIED_SOURCE_BACKPORT"
+    },
+    {
+      "tuple": {
+        "class": "os-pkgs",
+        "data_source": {
+          "ID": "debian",
+          "Name": "Debian Security Tracker",
+          "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+        },
+        "id": "CVE-2026-148716",
+        "package": "libc6",
+        "package_id": "libc6@2.43-7",
+        "purl": "pkg:deb/debian/libc6@2.43-7?arch=amd64&distro=debian-13.7",
+        "severity": "UNKNOWN",
+        "status": "affected",
+        "type": "debian",
+        "version": "2.43-7"
+      },
+      "disposition": "FIXED_IN_VERIFIED_SOURCE_BACKPORT"
     }
   ],
   "review_scope": "Linux amd64 only. Exact OS and Python inventories, source backports and non-root runtime probes. No exclusion of unfixed findings.",
   "baseline_evidence_only": {
-    "engine_id": "sha256:b6704fccd32a100a371ae40f86d08b05c0036aa04f2c102603cb5792f52dd509",
-    "portable_config_digest": "sha256:edef6040419a188b21fe585681c6c623208caeff2ff5ee33908374ecec383bf1",
+    "engine_id": "sha256:bf61d68f6d6209bc26186e20473dda229052e9971cfb1bd941664d48e55fdeb6",
+    "portable_config_digest": "sha256:4282f92420a099c33d4ffde683a63111ed2a75856eeccba50c5ea24ef4675e89",
     "purpose": "Local build reference. Every new image must bind its own original complete scan."
   },
   "packages": [

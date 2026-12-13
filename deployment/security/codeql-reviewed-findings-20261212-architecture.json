@@ -62,7 +62,7 @@
         "business-backend/src/main/java/com/deepresearch/business/security/PlatformAccountFilter.java": "6907c46c7e1e452794a5a0fd37d1cfedd8923dc918f4bbe8c0d48530edbc312c",
         "business-backend/src/main/java/com/deepresearch/business/security/ApiRateLimitFilter.java": "67ee1e48aa7749d8e0873977d2be30db1e40e08257d63a5f25765e7a984a3533",
         "business-backend/src/test/java/com/deepresearch/business/config/SecurityConfigBearerTest.java": "21e2841835abc51f50e5ba06a6cc67f091cc5f900a2330605259972ac2fbf603",
-        "frontend/src/api.ts": "c7992fa07c0fcbed7d7c610a8b793d8d87ab2e5c6c64e0082a7c0a6d5a3da2ae",
+        "frontend/src/api.ts": "3d7d1d839d1f4792f90a37dae1dd098ccdbdc0c999ca71bb2b2fa7c7b10cca90",
         "business-backend/pom.xml": "14fe17127e5447ac67d4a6ea644d5268aa41459a4bafe92621130b8096bc9afb",
         "deployment/security/codeql-tomcat27-addendum-20261112.json": "643dbfeaf98a6c9ccb64e6c5906cfb9613fc0a411c78df8db8b22fc7967ac2f3",
         "deployment/security/codeql-reviewed-findings-20261114-otel-migration.json": "2aa338ccbb610b12d4763b3efc9b7b77f3eed6ae02c48c2e210ebad9751abd1e",
@@ -86,10 +86,10 @@
         "deployment/security/agent-native-evidence/supplement-20261107/sqlite-release-3_54_1.html": "69bf98f8cb8730c88b01414cdc4436fb3c65443dae405957b40efab9976f1e12",
         "deployment/security/agent-native-fixed-code-supplement-20261107.json": "f0960cbc117072656b5038706634e11f79281fe876f84642fa234953f25338df",
         "scripts/check_agent_native_packages.py": "f58993e9d958b39e8dad90883cd1af2ece225fcc2ee6f0f5d60ed8df92a04ac7",
-        "compose.yaml": "2283eacbda280e3c1f1447c9d48fe59c2b20fc402de6146d149cf0f78ba8f580",
+        "compose.yaml": "1ab485c531891d7c5873d5afdcfde086fba597395ed4e48d6681a70a21dbc3fd",
         "frontend/Dockerfile": "1f6dc6c98645770f6cbb47e845e8cad097caeac7fae65125fda1511e5f0b334c",
         "frontend/nginx.conf": "9dfa67b7fe4d3159b2dabf772c51a82e625b3757de35ca37bd36db297c15ccb2",
-        "Dockerfile": "7a05db7dede20306382cc22a6214f057ef6d484ecbd25aa75d85012ab8f0d6de",
+        "Dockerfile": "b16d97b72733ba471ed4a3c340c623d9fe61f648b70b85e0bdd99427ccc25a20",
         "deployment/security/codeql-continuation-review-20261111.json": "ab47a6c04b523a9f45396a04cc0199ddb83f21b07ad5677030ce1e4441488e4f",
         "deployment/security/codeql-continuation-review-20261112.json": "25a5f0bde760347ea4367d0dfaf0df3ebe1b53a12607d484a85e1a876121bb82",
         "deployment/docker/Dockerfile.minio-20261112": "aa37214feaadb223f727c83bbf42726a887800ce37f89e5e5f741877c1f36635",
@@ -170,9 +170,9 @@
         "deployment/vendors/grafana-20261110/busybox/wget-http-request-boundary.patch": "2c0e1249492901997598679ad17f381b7ca8fb1c13c0ae3872abb9da6b6c2602",
         "deployment/vendors/grafana-20261110/busybox/write_metadata.py": "1c0bf813198bf3acfaf9aff0259cacc6377c7d6863f51d38a130bc3e52966448",
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
-        ".github/workflows/ci.yml": "ffdabd6a05256cc75e0766e7778e351bacd31fd385d60b4b6658f77dfd845382",
+        ".github/workflows/ci.yml": "59989dae2fa2de641bc09044b01256e9c28124de11639019a3fc99cef4865b6b",
         ".github/workflows/rag-quality.yml": "496970161c53fdbac3bf2f0c44f8992862a3f6a29a4e51e79802d96d78d6b090",
-        ".github/workflows/security.yml": "a5277fde4d8dfcfa4880ac0a3343ab85e8e1b0852b2fa9645568c5d51c21cc2e",
+        ".github/workflows/security.yml": "d22b08b7b888534622c68ee87c39e093d3abfb6cd3327b7144fc1194f0cfd5e8",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
         "deployment/compose/compose.cloud.yaml": "0f663a370db403e9262320dc0e63482036657d91b34e77cc6a2f51f64b6b3543",
         "deployment/compose/compose.verify.yaml": "7294a5f8a4c2cc97976ce3cfad79905a469dcce64483119b70e1025c4b6206aa",
@@ -221,7 +221,7 @@
         "deployment/security/grafana-source-20261112-evidence/historical-source-bridge-20261113.json": "144ae827c66236a369b7b7b7f64875f8698f8ecce0ccb08c1e9fb586b8aba877",
         "deployment/security/grafana-source-20261112-evidence/source-python-scope-20261113.json": "34acad929e59d408d97e5fc9686aa497a53936984655ef548e55001649f936f3",
         "deployment/security/minio-os-20261113-evidence/review-advisory-provenance.json": "7a8bf1d7f18776704b9938e4440acb960b980d46634495fa4305ce1cd331da00",
-        "scripts/check_agent_full_scope.py": "28c3360e676e2552399759029333256d77a8fcb0ba95e4e49fdcc682b4e08a02",
+        "scripts/check_agent_full_scope.py": "23514ff43c74811d903d5424ed9bc6f3a4325359996a2c236bba7bcb644c0aa3",
         "deployment/security/agent-soupsieve-paths-20261113-evidence/actual-source-import-scope.json": "d79549662b069559d287d9d2e564750e5e72dd2a48252f5dc0b2ff437f11345e",
         "deployment/security/agent-soupsieve-paths-evidence-20261113.json": "2b2dd46f4d9ea2480ce627b83ae04202c67209e9a4f35ea697da0b4fb0d1e228",
         "deployment/security/agent-soupsieve-paths-profile-20261113.json": "b4fb5109ddaaa15acd93ea9cbcd5c4003a6c4d95c3f478371cd928f2d7574e6b",
@@ -452,8 +452,8 @@
         "deployment/security/agent-gap-coverage-20261115-evidence/base-filesystem-runtime-manifest.json.gz": "d5fcbab0e0df61c45b511454942ceec3ba6b1bdcc15715ff7915bbf19deb5256",
         "deployment/security/agent-gap-coverage-20261115-evidence/candidate-filesystem-runtime-manifest.json.gz": "7a80d7f7867bac91aab4e5272cfba59ca04639b344c8d3062e94c1c37683e988",
         "deployment/security/codeql-reviewed-findings-20261114-otel-migration.json": "2aa338ccbb610b12d4763b3efc9b7b77f3eed6ae02c48c2e210ebad9751abd1e",
-        "frontend/src/App.vue": "0a1a7dc8a1219b8302d7033eb63c6884236b6bf8e649bc6f179bd645f83cd197",
-        "frontend/src/ReportReader.vue": "cf87c51621db52980b7a74657a84d1796317ab8452625c1f1a71fc7cb359cdb7",
+        "frontend/src/App.vue": "de5d66c500fbebc873f8fda1bd0d3d270606496c1b6bc214d32eef7b9da62967",
+        "frontend/src/ReportReader.vue": "aaf9ffb063967e7cbd1729905571a5d0e7e0aa52e0808c90a9b9482cb98f0bdb",
         "frontend/src/EvidenceExcerpt.vue": "7893a7f996198a8e11ad17ff4346c834de8e0553e3b185f7088389bc8b39c883",
         "deployment/security/codeql-research-flow-addendum-20261121.json": "9dd93d84e7980dab9f33d6f5c756bfa42675b3be65b16a1204cf5bb2d81e79da",
         "deployment/security/codeql-closeout-addendum-20261124.json": "d00d291a4639e30ae5706aedaba044c8443ca9198c452b10054e034f5057c13d",
@@ -1032,5 +1032,43 @@
       }
     },
     "scope": "The CI change transfers only the Milvus native scratch image within one workflow attempt. The frontend source context, dist copy, Nginx root and offline SQLite document are unchanged. No HTML enters the Web runtime through the native archive."
+  },
+  "workspace_and_citations_20261213": {
+    "base": "6f09a95",
+    "changes": {
+      "frontend/src/api.ts": {
+        "before": "c7992fa07c0fcbed7d7c610a8b793d8d87ab2e5c6c64e0082a7c0a6d5a3da2ae",
+        "after": "3d7d1d839d1f4792f90a37dae1dd098ccdbdc0c999ca71bb2b2fa7c7b10cca90"
+      },
+      "Dockerfile": {
+        "before": "7a05db7dede20306382cc22a6214f057ef6d484ecbd25aa75d85012ab8f0d6de",
+        "after": "b16d97b72733ba471ed4a3c340c623d9fe61f648b70b85e0bdd99427ccc25a20"
+      },
+      ".github/workflows/ci.yml": {
+        "before": "ffdabd6a05256cc75e0766e7778e351bacd31fd385d60b4b6658f77dfd845382",
+        "after": "59989dae2fa2de641bc09044b01256e9c28124de11639019a3fc99cef4865b6b"
+      },
+      ".github/workflows/security.yml": {
+        "before": "a5277fde4d8dfcfa4880ac0a3343ab85e8e1b0852b2fa9645568c5d51c21cc2e",
+        "after": "d22b08b7b888534622c68ee87c39e093d3abfb6cd3327b7144fc1194f0cfd5e8"
+      },
+      "scripts/check_agent_full_scope.py": {
+        "before": "28c3360e676e2552399759029333256d77a8fcb0ba95e4e49fdcc682b4e08a02",
+        "after": "23514ff43c74811d903d5424ed9bc6f3a4325359996a2c236bba7bcb644c0aa3"
+      },
+      "frontend/src/App.vue": {
+        "before": "0a1a7dc8a1219b8302d7033eb63c6884236b6bf8e649bc6f179bd645f83cd197",
+        "after": "de5d66c500fbebc873f8fda1bd0d3d270606496c1b6bc214d32eef7b9da62967"
+      },
+      "frontend/src/ReportReader.vue": {
+        "before": "cf87c51621db52980b7a74657a84d1796317ab8452625c1f1a71fc7cb359cdb7",
+        "after": "aaf9ffb063967e7cbd1729905571a5d0e7e0aa52e0808c90a9b9482cb98f0bdb"
+      },
+      "compose.yaml": {
+        "before": "2283eacbda280e3c1f1447c9d48fe59c2b20fc402de6146d149cf0f78ba8f580",
+        "after": "1ab485c531891d7c5873d5afdcfde086fba597395ed4e48d6681a70a21dbc3fd"
+      }
+    },
+    "review": "Rechecked the authorization transport: current bearer credentials still come from the explicit header, and the workspace selector is tab-local. No cookie authentication added. Rebuilt the nginx image and listed its web root. It contains only the Vite distribution and nginx error page, no SQLite evidence or deployment files. Buttons use DOM text nodes after sanitization. Verified sanitizer, workspace switching, delayed submissions, and two separate citations in Chromium. The reviewed archive has no mtimelink element. The CI preview and native source corrections do not add a public web path. No change to the four accepted identities. Initial Keycloak migration receives a longer startup period with the same health command and dependency condition."
   }
 }

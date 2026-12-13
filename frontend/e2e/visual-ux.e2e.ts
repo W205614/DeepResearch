@@ -54,8 +54,8 @@ test('report reading, source drawer and follow-up controls fit narrow screens', 
     text: 'RAG 的结论取决于检索资料的覆盖范围，长上下文也需要核对来源。', access: 'fulltext',
     locator: '选型记录.md · 字符 20–56', retrieved_at: '2026-10-16T00:00:00Z', published_at: '' }
   const run = { id: 'visual-run', thread_id: 'visual-thread', topic: '比较 RAG 与长上下文的适用范围',
-    status: 'completed', sources: [source], created_at: '2026-10-16T00:00:00Z', error: '', usage: {},
-    report: '# 资料范围与选型依据\n\n两种方案都需要核对来源 [L-abc123]。\n\n| 方案 | 核对事项 |\n| --- | --- |\n| RAG | 检索覆盖范围 |\n| 长上下文 | 输入资料的完整性 |',
+    status: 'completed', sources: [source, {...source, id:'L-def456', title:'架构复核稿'}], created_at: '2026-10-16T00:00:00Z', error: '', usage: {},
+    report: '# 资料范围与选型依据\n\n两种方案都需要核对来源 [L-abc123] [L-def456]。\n\n| 方案 | 核对事项 |\n| --- | --- |\n| RAG | 检索覆盖范围 |\n| 长上下文 | 输入资料的完整性 |',
     validation: { verification_contract:'verification-v3-claim-span', quality: 'partial', checked_claims: 1, supported_claims: 1 } }
   await page.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname
@@ -90,7 +90,13 @@ test('report reading, source drawer and follow-up controls fit narrow screens', 
     await page.getByRole('button', { name: '收起研究过程', exact: true }).click()
     await expect(page.locator('.node-track')).toHaveCount(0)
     await fitsViewport(page)
-    await page.locator('.source-card').click()
+    await capture(page, `draft-${size.width}`)
+    const second = page.getByRole('button', {name:'[L-def456]',exact:true})
+    await second.click()
+    await expect(page.getByRole('dialog', {name:'架构复核稿',exact:true})).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(second).toBeFocused()
+    await page.locator('.source-card').first().click()
     await expect(page.locator('.source-excerpt')).toContainText(source.text)
     await expect(page.getByRole('dialog', { name: source.title, exact: true })).toBeVisible()
     const closeSource = page.getByRole('button', { name: '关闭来源' })
@@ -106,7 +112,7 @@ test('report reading, source drawer and follow-up controls fit narrow screens', 
     await fitsViewport(page)
     await page.keyboard.press('Escape')
     await expect(page.locator('.source-drawer')).toHaveCount(0)
-    await expect(page.locator('.source-card')).toBeFocused()
+    await expect(page.locator('.source-card').first()).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(closeSource).toBeFocused()
     await closeSource.click()
@@ -133,20 +139,22 @@ test('real account can use prompts, scope, memory and all navigation at three si
     await navigate(page, '新建研究')
     await page.getByLabel('资料范围').selectOption('internal')
     await expect(page.locator('#scope-help')).toContainText('只检索本地资料')
-    await page.getByRole('button', { name: /比较两种选择/ }).click()
-    await expect(page.getByLabel('研究主题')).toHaveValue(/线上课程和线下课程/)
+    await page.getByRole('button', { name: /对比两份方案/ }).click()
+    await expect(page.getByLabel('研究主题')).toHaveValue(/资料库中的两份方案/)
     await expect(page.getByLabel('资料范围')).toHaveValue('internal')
     if (size.width === 390) {
       await page.evaluate(() => window.scrollTo(0, 0))
       await expect(page.getByRole('button', { name: '开始研究', exact: true })).toBeInViewport()
-      await expect(page.getByRole('button', { name: /比较两种选择/ })).toBeInViewport()
+      await expect(page.getByRole('button', { name: /对比两份方案/ })).toBeInViewport()
     }
     await expect(page.getByText('点击填入问题，资料范围保持当前选择', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: /了解一个话题/ }).click()
-    await expect(page.getByLabel('研究主题')).toHaveValue(/远程办公/)
+    await page.getByRole('button', { name: /核对报告数据/ }).click()
+    await expect(page.getByLabel('研究主题')).toHaveValue(/平均值与 P95/)
     await page.getByLabel('资料范围').selectOption('public')
     await expect(page.locator('#scope-help')).toContainText('不读取本地资料、私有历史与个人记忆')
     await expect(page.locator('#scope-help')).toContainText('个人记忆')
+    await page.getByRole('button', { name: /交叉核实/ }).click()
+    await expect(page.getByLabel('研究主题')).toHaveValue(/远程办公/)
     await page.getByLabel('研究主题').press('Shift+Enter')
     expect(submissions).toBe(0)
     await page.getByLabel('研究主题').fill('')
