@@ -1,0 +1,24 @@
+--- a/resolv/res-noaaaa.c
++++ b/resolv/res-noaaaa.c
+@@ -16,6 +16,7 @@
+    License along with the GNU C Library; if not, see
+    <https://www.gnu.org/licenses/>.  */
+ 
++#include <errno.h>
+ #include <resolv.h>
+ #include <string.h>
+ #include <resolv-internal.h>
+@@ -138,6 +139,13 @@
+       else
+         *result = after_question - ans + 4;
+     }
++  else
++    {
++      /* Never return a stale length for an untranslated response.  */
++      if (ret > 0)
++        __set_errno (EBADMSG);
++      *result = ret <= 0 ? ret : -1;
++    }
+ 
+   return true;
+ }

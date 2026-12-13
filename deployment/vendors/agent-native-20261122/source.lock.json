@@ -47,6 +47,15 @@
         ],
         "upstream": "https://sourceware.org/pipermail/libc-alpha/2026-December/182981.html",
         "origin": "DJ Delorie, upstream proposal v1, 2026-12-12. Production hunk for posix/regexec.c only."
+      },
+      {
+        "file": "glibc-res-noaaaa.patch",
+        "sha256": "41813bfdb6f0fe7309e1f37a7727bd089f903eb656e003053779e4c9bbd419f7",
+        "advisories": [
+          "CVE-2026-148716"
+        ],
+        "upstream": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0037",
+        "origin": "Local correction for glibc 2.43. Set the output length on all handled paths, preserve transport errors and reject untranslated replies. No upstream fix listed in the advisory at review time."
       }
     ]
   },

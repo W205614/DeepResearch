@@ -37,20 +37,20 @@ async def test_openai_reranker_reuses_llm_credentials_and_tracks_usage(runtime):
     def handler(request):
         requests.append(request)
         return httpx.Response(200, json={
-            "choices": [{"message": {"content": '{"scores":[10,90,90]}'}, "finish_reason": "stop"}],
+            "choices": [{"message": {"content": '{"ranking":[1,2]}'}, "finish_reason": "stop"}],
             "usage": {"prompt_tokens": 100, "completion_tokens": 15}})
 
     await runtime.providers.client.aclose()
     runtime.providers.client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     rows = [{"text": "first"}, {"text": "second", "ranking_text": "title: second"}, {"text": "third"}]
-    assert await runtime.reranker.rerank("question", rows, 2) == [(1, 0.9), (2, 0.9)]
+    assert await runtime.reranker.rerank("question", rows, 2) == [(1, 1.0), (2, 0.5)]
     request, = requests
     assert str(request.url) == "https://api.openai.com/v1/chat/completions"
     assert request.headers["Authorization"] == "Bearer gpt-test"
     payload = json.loads(request.content)
     assert payload["model"] == "gpt-6-luna" and payload["store"] is False
     assert json.loads(payload["messages"][1]["content"]) == {
-        "query": "question", "passages": ["first", "title: second", "third"]}
+        "query": "question", "passages": {"0": "first", "1": "title: second", "2": "third"}}
     usage = await runtime.db.one("SELECT * FROM usage_attempts WHERE kind='reranker'")
     assert usage["settled"] and (usage["actual_input"], usage["actual_output"]) == (100, 15)
     contract = runtime.reranker.contract_key
@@ -58,8 +58,16 @@ async def test_openai_reranker_reuses_llm_credentials_and_tracks_usage(runtime):
     assert contract != runtime.reranker.contract_key
 
 
-@pytest.mark.parametrize("scores", [[], [True], [110], [-1], [1, 2], ["90"]])
-async def test_bad_gpt_ranking_never_cached(runtime, scores):
+def test_openai_order_rejects_duplicate_indices():
+    from backend.infrastructure.reranker import openai_order
+
+    body = {"choices": [{"message": {"content": '{"ranking":[1,1]}'}, "finish_reason": "stop"}]}
+    with pytest.raises(ValueError, match="invalid passage ranking"):
+        openai_order(body, 3, 2)
+
+
+@pytest.mark.parametrize("ranking", [[], [True], [110], [-1], [1, 2], ["90"]])
+async def test_bad_gpt_ranking_never_cached(runtime, ranking):
     from pydantic import SecretStr
 
     await add_ready(runtime, "one.md", "ALPHA first evidence")
@@ -72,7 +80,7 @@ async def test_bad_gpt_ranking_never_cached(runtime, scores):
     def handler(request):
         calls.append(request)
         return httpx.Response(200, json={"choices": [
-            {"message": {"content": json.dumps({"scores": scores})}, "finish_reason": "stop"}]})
+            {"message": {"content": json.dumps({"ranking": ranking})}, "finish_reason": "stop"}]})
 
     await runtime.providers.client.aclose()
     runtime.providers.client = httpx.AsyncClient(transport=httpx.MockTransport(handler))

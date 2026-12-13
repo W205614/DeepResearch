@@ -19,7 +19,7 @@ FROM native-toolchain AS glibc-security
 COPY --from=agent-native-sources /glibc_2.43-7.dsc /glibc_2.43.orig.tar.xz /glibc_2.43-7.debian.tar.xz /inputs/
 COPY deployment/vendors/agent-native-20261122/glibc-local-production-only.patch deployment/vendors/agent-native-20261122/glibc-iso2022-production-only.patch /patches/
 COPY deployment/vendors/agent-native-20261122/glibc-stateful-charmaps.patch deployment/vendors/agent-native-20261122/glibc-catalog-locale.patch /patches/
-COPY deployment/vendors/agent-native-20261122/glibc-regex-regs.patch /patches/
+COPY deployment/vendors/agent-native-20261122/glibc-regex-regs.patch deployment/vendors/agent-native-20261122/glibc-res-noaaaa.patch /patches/
 WORKDIR /build
 RUN echo 'a99e5beb8f568765d191f3d0d074cf6b60d2c89dec84f2f4bb70573e52e0a835  /inputs/glibc_2.43-7.dsc' | sha256sum -c - \
     && dpkg-source -x /inputs/glibc_2.43-7.dsc /src \
@@ -28,6 +28,7 @@ RUN echo 'a99e5beb8f568765d191f3d0d074cf6b60d2c89dec84f2f4bb70573e52e0a835  /inp
     && patch -d /src -p1 --fuzz=0 < /patches/glibc-stateful-charmaps.patch \
     && patch -d /src -p1 --fuzz=0 < /patches/glibc-catalog-locale.patch \
     && patch -d /src -p1 --fuzz=0 < /patches/glibc-regex-regs.patch \
+    && patch -d /src -p1 --fuzz=0 < /patches/glibc-res-noaaaa.patch \
     && ln -s x86_64-linux-gnu/asm /usr/include/asm \
     && /src/configure --prefix=/usr --libdir=/usr/lib/x86_64-linux-gnu --with-headers=/usr/include \
         --enable-kernel=4.19 --enable-stack-protector=strong --enable-bind-now --disable-werror \
