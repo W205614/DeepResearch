@@ -62,7 +62,7 @@
     },
     {
       "path": "backend/core/clamav.py",
-      "sha256": "864c621a1972074bf95f666e910b71004eb453794f06d3bc206bcbf564c4888f"
+      "sha256": "ef24cad4980a5d42e774eb932089799d306f748c90482735ef6d309b9d7801ab"
     },
     {
       "path": "backend/core/config.py",
@@ -170,7 +170,7 @@
     },
     {
       "path": "backend/infrastructure/providers.py",
-      "sha256": "dbf99cdf75c78e71b4e1f2841578f12ef8e1b11589ba954925dd18976c79b388"
+      "sha256": "03f985db64dd6b6e55d1dafb1709de844724d94c3bc9a6f22d44e0339cb37c62"
     },
     {
       "path": "backend/infrastructure/reranker.py",
@@ -290,7 +290,7 @@
     },
     {
       "path": "backend/services/runtime.py",
-      "sha256": "4b3c89625d01723e2fff61476d488be30345bd5dabc80338d1454af1d4f60b82"
+      "sha256": "30c7a240f89d7e37a41dffecec63e7ded9bf10131dbf5650f4be9de66bac3ccd"
     },
     {
       "path": "backend/worker.py",
@@ -501,9 +501,9 @@
       "sha256": "88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb"
     }
   ],
-  "application_source_commit": "31a84cbcfb0bed4900551b95d27fe0ded3b14f60",
-  "probed_candidate_engine_id": "sha256:d089da4340ae4cac264b550ce968cc448dde8f3be08fe5325cfa17830366c6cf",
-  "raw_scan_sha256": "9f89808df73915e0f434a5ac1fc56015a6b5dec979d92d4b9c98faf3e7a049c4",
+  "application_source_commit": "10a164a1e041ac79692d183daa56e1844d36dcb3",
+  "probed_candidate_engine_id": "sha256:1a75b01d6185533b1c06c674f44eda2a8083178e93e5954bbbdca50bc2fac8c5",
+  "raw_scan_sha256": "9b568b52bb353353b5a570aee22f8d1f7f1eb4711296747d41c596a15f9f4004",
   "native_changes_from_v0113": [
     "/usr/lib/x86_64-linux-gnu/libc.so.6",
     "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
@@ -515,7 +515,7 @@
   },
   "python_source_closure": {
     "files": 5963,
-    "sha256": "f77f8fc9be243799e22057e4adc3b6d471f6e588bf78d890fbc360d0084401bd"
+    "sha256": "334a2c1916b953635774b7546f2d10cc77d4b18b41323516d2b2f0fad692f915"
   },
   "checked_glibc_files": 290,
   "review": {

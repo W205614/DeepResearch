@@ -86,7 +86,7 @@
         "deployment/security/agent-native-evidence/supplement-20261107/sqlite-release-3_54_1.html": "69bf98f8cb8730c88b01414cdc4436fb3c65443dae405957b40efab9976f1e12",
         "deployment/security/agent-native-fixed-code-supplement-20261107.json": "f0960cbc117072656b5038706634e11f79281fe876f84642fa234953f25338df",
         "scripts/check_agent_native_packages.py": "f58993e9d958b39e8dad90883cd1af2ece225fcc2ee6f0f5d60ed8df92a04ac7",
-        "compose.yaml": "1ab485c531891d7c5873d5afdcfde086fba597395ed4e48d6681a70a21dbc3fd",
+        "compose.yaml": "cc053f1b8419410025a86e3fa2f4fe0f854d2f8536125400f64f0ad063203e36",
         "frontend/Dockerfile": "1f6dc6c98645770f6cbb47e845e8cad097caeac7fae65125fda1511e5f0b334c",
         "frontend/nginx.conf": "9dfa67b7fe4d3159b2dabf772c51a82e625b3757de35ca37bd36db297c15ccb2",
         "Dockerfile": "b16d97b72733ba471ed4a3c340c623d9fe61f648b70b85e0bdd99427ccc25a20",
@@ -221,7 +221,7 @@
         "deployment/security/grafana-source-20261112-evidence/historical-source-bridge-20261113.json": "144ae827c66236a369b7b7b7f64875f8698f8ecce0ccb08c1e9fb586b8aba877",
         "deployment/security/grafana-source-20261112-evidence/source-python-scope-20261113.json": "34acad929e59d408d97e5fc9686aa497a53936984655ef548e55001649f936f3",
         "deployment/security/minio-os-20261113-evidence/review-advisory-provenance.json": "7a8bf1d7f18776704b9938e4440acb960b980d46634495fa4305ce1cd331da00",
-        "scripts/check_agent_full_scope.py": "b3df01f541377cd29a241ab92b086bc99b7739735ef39f3577a4675f5c2d7c1b",
+        "scripts/check_agent_full_scope.py": "aa1781a9b99639df2ee453e829f5c08f1a1b1e0b26e37c139c7405f44fd0875b",
         "deployment/security/agent-soupsieve-paths-20261113-evidence/actual-source-import-scope.json": "d79549662b069559d287d9d2e564750e5e72dd2a48252f5dc0b2ff437f11345e",
         "deployment/security/agent-soupsieve-paths-evidence-20261113.json": "2b2dd46f4d9ea2480ce627b83ae04202c67209e9a4f35ea697da0b4fb0d1e228",
         "deployment/security/agent-soupsieve-paths-profile-20261113.json": "b4fb5109ddaaa15acd93ea9cbcd5c4003a6c4d95c3f478371cd928f2d7574e6b",
@@ -1054,7 +1054,7 @@
       },
       "scripts/check_agent_full_scope.py": {
         "before": "28c3360e676e2552399759029333256d77a8fcb0ba95e4e49fdcc682b4e08a02",
-        "after": "b3df01f541377cd29a241ab92b086bc99b7739735ef39f3577a4675f5c2d7c1b"
+        "after": "aa1781a9b99639df2ee453e829f5c08f1a1b1e0b26e37c139c7405f44fd0875b"
       },
       "frontend/src/App.vue": {
         "before": "0a1a7dc8a1219b8302d7033eb63c6884236b6bf8e649bc6f179bd645f83cd197",
@@ -1066,7 +1066,7 @@
       },
       "compose.yaml": {
         "before": "2283eacbda280e3c1f1447c9d48fe59c2b20fc402de6146d149cf0f78ba8f580",
-        "after": "1ab485c531891d7c5873d5afdcfde086fba597395ed4e48d6681a70a21dbc3fd"
+        "after": "cc053f1b8419410025a86e3fa2f4fe0f854d2f8536125400f64f0ad063203e36"
       }
     },
     "review": "Rechecked the authorization transport: current bearer credentials still come from the explicit header, and the workspace selector is tab-local. No cookie authentication added. Rebuilt the nginx image and listed its web root. It contains only the Vite distribution and nginx error page, no SQLite evidence or deployment files. Buttons use DOM text nodes after sanitization. Verified sanitizer, workspace switching, delayed submissions, and two separate citations in Chromium. The reviewed archive has no mtimelink element. The CI preview and native source corrections do not add a public web path. No change to the four accepted identities. Initial Keycloak migration receives a longer startup period with the same health command and dependency condition. The frontend runner matches the existing Ubuntu 24.04 browser environment; the browser assertion waits for the diagnostic response without changing the application or its deployment paths."
