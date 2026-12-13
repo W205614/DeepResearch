@@ -138,7 +138,7 @@
     },
     {
       "path": "backend/core/security.py",
-      "sha256": "7528a8cdc8f56d0f71e2430ee7f7f456ddb8ea9ab847c5aae959eb1f477383af"
+      "sha256": "a3e78789f9a7daf40c4414e0cf02cb8ffebee6b57a2704713459a1e953a65acf"
     },
     {
       "path": "backend/core/usage_governance.py",
@@ -501,9 +501,9 @@
       "sha256": "88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb"
     }
   ],
-  "application_source_commit": "a516037046452414f82fdcb2f8c9afe2e7083517",
-  "probed_candidate_engine_id": "sha256:bf61d68f6d6209bc26186e20473dda229052e9971cfb1bd941664d48e55fdeb6",
-  "raw_scan_sha256": "26d1ffe728ef98ccd4402ca46c31829d1a2c1305d1ce4075a649cc0f662319bf",
+  "application_source_commit": "31a84cbcfb0bed4900551b95d27fe0ded3b14f60",
+  "probed_candidate_engine_id": "sha256:d089da4340ae4cac264b550ce968cc448dde8f3be08fe5325cfa17830366c6cf",
+  "raw_scan_sha256": "9f89808df73915e0f434a5ac1fc56015a6b5dec979d92d4b9c98faf3e7a049c4",
   "native_changes_from_v0113": [
     "/usr/lib/x86_64-linux-gnu/libc.so.6",
     "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
@@ -515,7 +515,7 @@
   },
   "python_source_closure": {
     "files": 5963,
-    "sha256": "746151f162fd20c55ed92fd1127673787381b76922ca00e4e4b2033bf344da1c"
+    "sha256": "f77f8fc9be243799e22057e4adc3b6d471f6e588bf78d890fbc360d0084401bd"
   },
   "checked_glibc_files": 290,
   "review": {

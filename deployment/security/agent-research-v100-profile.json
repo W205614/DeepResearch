@@ -7,7 +7,7 @@
   "scanner": "0.75.0",
   "source_review_evidence": {
     "path": "deployment/security/agent-research-v100-evidence.json",
-    "sha256": "ef5821960d9c7717060b89bfa62765f3dcfb7d8b9f6dcfb70baa83a838a358bd"
+    "sha256": "192f763dc9eb553cf0081288d87e890d795007a461380ad364bc25eb146c0ded"
   },
   "native_elf_closure": {
     "files": 514,
@@ -15,7 +15,7 @@
   },
   "python_source_closure": {
     "files": 5963,
-    "sha256": "746151f162fd20c55ed92fd1127673787381b76922ca00e4e4b2033bf344da1c"
+    "sha256": "f77f8fc9be243799e22057e4adc3b6d471f6e588bf78d890fbc360d0084401bd"
   },
   "official_glibc_payload": [
     {
@@ -3133,8 +3133,8 @@
   ],
   "review_scope": "Linux amd64 only. Exact OS and Python inventories, source backports and non-root runtime probes. No exclusion of unfixed findings.",
   "baseline_evidence_only": {
-    "engine_id": "sha256:bf61d68f6d6209bc26186e20473dda229052e9971cfb1bd941664d48e55fdeb6",
-    "portable_config_digest": "sha256:4282f92420a099c33d4ffde683a63111ed2a75856eeccba50c5ea24ef4675e89",
+    "engine_id": "sha256:d089da4340ae4cac264b550ce968cc448dde8f3be08fe5325cfa17830366c6cf",
+    "portable_config_digest": "sha256:0327985b7eb8a26405fc55fc69dfaef93d1c311e167b2575e65ad848c32fa560",
     "purpose": "Local build reference. Every new image must bind its own original complete scan."
   },
   "packages": [

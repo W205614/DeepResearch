@@ -221,7 +221,7 @@
         "deployment/security/grafana-source-20261112-evidence/historical-source-bridge-20261113.json": "144ae827c66236a369b7b7b7f64875f8698f8ecce0ccb08c1e9fb586b8aba877",
         "deployment/security/grafana-source-20261112-evidence/source-python-scope-20261113.json": "34acad929e59d408d97e5fc9686aa497a53936984655ef548e55001649f936f3",
         "deployment/security/minio-os-20261113-evidence/review-advisory-provenance.json": "7a8bf1d7f18776704b9938e4440acb960b980d46634495fa4305ce1cd331da00",
-        "scripts/check_agent_full_scope.py": "23514ff43c74811d903d5424ed9bc6f3a4325359996a2c236bba7bcb644c0aa3",
+        "scripts/check_agent_full_scope.py": "b3df01f541377cd29a241ab92b086bc99b7739735ef39f3577a4675f5c2d7c1b",
         "deployment/security/agent-soupsieve-paths-20261113-evidence/actual-source-import-scope.json": "d79549662b069559d287d9d2e564750e5e72dd2a48252f5dc0b2ff437f11345e",
         "deployment/security/agent-soupsieve-paths-evidence-20261113.json": "2b2dd46f4d9ea2480ce627b83ae04202c67209e9a4f35ea697da0b4fb0d1e228",
         "deployment/security/agent-soupsieve-paths-profile-20261113.json": "b4fb5109ddaaa15acd93ea9cbcd5c4003a6c4d95c3f478371cd928f2d7574e6b",
@@ -231,7 +231,7 @@
         "uv.lock": "88bcb8ade4474cf35f0841f7a4119f338442b110e4ffb47eab1a0406756facfb",
         "deployment/docker/Dockerfile.keycloak": "b3f136915e51b371b1ca8db2bd9523d3c0aa54ba0f7b93ad132a7ad8321f65d3",
         "deployment/security/minio-os-20261113-evidence/orchestration-amendment-20261113.json": "0352d7934fcf35923b8aacea5a38aa6d3f0664a79eea8adf70e76bfbc74e3ca4",
-        "backend/core/security.py": "7528a8cdc8f56d0f71e2430ee7f7f456ddb8ea9ab847c5aae959eb1f477383af",
+        "backend/core/security.py": "a3e78789f9a7daf40c4414e0cf02cb8ffebee6b57a2704713459a1e953a65acf",
         "deployment/vendors/keycloak/zlib/fixed-library-evidence.json": "dc7b8a948ae0ba54a186ebf19b0cd076a2fd04491dba5665f61d07385b7dc459",
         "scripts/check_keycloak_zlib_20261113.py": "a6e4ad7871ad68e2349b03cff98353bd162162f222d03eb739da2d9f0be40371",
         "deployment/security/codeql-current-native-gates-addendum-20261113.json": "0ca2602155b87387c862d6445db9e59df07ddf55b489bd780184f67504a01d34",
@@ -969,7 +969,7 @@
       },
       "backend/core/security.py": {
         "before": "18c056ae07ff41fcc6e8fcee1c5e8872f9d20e94fc5ca8637ad56307ed79a38c",
-        "after": "7528a8cdc8f56d0f71e2430ee7f7f456ddb8ea9ab847c5aae959eb1f477383af"
+        "after": "a3e78789f9a7daf40c4414e0cf02cb8ffebee6b57a2704713459a1e953a65acf"
       },
       "frontend/src/App.vue": {
         "before": "04da5262394f160cb1bae7ad6f383a87c6b7a13308f0a06df65b54ffd86b1f12",
@@ -1054,7 +1054,7 @@
       },
       "scripts/check_agent_full_scope.py": {
         "before": "28c3360e676e2552399759029333256d77a8fcb0ba95e4e49fdcc682b4e08a02",
-        "after": "23514ff43c74811d903d5424ed9bc6f3a4325359996a2c236bba7bcb644c0aa3"
+        "after": "b3df01f541377cd29a241ab92b086bc99b7739735ef39f3577a4675f5c2d7c1b"
       },
       "frontend/src/App.vue": {
         "before": "0a1a7dc8a1219b8302d7033eb63c6884236b6bf8e649bc6f179bd645f83cd197",
