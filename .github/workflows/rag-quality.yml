@@ -63,16 +63,13 @@ jobs:
           EMBEDDING_BASE_URL: ${{ secrets.EMBEDDING_BASE_URL }}
           EMBEDDING_API_KEY: ${{ secrets.EMBEDDING_API_KEY }}
           EMBEDDING_DIMENSION: ${{ secrets.EMBEDDING_DIMENSION }}
-          RERANKER_URL: ${{ secrets.RERANKER_URL }}
-          RERANKER_API_KEY: ${{ secrets.RERANKER_API_KEY }}
-          RERANKER_MODEL: ${{ secrets.RERANKER_MODEL }}
         run: >-
           docker run --rm --network dr-rag-quality_default --user "$(id -u):$(id -g)"
           -v "${{ github.workspace }}:/workspace" -w /workspace
           -e MILVUS_URI=http://milvus:19530 -e ALLOW_INTERNAL_MODEL_PROCESSING=true
           -e LLM_MODEL_ID -e LLM_BASE_URL -e LLM_API_KEY
           -e EMBEDDING_MODEL -e EMBEDDING_BASE_URL -e EMBEDDING_API_KEY -e EMBEDDING_DIMENSION
-          -e RERANKER_ENABLED=true -e RERANKER_URL -e RERANKER_API_KEY -e RERANKER_MODEL
+          -e RERANKER_ENABLED=true -e RERANKER_PROVIDER=openai -e RERANKER_MODEL=gpt-6-luna -e RERANKER_TIMEOUT_SECONDS=8
           deepresearch-rag-quality python scripts/evaluate_retrieval.py
           --corpus eval/local_retrieval_corpus.json --cases eval/local_retrieval_cases.json
           --output .cache/eval/reranker-retrieval.json --with-reranker --require-reranker-gate
@@ -86,9 +83,6 @@ jobs:
           EMBEDDING_BASE_URL: ${{ secrets.EMBEDDING_BASE_URL }}
           EMBEDDING_API_KEY: ${{ secrets.EMBEDDING_API_KEY }}
           EMBEDDING_DIMENSION: ${{ secrets.EMBEDDING_DIMENSION }}
-          RERANKER_URL: ${{ secrets.RERANKER_URL }}
-          RERANKER_API_KEY: ${{ secrets.RERANKER_API_KEY }}
-          RERANKER_MODEL: ${{ secrets.RERANKER_MODEL }}
         run: >-
           docker run --rm --network dr-rag-quality_default --user "$(id -u):$(id -g)"
           -v "${{ github.workspace }}:/workspace" -w /workspace
@@ -107,16 +101,13 @@ jobs:
           EMBEDDING_BASE_URL: ${{ secrets.EMBEDDING_BASE_URL }}
           EMBEDDING_API_KEY: ${{ secrets.EMBEDDING_API_KEY }}
           EMBEDDING_DIMENSION: ${{ secrets.EMBEDDING_DIMENSION }}
-          RERANKER_URL: ${{ secrets.RERANKER_URL }}
-          RERANKER_API_KEY: ${{ secrets.RERANKER_API_KEY }}
-          RERANKER_MODEL: ${{ secrets.RERANKER_MODEL }}
         run: >-
           docker run --rm --network dr-rag-quality_default --user "$(id -u):$(id -g)"
           -v "${{ github.workspace }}:/workspace" -w /workspace
           -e MILVUS_URI=http://milvus:19530 -e ALLOW_INTERNAL_MODEL_PROCESSING=true
           -e LLM_MODEL_ID -e LLM_BASE_URL -e LLM_API_KEY
           -e EMBEDDING_MODEL -e EMBEDDING_BASE_URL -e EMBEDDING_API_KEY -e EMBEDDING_DIMENSION
-          -e RERANKER_ENABLED=true -e RERANKER_URL -e RERANKER_API_KEY -e RERANKER_MODEL
+          -e RERANKER_ENABLED=true -e RERANKER_PROVIDER=openai -e RERANKER_MODEL=gpt-6-luna -e RERANKER_TIMEOUT_SECONDS=8
           deepresearch-rag-quality python scripts/evaluate_local_qa.py
           --output .cache/eval/reranker-local-qa.json --with-reranker
           --baseline .cache/eval/hybrid-local-qa.json --require-gate

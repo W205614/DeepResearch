@@ -188,9 +188,12 @@ def inspect_configuration(config: dict, *, allow_legacy_embedding_endpoint: bool
                                  environments.get(name, {}).get('LLM_API_KEY') for name in runtime_names)
         check('openai_embedding_destination', official_embedding or (allow_legacy_embedding_endpoint and separate_legacy_key),
               'Official OpenAI embeddings are the default; retaining a legacy endpoint requires an explicit preflight exception and a separate credential')
+    ranker = python.get("RERANKER_PROVIDER", "http")
     check("reranker_configuration", python.get("RERANKER_ENABLED") == "false" or
-          (configured(python.get("RERANKER_API_KEY", "")) and https(python.get("RERANKER_URL", ""))),
-          "Disable reranking or supply its HTTPS endpoint and credential")
+          (ranker == "openai" and python.get("LLM_PROVIDER") == "openai" and
+           python.get("RERANKER_MODEL", "").startswith("gpt-")) or
+          (ranker == "http" and configured(python.get("RERANKER_API_KEY", "")) and https(python.get("RERANKER_URL", ""))),
+          "Select a GPT model with the official OpenAI adapter or supply an HTTP reranker endpoint and credential")
     telemetry = python.get("OTEL_EXPORTER_OTLP_ENDPOINT", "")
     check("telemetry_tls", not telemetry or (https(telemetry) and configured(telemetry)),
           "External OTLP/gRPC collectors must use HTTPS; configure authentication through SDK headers")

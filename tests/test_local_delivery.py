@@ -80,14 +80,64 @@ def test_prepare_retains_last_filled_assignment_after_an_empty_one(tmp_path):
     assert "POSTGRES_PASSWORD=synthetic-effective-password\n" in path.read_text()
 
 
-def test_configuration_requires_providers_and_allows_explicit_reranker_opt_out(tmp_path):
-    path = initialize(tmp_path)
-    with pytest.raises(ValueError, match="LLM_API_KEY, EMBEDDING_API_KEY, RERANKER_API_KEY"):
+@pytest.fixture
+def provider_env(tmp_path, monkeypatch):
+    for key in ("LLM_API_KEY", "EMBEDDING_API_KEY", "WEB_SEARCH_PROVIDER", "BOCHA_API_KEY",
+                "RERANKER_ENABLED", "RERANKER_PROVIDER", "RERANKER_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    return initialize(tmp_path)
+
+
+def test_configuration_requires_providers_and_allows_explicit_reranker_opt_out(provider_env):
+    path = provider_env
+    with pytest.raises(ValueError, match="LLM_API_KEY, EMBEDDING_API_KEY$"):
         local.check_configuration(path)
     text = path.read_text().replace("LLM_API_KEY=\n", "LLM_API_KEY=synthetic-only\n")
     text = text.replace("EMBEDDING_API_KEY=\n", "EMBEDDING_API_KEY=synthetic-only\n")
+    path.write_text(text)
+    local.check_configuration(path)
+    text = text.replace("RERANKER_PROVIDER=openai", "RERANKER_PROVIDER=http")
+    path.write_text(text)
+    with pytest.raises(ValueError, match="RERANKER_API_KEY"):
+        local.check_configuration(path)
     path.write_text(text.replace("RERANKER_ENABLED=true", "RERANKER_ENABLED=false"))
     local.check_configuration(path)
+
+
+@pytest.mark.parametrize(("search", "rerank", "missing"), [
+    ("bocha", False, ["BOCHA_API_KEY"]),
+    ("bocha", True, ["BOCHA_API_KEY", "RERANKER_API_KEY"]),
+    ("openai", True, ["RERANKER_API_KEY"]),
+    ("auto", False, []),
+])
+def test_provider_keys_match_runtime_status(provider_env, search, rerank, missing):
+    from backend.core.config import Settings
+
+    path = provider_env
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write("\nLLM_API_KEY=fixture\nEMBEDDING_API_KEY=fixture\n")
+        stream.write(f"RERANKER_PROVIDER=http\nWEB_SEARCH_PROVIDER={search}\nRERANKER_ENABLED={str(rerank).lower()}\n")
+    settings = Settings(_env_file=None, demo_mode=False, llm_api_key="fixture", embedding_api_key="fixture",
+                        web_search_provider=search, bocha_api_key="", reranker_enabled=rerank, reranker_api_key="")
+    assert settings.missing() == missing
+    if missing:
+        with pytest.raises(ValueError) as failure:
+            local.check_configuration(path)
+        assert str(failure.value) == "Missing configuration: " + ", ".join(missing)
+        with path.open("a", encoding="utf-8") as stream:
+            stream.writelines(f"{key}=fixture\n" for key in missing)
+    local.check_configuration(path)
+
+
+def test_provider_check_honours_compose_process_overrides(provider_env, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "fixture")
+    monkeypatch.setenv("EMBEDDING_API_KEY", "fixture")
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", "bocha")
+    monkeypatch.setenv("RERANKER_ENABLED", "false")
+    with pytest.raises(ValueError, match="^Missing configuration: BOCHA_API_KEY$"):
+        local.check_configuration(provider_env)
+    monkeypatch.setenv("BOCHA_API_KEY", "fixture")
+    local.check_configuration(provider_env)
 
 
 def test_stop_preserves_selected_project_and_overrides_without_requiring_provider_keys(tmp_path, monkeypatch):

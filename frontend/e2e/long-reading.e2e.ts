@@ -79,7 +79,7 @@ test('long reports keep navigation, wide content, citations and technical detail
     await expect(page.locator('.report-metrics')).toHaveAttribute('open', '')
     await expect(page.locator('.report-metrics summary')).toBeFocused()
     await expect(page.locator('.report-metrics')).toContainText('模型调用 3 次')
-    await reader.locator('.markdown p').filter({ hasText: '[L-abc123]' }).first().click()
+    await reader.getByRole('button', { name: '[L-abc123]', exact: true }).first().click()
     await expect(page.locator('.source-excerpt')).toContainText(sources[0].text)
     await page.getByRole('button', { name: '关闭来源' }).click()
 

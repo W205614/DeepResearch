@@ -28,8 +28,12 @@ for (const item of liveCases) {
     await page.locator('#password').fill(password!)
     await page.locator('#kc-login').click()
     await expect(page.getByRole('button', { name: /退出/ })).toBeVisible()
-    const token = await page.evaluate(() => sessionStorage.getItem('dr-token'))
-    const headers = { Authorization: `Bearer ${token}` }
+    // Long studies cross the OIDC access-token lifetime. Follow the page's renewal.
+    const currentHeaders = async () => {
+      const token = await page.evaluate(() => sessionStorage.getItem('dr-token'))
+      expect(token).toBeTruthy()
+      return { Authorization: `Bearer ${token}` }
+    }
     let threadId = ''
     try {
       await page.getByRole('button', { name: '新建研究' }).click()
@@ -43,15 +47,15 @@ for (const item of liveCases) {
       const run = await created.json()
       threadId = run.thread_id
       if (item.id === 'live-postgres') {
-        expect((await page.request.post(`/api/research/runs/${run.id}/cancel`, { headers })).ok()).toBeTruthy()
-        await expect.poll(async () => (await (await page.request.get(`/api/research/runs/${run.id}`, { headers })).json()).status).toBe('cancelled')
-        expect((await page.request.post(`/api/research/runs/${run.id}/resume`, { headers })).status()).toBe(202)
+        expect((await page.request.post(`/api/research/runs/${run.id}/cancel`, { headers: await currentHeaders() })).ok()).toBeTruthy()
+        await expect.poll(async () => (await (await page.request.get(`/api/research/runs/${run.id}`, { headers: await currentHeaders() })).json()).status).toBe('cancelled')
+        expect((await page.request.post(`/api/research/runs/${run.id}/resume`, { headers: await currentHeaders() })).status()).toBe(202)
         await page.reload()
       }
       let result: any
       const deadline = Date.now() + 600_000
       while (Date.now() < deadline) {
-        const response = await page.request.get(`/api/research/runs/${run.id}`, { headers })
+        const response = await page.request.get(`/api/research/runs/${run.id}`, { headers: await currentHeaders() })
         expect(response.status()).toBe(200)
         result = await response.json()
         if (result.status === 'completed') break
@@ -64,13 +68,13 @@ for (const item of liveCases) {
         await page.waitForTimeout(2000)
       }
       expect(result.status).toBe('completed')
-      const stream = await page.request.get(`/api/research/runs/${run.id}/events`, { headers })
+      const stream = await page.request.get(`/api/research/runs/${run.id}/events`, { headers: await currentHeaders() })
       const events = (await stream.text()).split('\n').filter(line => /^data:\s*\{/.test(line))
         .map(line => JSON.parse(line.slice(5).trim())).filter(event => event.type)
       expect(events.filter(e => e.type === 'done')).toHaveLength(1)
-      const replay = await page.request.get(`/api/research/runs/${run.id}/events?after=${events[0].id}`, { headers })
+      const replay = await page.request.get(`/api/research/runs/${run.id}/events?after=${events[0].id}`, { headers: await currentHeaders() })
       expect(await replay.text()).not.toContain(`id: ${events[0].id}\n`)
-      expect((await page.request.get(`/api/research/runs/${run.id}/report`, { headers })).ok()).toBeTruthy()
+      expect((await page.request.get(`/api/research/runs/${run.id}/report`, { headers: await currentHeaders() })).ok()).toBeTruthy()
       await page.reload()
       await expect(page.locator('.report-card').first()).toBeVisible({ timeout: 15000 })
       const output = resolve('../.cache/eval/live-browser')
@@ -80,7 +84,7 @@ for (const item of liveCases) {
       expect(result.sources.some((s: any) => s.kind === 'web' && s.access === 'fulltext')).toBeTruthy()
     } finally {
       if (threadId) {
-        expect((await page.request.delete(`/api/threads/${threadId}`, { headers })).ok()).toBeTruthy()
+        expect((await page.request.delete(`/api/threads/${threadId}`, { headers: await currentHeaders() })).ok()).toBeTruthy()
       }
     }
   })
@@ -212,7 +216,16 @@ test('document lifecycle and viewer authorization with real adapters', async ({ 
     const found = await (await page.request.post('/api/documents/search', { headers, data: { query: '工作空间成员权限' } })).json()
     expect(found.some((d: any) => d.document_id === documentId)).toBeTruthy()
     await page.locator('.retrieval-debug input').fill('工作空间成员权限')
+    const diagnostic = page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/documents/search' &&
+      new URL(response.url()).searchParams.get('diagnostics') === 'true' &&
+      response.request().method() === 'POST')
     await page.getByRole('button', { name: '检索资料', exact: true }).click()
+    const response = await diagnostic
+    expect(response.status()).toBe(200)
+    const details = await response.json()
+    expect(details.reasons).not.toContain('vector_unavailable')
+    expect(details.reasons).not.toContain('reranker_unavailable')
     const searchResult = page.locator('.retrieval-debug .debug-result').filter({ hasText: '工作空间成员权限' }).first()
     await expect(searchResult).toBeVisible()
     await expect(searchResult.getByText(/融合/)).not.toBeVisible()

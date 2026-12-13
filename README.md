@@ -6,7 +6,7 @@
 
 正式交付状态、镜像和最终验收以[最新版本页](https://github.com/W205614/DeepResearch/releases/latest)为准。下文带日期的验证段落保留提交时的阶段记录；后续版本不会改写旧失败或旧截图。
 
-[看纸桥研究案例](#纸桥案例从报告回到原文) · [快速上手](#v0113-快速上手) · [启动后的第一条研究](#启动后的第一条研究)
+[看纸桥研究案例](#纸桥案例从报告回到原文) · [快速上手](#v100-快速上手) · [启动后的第一条研究](#启动后的第一条研究)
 
 ## 纸桥案例：从报告回到原文
 
@@ -14,20 +14,20 @@
 
 ![纸桥研究报告显示引用来源、原文入口和部分结果提示](docs/images/paperbridge-local-v014.png)
 
-- 部署：[选择启动方式](#选择启动方式) · [v0.1.13 镜像摘要与部署说明](docs/container-packages.md#v0113-启动入口)。
+- 部署：[选择启动方式](#选择启动方式) · [v1.0.0 镜像摘要与部署说明](docs/container-packages.md#v100-启动入口)。
 - 理解项目：[架构与目录](#架构与目录) · [源码调用路径](docs/project-structure.md) · [Java／Python 职责](docs/java-python-ownership.md)。
 - 维护：[贡献指南](CONTRIBUTING.md) · [升级与恢复](docs/deployment-security-operations.md) · [安全报告](SECURITY.md)。
 
-## v0.1.13 快速上手
+## v1.0.0 快速上手
 
 **前置条件。** 以下命令面向 Windows PowerShell 和 Docker Desktop 的 Linux/amd64 引擎。准备 Git、Python 3.11.5 至 3.13、uv 和 Compose v2。首次安装需要联网下载并构建 Milvus、MinIO 等依赖。Docker 引擎需能访问镜像仓库、固定上游源码、Go 模块代理和 ClamAV 特征库。正式发布的镜像平台为 Linux/amd64。原生 arm64 和其他宿主系统的完整安装未验。已有部署请沿用原项目名和覆盖文件，先核对[升级与恢复条件](docs/deployment-security-operations.md#现有数据升级)。
 
-三个应用镜像的摘要和安装验证范围见 [v0.1.13 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.13)。首次构建 Milvus 时，安装脚本还会构建 GCC 14.4.0 运行库和 Milvus 的 C++ 依赖。安装期间可通过 Docker 构建输出查看进度。
+三个应用镜像的摘要和安装验证范围见 [v1.0.0 发布页](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0)。首次构建 Milvus 时，安装脚本还会构建 GCC 14.4.0 运行库和 Milvus 的 C++ 依赖。安装期间可通过 Docker 构建输出查看进度。
 
 1. **配置。** 检出发布标签并初始化本机配置。
 
    ```powershell
-   git clone --config core.autocrlf=false --branch v0.1.13 https://github.com/W205614/DeepResearch.git
+   git clone --config core.autocrlf=false --branch v1.0.0 https://github.com/W205614/DeepResearch.git
    cd DeepResearch
    python scripts/local.py init
    ```
@@ -37,7 +37,7 @@
 3. **启动。** 在同一 PowerShell 会话逐条执行以下命令，每条成功后再执行下一条。首次启动时 ClamAV 还会下载病毒特征库。
 
    ```powershell
-   $env:DEEPRESEARCH_PACKAGE_VERSION = 'v0.1.13'
+   $env:DEEPRESEARCH_PACKAGE_VERSION = 'v1.0.0'
    $composeFiles = @('-f', 'compose.yaml', '-f', 'deployment/compose/compose.core.yaml', '-f', 'deployment/compose/compose.packages.yaml')
    python scripts/local.py check --compose-file deployment/compose/compose.packages.yaml
    uv run --frozen --no-dev python scripts/build_minio_alpine_20261121.py
@@ -53,7 +53,7 @@
 
 5. **首次使用。** 注册或登录业务账号，创建个人空间并[发起第一条研究](#启动后的第一条研究)。
 
-6. **常见问题。** 镜像路线用 `docker compose @composeFiles ps` 检查状态，用 `docker compose @composeFiles stop --timeout 60` 暂停。源码路线用 `python scripts/local.py stop` 暂停。两种方式都会保留配置和数据卷。若 Docker 报 `all predefined address pools have been fully subnetted`，用 `docker network ls` 和 `docker network inspect` 核对当前网段，为本项目单独配置未使用的网段。若在构建或 ClamAV 首次下载时出现 `unexpected EOF`，检查 Docker 引擎访问对应源站的网络，再从失败步骤继续。[开发、测试与排错](#开发测试与排错)
+6. **常见问题。** 镜像路线用 `docker compose @composeFiles ps` 检查状态，用 `docker compose @composeFiles stop --timeout 60` 暂停。源码路线用 `python scripts/local.py stop` 暂停。两种方式都会保留配置和数据卷。若 Docker 报 `all predefined address pools have been fully subnetted`，用 `docker network ls` 和 `docker network inspect` 核对当前网段，为本项目单独配置未使用的网段。若在构建或 ClamAV 首次下载时出现 `unexpected EOF`，检查 Docker 引擎访问对应源站的网络，再从失败步骤继续。ClamAV 首次启动需要主库和日更库。若下载受限，请按日志提示等待更新窗口，确认 `docker compose @composeFiles exec clamav clamdscan --version` 显示病毒库版本和日期，再上传资料。[开发、测试与排错](#开发测试与排错)
 
 ## 可以做什么
 
@@ -177,15 +177,15 @@ Java 管理公开接口、权限、任务准入、Outbox 和正式报告。Pytho
 
 | 目的 | 来源与入口 | 需要的工具 |
 | --- | --- | --- |
-| 获取预构建应用镜像 | [v0.1.13 快速上手](#v0113-快速上手)，应用镜像的身份见[发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.13) | Git、Python 3.11.5 至 3.13、uv、Docker Linux/amd64、Compose v2 |
-| 从固定源码构建 | 检出 `v0.1.13` 并使用[快速上手](#v0113-快速上手)中的源码启动命令 | 同上，Java 和 Node 由 Docker 构建 |
+| 获取预构建应用镜像 | [v1.0.0 快速上手](#v100-快速上手)，应用镜像的身份见[发布页](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0) | Git、Python 3.11.5 至 3.13、uv、Docker Linux/amd64、Compose v2 |
+| 从固定源码构建 | 检出 `v1.0.0` 并使用[快速上手](#v100-快速上手)中的源码启动命令 | 同上，Java 和 Node 由 Docker 构建 |
 | 修改当前开发源码 | `main` + Python 容器热更新，或独立组件开发检查；[开发指南](CONTRIBUTING.md#开发环境) | 完整开发检查另需 Python／uv、JDK 21／Maven、Node.js 22／npm |
 
-使用 `v0.1.13` 的三个公开应用镜像时，首次安装仍需联网构建 MinIO 与 Milvus。完整观测栈另需准备 Grafana。依赖的固定输入和构建方式见[依赖获取说明](docs/source-release.md#运行依赖如何获取)。当前交付平台为 Linux/amd64，Windows 使用 Docker Desktop 的 Linux 容器。网络下载、外部账号和模型调用额度由使用者准备。
+使用 `v1.0.0` 的三个公开应用镜像时，首次安装仍需联网构建 MinIO 与 Milvus。完整观测栈另需准备 Grafana。依赖的固定输入和构建方式见[依赖获取说明](docs/source-release.md#运行依赖如何获取)。当前交付平台为 Linux/amd64，Windows 使用 Docker Desktop 的 Linux 容器。网络下载、外部账号和模型调用额度由使用者准备。
 
 从 `main` 构建时，`scripts/local.py start` 会先准备固定的 Silo 和 mcli，再构建 Alpine 存储镜像。日常 Compose 沿用 `/minio_data` 挂载，隔离组件测试使用 `/data`。Agent 从固定输入重新编译 glibc、libstdc++ 和 OpenSSL，[源码锁](deployment/vendors/agent-native-20261122/source.lock.json)记录归档摘要和补丁来源。Security 会用原始扫描的全部严重级别检查实际运行镜像。公开应用镜像按各版本页提供。
 
-同一启动入口为 Milvus 准备固定的 Go 和 Kafka 组件，再构建 Ubuntu 24.04 运行层。加上 `--observability` 会构建 Grafana 13.2.7 与仓库已核验的 13 个内置后端。已有部署可继续通过原 Compose 覆盖文件固定各服务的镜像摘要。
+同一启动入口为 Milvus 准备固定的 Go 和 Kafka 组件，再构建 Ubuntu 24.04 运行层。加上 `--observability` 会构建 Grafana 13.2.8 与仓库已核验的 13 个内置后端。已有部署可继续通过原 Compose 覆盖文件固定各服务的镜像摘要。
 
 `main` 的 MinIO 源码锁使用 NATS Server `v2.12.15`，Loki 源码锁使用 containerd `v2.2.10`。NATS Server 和 containerd 均未编入这两个服务的运行程序。
 
@@ -197,13 +197,19 @@ Java 管理公开接口、权限、任务准入、Outbox 和正式报告。Pytho
 | --- | --- |
 | `LLM_API_KEY` | 所配置模型服务的密钥，默认官方 OpenAI |
 | `EMBEDDING_API_KEY` | 官方嵌入；新安装默认 `text-embedding-3-large`、3072 维 |
-| `RERANKER_API_KEY` | 可选 SiliconFlow 重排；不用时设置 `RERANKER_ENABLED=false` |
+| `BOCHA_API_KEY` | 显式选择 `WEB_SEARCH_PROVIDER=bocha` 时必填 |
+| `RERANKER_PROVIDER` | 新建配置使用 `openai`，由 `gpt-6-luna` 复用 `LLM_API_KEY` 重排。关闭时设置 `RERANKER_ENABLED=false` |
+| `RERANKER_API_KEY` | 仅 `http` 模式使用独立重排密钥。GPT 重排无需填写 |
 | 初始化生成的数据库、存储、内部服务及管理端凭据 | 不同角色独立身份，不需重复填写同一密码 |
 | `PLATFORM_OPERATOR_SUBJECTS` | 需要平台治理时填写 IdP 账号稳定 `sub`，多个值用逗号分隔 |
 
 已有历史索引时保持原 `EMBEDDING_*`，端点、模型或维度变更先走[影子索引迁移](docs/production-readiness.md#历史索引迁移与回退)。公开模式使用公开来源；内部模式外发资料须显式设置 `ALLOW_INTERNAL_MODEL_PROCESSING=true`，并理解供应商处理范围。配置名与完整步骤集中在[启动说明](docs/source-release.md)。
 
 ### 启动后的第一条研究
+
+进入工作台后，先核对当前工作空间。默认选择内部资料，首次使用可以打开资料库，上传文档并等待「可检索」。如需检索公开信息，请主动将资料范围切换为「公开问题」。示例只填入问题，不会自动提交。
+
+报告正文中的每个引用都可独立打开。核对关键数字和原文后，到「答题覆盖」查看缺口并定向补查。执行完成只表示任务已经结束，结果是否完整、是否通过人工审核分别显示。
 
 1. 打开 `http://localhost:8080`，注册或登录业务账号，创建个人空间。Keycloak 管理台默认 `http://localhost:8180/admin`；管理台账号不代替业务账号。
 2. 选择“公开问题（联网检索）”，输入一个范围明确的问题，开始研究。
@@ -219,6 +225,7 @@ Java 管理公开接口、权限、任务准入、Outbox 和正式报告。Pytho
 
 | 对象 | 固定来源 | 获取与对应材料 |
 | --- | --- | --- |
+| `v1.0.0` | 工作空间按标签页隔离、逐条引用回查、按资料范围提供示例、GPT 列表重排 | [版本页与应用镜像摘要](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0) |
 | `v0.1.13` | 修复人民币金额、PDF 引用定位和独立来源检索，更新运行时依赖 | [版本页与应用镜像摘要](https://github.com/W205614/DeepResearch/releases/tag/v0.1.13) |
 | `v0.1.12` | 修复 PDF 导入、联网研究和定向补查 | [版本页与应用镜像摘要](https://github.com/W205614/DeepResearch/releases/tag/v0.1.12) |
 | `v0.1.11` | 修复依赖下载、Collector 加密库和 Milvus 原生依赖 | [版本页与应用镜像摘要](https://github.com/W205614/DeepResearch/releases/tag/v0.1.11) |

@@ -139,6 +139,19 @@ async def test_inherited_document_content_must_still_match_the_base(runtime):
         await supplement_context(runtime.db, child)
 
 
+async def test_explicit_supplement_distinguishes_new_source_from_initial_scope(runtime):
+    graph = ResearchGraph(runtime.settings, runtime.db, runtime.providers, runtime.vectors, runtime.documents)
+    state = {"run_id": "supplement-plan", "topic": "独立教程使用什么函数？",
+             "supplement_scope": "初稿仅核对官网。教程中的函数留待补查。",
+             "supplement_url": "https://example.org/tutorial", "supplement_query": "tutorial function"}
+    plan = (await graph.planner(state))["plan"]
+    assert plan["questions"] == [state["topic"]]
+    assert plan["queries"] == [state["supplement_query"]]
+    assert state["supplement_url"] in plan["scope"]
+    assert state["supplement_scope"] in plan["scope"]
+    assert state["supplement_scope"] == "初稿仅核对官网。教程中的函数留待补查。"
+
+
 async def test_supplement_stops_on_a_changed_original_conflict_source(runtime):
     graph = ResearchGraph(runtime.settings, runtime.db, runtime.providers, runtime.vectors, runtime.documents)
     original = {'id': 'W-original', 'text': '原巡检间隔为6小时。'}

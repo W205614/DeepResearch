@@ -8,11 +8,11 @@
 
 ## 启动与检查
 
-1. 从 `.env.example` 创建 `.env`，为企业演示设置 OIDC、数据库和模型配置。
-2. 按[快速部署](../README.md#本地快速部署)加载批准归档，再运行 `docker compose up -d --build --wait`。
-3. 执行 `.\scripts\smoke-enterprise.ps1`。该检查不会调用模型或搜索服务，会验证 Web、Keycloak OIDC、Alembic、Redis、`/readyz`、Worker 指标、Prometheus、Grafana 与 OTel Collector。
+1. 按 [README 启动指南](../README.md#选择启动方式) 选择版本并初始化独立配置。
+2. 核心栈只需按对应版本的快速上手操作。若要验证下述完整观测链路，按[源码启动说明](source-release.md#运行依赖如何获取)准备依赖，使用 `uv run --frozen --no-dev python scripts/local.py start --observability`。
+3. 完整观测栈启动后执行 `.\scripts\smoke-enterprise.ps1`。该检查不会调用模型或搜索服务，会验证 Web、Keycloak OIDC、Alembic、Redis、`/readyz`、Worker 指标、Prometheus、Grafana 与 OTel Collector。
 4. 首次登录会创建个人工作空间管理员。管理员可管理成员、审计、导出和删除；researcher 可研究与上传；viewer 只读。
-5. `migrate` 显示 `Exited (0)` 表示 Alembic 已成功完成，必须保留。停止服务使用 `docker compose down`，不要使用 `down -v`，否则会删除本机账号与研究数据。
+5. `migrate` 显示 `Exited (0)` 表示迁移成功。暂停源码环境使用 `python scripts/local.py stop`，带上启动时相同的项目名、覆盖文件和观测参数。已有部署继续使用原有配置和启动命令，保留容器和持久化卷。
 
 ## 资料扫描与索引
 

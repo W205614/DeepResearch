@@ -141,14 +141,14 @@ class Providers:
             open_until=EXCLUDED.open_until,blocked=EXCLUDED.blocked,probe_until=0""",
             (key, time.time() + (cooldown or self.settings.provider_cooldown_seconds), int(blocked)))
 
-    async def post(self, url, key, payload, label, retries=2):
+    async def post(self, url, key, payload, label, retries=2, *, kind=None, timeout=None):
         if not key:
             raise ServiceError(f"{label} 未配置 API 密钥", code="provider_configuration", retryable=False)
         cost = self.context_cost(payload)
         started = time.time()
         provider_key = fingerprint([url, key, payload.get("model")])
         await self.provider_available(provider_key, probe=True)
-        kind = ("embedding" if url.rstrip("/").endswith("/embeddings") else
+        kind = kind or ("embedding" if url.rstrip("/").endswith("/embeddings") else
                 "search" if url.rstrip("/").endswith(("/responses", "/web-search")) else "model")
         for attempt in range(retries + 1):
             ctx = execution.get()
@@ -166,7 +166,7 @@ class Providers:
             settled = False
             delay = random.uniform(0.25, 0.5 * 2 ** attempt)
             try:
-                async with asyncio.timeout(self.settings.request_timeout_seconds):
+                async with asyncio.timeout(timeout or self.settings.request_timeout_seconds):
                     response = await self.client.post(url, headers={"Authorization": f"Bearer {key}"}, json=payload)
                 try:
                     usage_body = response.json()
@@ -205,7 +205,7 @@ class Providers:
                     raise ValueError("not object")
                 await self.db.execute("DELETE FROM provider_health WHERE id=? AND blocked=0 AND open_until<=?", (provider_key, started))
                 return result
-            except (httpx.TimeoutException, httpx.NetworkError, TimeoutError) as exc:
+            except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError, TimeoutError) as exc:
                 unknown = not isinstance(exc, (httpx.ConnectTimeout, httpx.ConnectError, httpx.PoolTimeout))
                 await self.governance.settle(paid_attempt, "unknown" if unknown else "not_connected", not_connected=not unknown)
                 settled = True
@@ -219,7 +219,7 @@ class Providers:
                 if call_id:
                     await self.db.execute("UPDATE call_attempts SET outcome='unknown' WHERE id=?", (call_id,))
                 raise
-            except (ValueError, httpx.RemoteProtocolError):
+            except ValueError:
                 raise ServiceError(f"{label} 返回了无法解析的响应") from None
             finally:
                 if not settled:

@@ -27,8 +27,9 @@ WORKDIR /build
 RUN /source/configure --prefix=/opt/deepresearch/gcc-14 --enable-languages=c,c++ \
       --disable-bootstrap --disable-multilib --disable-nls --disable-analyzer --disable-libsanitizer \
       --disable-libquadmath --disable-libvtv --enable-threads=posix --with-system-zlib
-RUN make -j6 all-gcc all-target-libgcc all-target-libstdc++-v3 all-target-libgomp all-target-libatomic \
-    && make install-gcc install-target-libgcc install-target-libstdc++-v3 install-target-libgomp install-target-libatomic DESTDIR=/out \
+COPY deployment/vendors/milvus/runtime-20261205/build-progress.sh /build-progress.sh
+RUN bash /build-progress.sh GCC make -j6 all-gcc all-target-libgcc all-target-libstdc++-v3 all-target-libgomp all-target-libatomic \
+    && bash /build-progress.sh GCC-install make install-gcc install-target-libgcc install-target-libstdc++-v3 install-target-libgomp install-target-libatomic DESTDIR=/out \
     && test "$(/out/opt/deepresearch/gcc-14/bin/gcc -dumpfullversion)" = 14.4.0 \
     && mkdir -p /out/usr/share/doc/deepresearch/gcc-14 \
     && cp /downloads/gcc-signature.txt /downloads/debian/changelog /source/COPYING3 /source/COPYING.RUNTIME /out/usr/share/doc/deepresearch/gcc-14/
@@ -42,6 +43,7 @@ RUN echo '2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8  zstd
 
 FROM milvusdb/milvus-env@sha256:46786e61911aff3f4d0e1e49c0181112a52790f6a9dffa5229340e1e33f80fee AS native
 USER root
+COPY --from=compiler /build-progress.sh /build-progress.sh
 COPY --from=compiler /out/opt/deepresearch/gcc-14/ /opt/deepresearch/gcc-14/
 COPY --from=zstd /opt/deepresearch/zstd-1.6.0/ /opt/deepresearch/zstd-1.6.0/
 ENV PATH=/opt/deepresearch/gcc-14/bin:/root/.cargo/bin:/usr/local/go/bin:$PATH
@@ -69,6 +71,11 @@ RUN sed -i 's/gcc -dumpversion/gcc -dumpversion | cut -d. -f1/; s/--index 0$/--i
     && test "$(grep -Fc 'zstd::libzstd_static' internal/core/src/CMakeLists.txt)" -eq 1 \
     && sed -i 's/zstd::libzstd_static/zstd::libzstd_shared/' internal/core/src/CMakeLists.txt
 COPY --from=milvus-native-inputs /cmake-4.2.3-linux-x86_64.tar.gz /boost_1_83_0.tar.bz2 /verified/
+# Build the Rust dependency before Ninja schedules memory-heavy C++ compilations.
+RUN grep -Fq 'add_custom_target(install_tantivy_target ' internal/core/thirdparty/tantivy/CMakeLists.txt \
+    && test "$(grep -Fc 'ninja -j ${jobs} install || exit 1' scripts/core_build.sh)" -eq 1 \
+    && sed -i '/ninja -j ${jobs} install || exit 1/i\    CARGO_BUILD_JOBS=3 ninja -j 1 install_tantivy_target || exit 1' scripts/core_build.sh \
+    && grep -Fq 'ninja -j 1 install_tantivy_target || exit 1' scripts/core_build.sh
 # Conan still fetches its pinned gnu-config commit. Use the mirror after Savannah returned HTTP 500.
 RUN --mount=type=cache,id=dr-v0110-native-conan,target=/root/.conan2-deepresearch,sharing=locked \
     --mount=type=cache,id=dr-v0110-native-go,target=/go/pkg/mod,sharing=locked \
@@ -84,11 +91,10 @@ RUN --mount=type=cache,id=dr-v0110-native-conan,target=/root/.conan2-deepresearc
         cp "/verified/$name" "$CONAN_HOME/deepresearch-verified-source-cache/s/$digest" || exit; \
       done \
     && conan remote update conancenter --recipes-only \
-    && { GIT_CONFIG_COUNT=1 \
+    && GIT_CONFIG_COUNT=1 \
          GIT_CONFIG_KEY_0=url.https://github.com/gnu-mirror-unofficial/config.git.insteadOf \
          GIT_CONFIG_VALUE_0=https://https.git.savannah.gnu.org/git/config.git \
-         jobs=4 GOMAXPROCS=4 make GIT_COMMIT=328df0cd2f323c2d3c50cef91bfc9f2c412bcb09 build-cpp > /tmp/milvus-native-build.log 2>&1; \
-         status=$?; tail -n 180 /tmp/milvus-native-build.log; exit "$status"; }
+         jobs=4 GOMAXPROCS=4 bash /build-progress.sh Milvus make GIT_COMMIT=328df0cd2f323c2d3c50cef91bfc9f2c412bcb09 build-cpp
 RUN test -f internal/core/output/lib/libmilvus_core.so \
     && mkdir -p /runtime/usr/lib/x86_64-linux-gnu \
     && for library in libgcc_s.so.1 libstdc++.so.6 libgomp.so.1 libatomic.so.1; do \

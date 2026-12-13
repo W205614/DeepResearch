@@ -81,7 +81,7 @@ test('isolated research closure evaluates fixed cases and records their full res
     if (phase !== 'candidate') return
 
     const requirement = conflict.validation.requirements[0]
-    await page.evaluate(id => localStorage.setItem('dr-thread', id), conflict.thread_id)
+    await page.evaluate(id => sessionStorage.setItem('dr-thread', id), conflict.thread_id)
     await page.reload()
     await page.getByText('查看冲突原文', {exact:true}).click()
     await page.getByRole('button', {name:/查看来源 W-/}).first().click()
@@ -103,7 +103,7 @@ test('isolated research closure evaluates fixed cases and records their full res
     }, 202)
     const sameQuestion = await terminalRun(page, author, replay.id)
     const target = sameQuestion.validation.requirements[0]
-    await page.evaluate(id => localStorage.setItem('dr-thread', id), sameQuestion.thread_id)
+    await page.evaluate(id => sessionStorage.setItem('dr-thread', id), sameQuestion.thread_id)
     await page.reload()
     const coverage = page.locator(`[data-requirement="${target.id}"]`)
     await coverage.getByRole('button', {name:'仅补查此项'}).click()

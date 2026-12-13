@@ -28,7 +28,7 @@ python scripts/local.py stop --project-name deepresearch-dev --compose-file depl
 
 需要观测组件时，启动和停止都追加 `--observability`。当前工程入口会先准备 MinIO，观测栈再调用固定 Grafana 源码 builder，得到本地 `deepresearch-grafana-source:20261112`；`--no-build` 仍要校验已有镜像和构建收据，不能用下载旧输入代替更新成功。新 Grafana 没有作为公开第三方 Packages 分发，具体依赖与命令见[源码启动](docs/source-release.md#运行依赖如何获取)。
 
-宿主 Python、Maven 和 npm 可独立运行下节检查。完整服务的宿主混合启动没有一键编排入口：迁移、OIDC、角色账号、Redis、Milvus、对象存储、ClamAV 及网络端点都需按源码契约准备。当前 Vite `/api` 代理直接指向 Python `127.0.0.1:8000`，不能把 `npm run dev` 当作完整 Java 业务入口的已验收替代；需要完整权限与审核流程时使用上述编排。不要让开发进程指向日常数据库。
+前端联调时先启动独立开发栈，再执行 `npm run dev --prefix frontend`，使用 `http://localhost:5173` 登录。Vite 默认通过 `http://127.0.0.1:8080` 访问 Java 业务入口。网关使用其他端口时，在运行前将环境变量 `DEEPRESEARCH_DEV_PROXY_TARGET` 设为网关的 HTTP(S) 源地址。直接连接 Python 会缺少研究预检、成员管理和审核接口。不要将开发进程指向日常数据库。
 
 本地凭据使用 Git 忽略的私密配置。提交日志、截图或复现材料前移除访问令牌、密钥、真实资料与账号信息。新增依赖应说明官方来源、许可、维护情况和集成成本；第三方源码与资产保留原版权及许可证。
 
@@ -40,6 +40,9 @@ python scripts/local.py stop --project-name deepresearch-dev --compose-file depl
 uv run ruff check backend tests scripts main.py
 uv run pytest -q tests/test_consistency.py
 
+# 提交前核对文档、迁移输入、核心模块依赖和 CodeQL 证据
+uv run --frozen pytest -q tests/test_project_guides.py tests/test_migrations.py tests/test_core_dependencies.py tests/test_codeql_results.py::test_current_review_keeps_the_four_exact_findings_and_matches_checkout
+
 # Java 改动；集成测试会使用独立 PostgreSQL 容器
 mvn -B test -f business-backend/pom.xml
 
@@ -48,11 +51,13 @@ npm test --prefix frontend -- --run
 npm run build --prefix frontend
 ```
 
-完整自动检查由 [CI](.github/workflows/ci.yml)、[Security](.github/workflows/security.yml) 和[告警规则工作流](.github/workflows/observability.yml)执行。提交后检查对应提交的结果，记录条件跳过和仍需目标环境验证的项目。
+Python、Java 和前端由三个独立作业执行。完整自动检查由 [CI](.github/workflows/ci.yml)、[Security](.github/workflows/security.yml) 和[告警规则工作流](.github/workflows/observability.yml)执行。提交后检查对应提交的结果，记录条件跳过和仍需目标环境验证的项目。
+
+历史镜像测试使用完整 Git 历史回放对应审查提交。修改 Dockerfile、原生补丁或应用代码后，须用当前检出和新镜像执行 Security 工作流中的制品核验。若绑定的输入发生变化，保留原始报告并重新审查。不要将历史测试快照用作新制品的放行依据。
 
 历史正式 `v0.1.3` 工程提交 `78a19df9dfa6f072af6ebe40ff99cf164d0c4ff8` 的 [CI](https://github.com/W205614/DeepResearch/actions/runs/42968387539)4 项与 [Security](https://github.com/W205614/DeepResearch/actions/runs/42968387608)22 项成功，[三个 Packages](https://github.com/W205614/DeepResearch/actions/runs/42977626649)发布、实际匿名拉取和日常验收均完成。四个隔离浏览器用例及资料研究引用检查通过，模型使用固定夹具；其 Windows TCP relay 与日常普通端口验收分别记录。另复用 2026-11-10 从同一未变化 Agent 制品执行的两次官方 API 契约探针（JSON、3072 维嵌入，0 重试、原预算上限 1 USD）；本次没有追加调用，不为文档或重测重置账本。版本与组件来源见[镜像说明](docs/container-packages.md)。
 
-当前正式版为 `v0.1.8`。源码提交、三个公开镜像摘要及 CI、Security 和验收入口见 [v0.1.8 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.8)。`v0.1.4` 发布时的 CI 豁免及当时的验收范围见[历史镜像说明](docs/container-packages.md#正式-v014)。
+正式版安装步骤和镜像来源见 [README 版本表](README.md#版本镜像与安全状态)。历史验收和豁免只适用于对应提交。
 
 真实模型、嵌入、搜索和重排评测有单独的付费入口与累计账本。执行前确定调用类别、次数和预算；已有账本及失败记录随结果保留。常规回归使用受控替身，详见[模型验证](docs/production-readiness.md#openai-配置与四次真实验证)。
 

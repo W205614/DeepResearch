@@ -9,7 +9,19 @@ RUN apk add --no-cache curl \
 RUN echo 'a535a1df9c6284d9618872984e026ae0352d1f7e9e0605425c0e6114f47351dd  /tmp/jre.tar.gz' | sha256sum -c - && mkdir /out && tar -xzf /tmp/jre.tar.gz --strip-components=1 -C /out
 # Official Guava bytes; keep the path recorded in Keycloak's Quarkus bootstrap.
 # The embedded Maven metadata, not that compatibility basename, identifies 33.7.2-jre.
-ADD --checksum=sha256:b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c --chmod=0644 https://repo.maven.apache.org/maven2/com/google/guava/guava/33.7.2-jre/guava-33.7.2-jre.jar /tmp/guava-33.7.2-jre.jar
+# Reject incomplete or substituted responses before trying the other Maven Central endpoint.
+RUN set -eu; \
+    jar=/tmp/guava-33.7.2-jre.jar; \
+    for repo in https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do \
+        if curl --fail --silent --show-error --connect-timeout 15 --max-time 90 \
+            "$repo/com/google/guava/guava/33.7.2-jre/guava-33.7.2-jre.jar" -o "$jar" \
+            && echo "b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c  $jar" | sha256sum -c -; then \
+            chmod 0644 "$jar"; \
+            exit 0; \
+        fi; \
+        echo "Guava download or SHA-256 verification failed at $repo" >&2; \
+    done; \
+    exit 1
 FROM quay.io/keycloak/keycloak@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b AS original
 FROM registry.access.redhat.com/ubi9/ubi@sha256:3c3fa194551e503333f03a017bf418fc1f658545db1e2df1e58ccc67e203c324 AS zlib-fixed
 RUN dnf install -y gcc make rpm-build binutils && mkdir -p /build/rpmbuild/{SOURCES,SPECS} /out

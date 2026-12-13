@@ -218,3 +218,38 @@ async def test_semantic_summary_and_model_history_follow_current_acl_while_perso
     assert 'BOB-PERSONAL-PREFERENCE' in after
     assert rt.providers.embed.call_args.args == (['new question'],)
     assert await rt.db.one("SELECT content FROM memories WHERE id='private-summary'") == {'content': 'PRIVATE-SUMMARY'}
+
+
+async def test_public_research_skips_personal_preferences_and_memory_lookup(runtime):
+    await runtime.db.execute("""INSERT INTO memories(id,user_id,kind,content,run_id,owner_subject,created_at)
+        VALUES('pref','alice','preference','PERSONAL-PREFERENCE','pref','alice','now'),
+              ('summary','alice','semantic','PRIVATE-SUMMARY','old','alice','now')""")
+    runtime.providers.embed = AsyncMock()
+    run = dict(id='public', user_id='alice', created_by='alice', thread_id='thread', topic='query', data_policy='public')
+    assert await runtime.context(run) == ''
+    runtime.providers.embed.assert_not_awaited()
+
+
+async def test_context_uses_current_workspace_role_after_vector_search(api_client):
+    app, client = api_client
+    rt, _, source = await restricted_fixture(app, client)
+    run = await persisted_private_run(rt, source)
+    await rt.db.execute("INSERT INTO collection_grants VALUES('restricted','operator','read')")
+    await rt.db.execute("""INSERT INTO memories(id,user_id,kind,content,run_id,created_at)
+        VALUES('summary','alice','semantic','OTHER-AUTHOR-SUMMARY',?,'now')""", (run['id'],))
+    rt.providers.embed = AsyncMock(return_value=[[0.1, 0.2]])
+    followup = dict(id='followup', user_id='alice', created_by='operator', thread_id=run['thread_id'],
+                    topic='next question', data_policy='internal')
+    hits = [{'id': 'summary', 'score': 0.99}]
+    rt.vectors.search = AsyncMock(return_value=hits)
+    before = await rt.context(followup)
+    assert 'FROZEN-PRIVATE-TEXT' in before and 'OTHER-AUTHOR-SUMMARY' in before
+
+    async def change_role(*args, **kwargs):
+        await rt.db.execute("UPDATE memberships SET role='researcher' WHERE workspace_id='alice' AND subject='operator'")
+        return hits
+
+    rt.vectors.search = change_role
+    after = await rt.context(followup)
+    assert 'FROZEN-PRIVATE-TEXT' not in after and 'OTHER-AUTHOR-SUMMARY' not in after
+    assert 'private report' not in after

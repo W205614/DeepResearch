@@ -1,4 +1,5 @@
 """Build the fixed Milvus inputs used by the Noble runtime recipe."""
+import argparse
 from pathlib import Path
 import hashlib
 import json
@@ -142,11 +143,15 @@ def build_native(directory, source_directory):
             continue
         with TemporaryDirectory(dir=directory.parent) as scratch:
             pending = Path(scratch) / name
-            for _ in range(3):
+            urls = [record['url']] * 3
+            if name in {'gcc-14.4.0.tar.xz', 'gcc-14.4.0.tar.xz.sig'}:
+                # Keep the original retry budget when the GCC host closes TLS early.
+                urls[1] = 'https://mirrors.kernel.org/gnu/gcc/gcc-14.4.0/' + name
+            for url in urls:
                 result = subprocess.run([curl, '--fail', '--location', '--proto', '=https',
                                          '--proto-redir', '=https', '--continue-at', '-',
                                          '--connect-timeout', '20', '--max-time', '150',
-                                         '--silent', '--show-error', '--output', str(pending), record['url']])
+                                         '--silent', '--show-error', '--output', str(pending), url])
                 if pending.is_file() and archive_matches(pending, record['sha256']):
                     pending.replace(archive)
                     break
@@ -159,21 +164,30 @@ def build_native(directory, source_directory):
                     '-t', NATIVE_IMAGE, '.'], cwd=ROOT, check=True)
 
 
-def main():
+def main(*, native_only=False, native_archive_sha256=None):
     source = json.loads(SOURCE_LOCK.read_bytes())['source']['source.json']
     output = ROOT / '.cache/eval/milvus-legacy-snapshot/Dockerfile'
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(snapshot_recipe(source).encode('utf-8'))
     source_directory = output.parent / 'source'
     prepare_source(source_directory, source)
-    packages = output.parent / 'packages'
-    prepare_packages(packages)
     hosted_linux = (os.environ.get('GITHUB_ACTIONS') == 'true'
                     and os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
                     and os.environ.get('RUNNER_OS') == 'Linux')
     prune = [sys.executable, str(ROOT / 'scripts/ci_compose_build.py'), '--prune-only']
     if hosted_linux:
         subprocess.run(prune, cwd=ROOT, check=True)
+    if native_only:
+        build_native(output.parent / 'native-inputs', source_directory)
+        return
+    if native_archive_sha256 is not None:
+        archive = ROOT / '.cache/eval/milvus-native.tar'
+        if not hosted_linux or not archive_matches(archive, native_archive_sha256):
+            raise ValueError('Expected the exact native archive from the current hosted CI job')
+        subprocess.run(['docker', 'image', 'load', '--input', str(archive)], cwd=ROOT, check=True)
+        subprocess.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', NATIVE_IMAGE], cwd=ROOT, check=True)
+    packages = output.parent / 'packages'
+    prepare_packages(packages)
     subprocess.run(['docker', 'build', '--platform', 'linux/amd64', '-f', str(output),
                     '--build-context', f'milvus-source={source_directory}',
                     '--build-context', f'milvus-legacy-packages={packages}',
@@ -181,8 +195,13 @@ def main():
     if hosted_linux:
         # The tagged legacy image is the only output consumed by the Noble build.
         subprocess.run(prune, cwd=ROOT, check=True)
-    build_native(output.parent / 'native-inputs', source_directory)
+    if native_archive_sha256 is None:
+        build_native(output.parent / 'native-inputs', source_directory)
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--native-only', action='store_true')
+    modes.add_argument('--native-archive-sha256')
+    main(**vars(parser.parse_args()))

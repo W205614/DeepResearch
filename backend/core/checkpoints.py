@@ -1,5 +1,6 @@
 """Fence persisted graph writes using the same lock as execution claiming."""
 from langgraph.checkpoint.base import BaseCheckpointSaver
+from .consistency import now
 from .reliability import execution
 
 
@@ -53,6 +54,5 @@ class FencedDatabase:
 
     async def event(self, run_id, event_type, data):
         import json
-        from .db import now
         await self.execute("INSERT INTO events(run_id,type,data,created_at) VALUES(?,?,?,?)",
                            (run_id, event_type, json.dumps(data, ensure_ascii=False), now()))

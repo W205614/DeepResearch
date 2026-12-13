@@ -60,11 +60,12 @@ async def test_mixed_public_private_dns_is_blocked(monkeypatch):
         await public_addresses("example.com",443)
 
 
-async def test_docker_egress_proxy_uses_verified_public_dns(monkeypatch):
+@pytest.mark.parametrize("addresses", [("198.18.0.239",), ("198.18.1.26", "2001:2::117")])
+async def test_docker_egress_proxy_uses_verified_public_dns(monkeypatch, addresses):
     import asyncio
 
     async def resolve(*args, **kwargs):
-        return [(2, 1, 6, "", ("198.18.0.239", 443))]
+        return [(2, 1, 6, "", (ip, 443)) for ip in addresses]
 
     async def verified(host):
         assert host == "example.com"
@@ -75,6 +76,18 @@ async def test_docker_egress_proxy_uses_verified_public_dns(monkeypatch):
     assert await public_addresses("example.com", 443) == ["8.8.8.8"]
 
 
+@pytest.mark.parametrize("extra", ["::1", "192.168.1.1", "2001:db8::1", "8.8.8.8"])
+async def test_proxy_mixed_with_other_ranges_is_rejected(monkeypatch, extra):
+    import asyncio
+
+    async def resolve(*args, **kwargs):
+        return [(2, 1, 6, "", (ip, 443)) for ip in ("198.18.1.26", "2001:2::117", extra)]
+
+    monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", resolve)
+    with pytest.raises(ServiceError, match="已阻止"):
+        await public_addresses("example.com", 443)
+
+
 def test_document_chunk_locations_and_limits():
     chunks = split_document("notes.md", ("研究资料。"*800).encode())
     assert len(chunks) > 1
@@ -83,6 +96,18 @@ def test_document_chunk_locations_and_limits():
         split_document("bad.exe", b"abc")
     with pytest.raises(ServiceError):
         split_document("empty.txt", b"   ")
+
+
+def test_article_reader_preserves_nested_blocks_code_and_ignores_hidden_content():
+    html = ("<header><article>ignored</article></header><main>surrounding"
+            "<article><h2>Spec</h2><div>Token <em>roles</em><!-- hidden -->"
+            "<br>next line</div><pre><code>a  b\n  c</code></pre>"
+            "<script>ignored</script><nav>ignored</nav></article></main>")
+    text = security._article_text(html)
+    assert [line.strip() for line in text.splitlines() if line.strip()] == [
+        "Spec", "Token roles", "next line", "a  b", "c",
+    ]
+    assert "a  b\n  c" in text
 
 
 @pytest.mark.parametrize('max_bytes', [1_500_000, 128])

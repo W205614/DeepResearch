@@ -1,0 +1,59 @@
+name: Prepare the pinned Milvus native libraries
+description: Reuse only the linux/amd64 scratch image for the exact compiler and source inputs
+outputs:
+  sha256:
+    description: Verified archive digest
+    value: ${{ steps.verify.outputs.sha256 }}
+  cache_key:
+    description: Exact key for downstream jobs
+    value: ${{ steps.verify.outputs.cache_key }}
+runs:
+  using: composite
+  steps:
+    - id: inputs
+      shell: bash
+      run: |
+        fingerprint=$(git ls-files --stage -- .dockerignore Dockerfile.milvus scripts/build_milvus_legacy.py \
+          deployment/docker/Dockerfile.milvus-native-20261205 deployment/vendors/milvus/source.lock.json \
+          deployment/vendors/milvus/runtime-20261205 | sha256sum | cut -d ' ' -f1)
+        echo "prefix=milvus-native-v1-linux-amd64-$fingerprint-" >> "$GITHUB_OUTPUT"
+        # Migrate the successful pre-cache build at 6f09a95 only for its exact inputs.
+        if [[ "$fingerprint" == 937fe8e646db9da7f7b52c0d6c14f0076c4f2b5f65cda2c995e5ccce5ad7cdc5 ]]; then
+          echo "previous=milvus-native-48986898531-1" >> "$GITHUB_OUTPUT"
+        fi
+    - id: restore
+      uses: actions/cache/restore@v5
+      with:
+        path: .cache/eval/milvus-native.tar
+        key: ${{ steps.inputs.outputs.prefix }}lookup
+        restore-keys: |
+          ${{ steps.inputs.outputs.prefix }}
+          ${{ steps.inputs.outputs.previous }}
+    - name: Compile the pinned GCC and Milvus C++ libraries on a cache miss
+      if: steps.restore.outputs.cache-matched-key == ''
+      shell: bash
+      run: |
+        python scripts/build_milvus_legacy.py --native-only
+        docker image save -o .cache/eval/milvus-native.tar deepresearch-milvus-native:20261205
+    - id: verify
+      shell: bash
+      env:
+        PREFIX: ${{ steps.inputs.outputs.prefix }}
+        PREVIOUS: ${{ steps.inputs.outputs.previous }}
+        MATCH: ${{ steps.restore.outputs.cache-matched-key }}
+      run: |
+        archive=.cache/eval/milvus-native.tar
+        [[ -f "$archive" && ! -L "$archive" ]]
+        digest=$(sha256sum "$archive" | cut -d ' ' -f1)
+        if [[ -n "$MATCH" && "$MATCH" == "$PREVIOUS" ]]; then
+          [[ "$digest" == f66645ddc49159e2697f9fded8ed69a490636c6190525bda04c69c83c0c92aaf ]]
+        elif [[ -n "$MATCH" ]]; then
+          [[ "$MATCH" == "$PREFIX$digest" ]]
+        fi
+        echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+        echo "cache_key=$PREFIX$digest" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache/save@v5
+      if: steps.restore.outputs.cache-matched-key != steps.verify.outputs.cache_key
+      with:
+        path: .cache/eval/milvus-native.tar
+        key: ${{ steps.verify.outputs.cache_key }}

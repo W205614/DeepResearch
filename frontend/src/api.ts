@@ -26,15 +26,16 @@ export function headers(): Record<string,string> {
   const h: Record<string,string> = {}
   const token = sessionStorage.getItem('dr-token')
   if(token) h.Authorization = `Bearer ${token}`
-  const workspace = localStorage.getItem('dr-workspace') || (!token ? localStorage.getItem('dr-user') : null)
+  const workspace = sessionStorage.getItem('dr-workspace') || (!token ? localStorage.getItem('dr-user') : null)
   if(workspace) h['X-Workspace-ID'] = workspace
   return h
 }
 export async function authenticatedFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const initialHeaders = headers()
   const send = (token: string | null) => {
     const requestHeaders = new Headers(init.headers)
     if (token) requestHeaders.set('Authorization', `Bearer ${token}`)
-    for (const [key, value] of Object.entries(headers())) {
+    for (const [key, value] of Object.entries(initialHeaders)) {
       if (key === 'X-Workspace-ID' && requestHeaders.has(key)) continue
       if (key !== 'Authorization' || !token) requestHeaders.set(key, value)
     }

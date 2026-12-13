@@ -51,6 +51,17 @@ def cloud_config():
     return config
 
 
+def test_openai_reranker_configuration_uses_official_llm_key(cloud_config):
+    for name in ("agent", "worker", "document-worker"):
+        cloud_config["services"][name]["environment"].update(
+            LLM_PROVIDER="openai", LLM_BASE_URL="https://api.openai.com/v1",
+            EMBEDDING_BASE_URL="https://api.openai.com/v1",
+            RERANKER_ENABLED="true", RERANKER_PROVIDER="openai", RERANKER_MODEL="gpt-6-luna")
+    assert inspect_configuration(cloud_config)["configuration_valid"]
+    cloud_config["services"]["agent"]["environment"]["RERANKER_PROVIDER"] = "http"
+    assert not inspect_configuration(cloud_config)["configuration_valid"]
+
+
 def test_config_check_is_offline_and_never_promises_live_acceptance_or_prints_secrets(cloud_config):
     report = inspect_configuration(cloud_config)
     assert report['configuration_valid']

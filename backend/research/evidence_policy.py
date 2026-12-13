@@ -264,10 +264,10 @@ def validate_claim(text: str, sources: list[dict]) -> tuple[bool, str]:
     for source in sources:
         if source.get("id"):
             numeric_text = numeric_text.replace(source["id"], "")
+        # Exact attachment labels include an ordinal and may contain filename digits.
+        if source.get("kind") in {"web", "attachment"} and (title := source.get("title")):
+            numeric_text = numeric_text.replace(f"《{title}》", "")
         if source.get("kind") == "web":
-            # Treat only the cited page's exact title and URL as metadata.
-            if title := source.get("title"):
-                numeric_text = numeric_text.replace(f"《{title}》", "")
             if url := source.get("url"):
                 numeric_text = re.sub(
                     rf"(?<![A-Za-z0-9_./:?=&%#@+-]){re.escape(url)}"

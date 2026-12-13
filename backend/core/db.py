@@ -1,21 +1,11 @@
 """SQLite is the source of truth; vectors are replaceable indexes."""
 import json
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
 from pathlib import Path
-from uuid import uuid4
 
 import aiosqlite
-from .consistency import DAILY_SCHEMA, local_guard
+from .consistency import DAILY_SCHEMA, local_guard, now, uid
 from .run_views import read_owned_run
-
-
-def now() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
-def uid() -> str:
-    return uuid4().hex
 
 
 SCHEMA = """

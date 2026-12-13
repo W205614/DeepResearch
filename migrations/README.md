@@ -1,6 +1,6 @@
 # 数据库迁移
 
-PostgreSQL 结构由本目录的 Alembic 增量迁移维护，当前单一 head 为 `0019_embedding_migrations`。已执行的迁移保留原版本，新结构变化新增 revision。
+PostgreSQL 结构由本目录的 Alembic 增量迁移维护。以 `uv run --frozen alembic heads` 输出的唯一版本为准。已执行的迁移保留原版本，新结构变化新增 revision。历史迁移引用的 SQL 和列定义由 [回归测试](../tests/test_migrations.py) 固定。新增迁移请在迁移文件内定义 SQL，避免引用会随应用演进的结构常量。
 
 从仓库根目录运行以下只读命令，不需要数据库连接：
 

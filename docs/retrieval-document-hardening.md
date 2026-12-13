@@ -52,12 +52,23 @@
 
 ## 可选重排与版本化替换
 
-- HTTP Reranker 默认开启并预置 SiliconFlow 字符串文档协议，仅接收现有混合召回去重后的候选；兼容服务可显式切换为带 ID 的对象数组，缓存契约包含所选格式。请求使用原始用户问题，不改变原有融合、向量和 BM25 分数；响应索引、分数或数量无效，以及超时、鉴权、策略或服务错误时，返回 `fusion_fallback` 并禁止缓存该次降级结果。
+- 本分支新建的本机配置使用 GPT 对混合召回去重后的候选片段按输入顺序打分。得分相同时保留融合顺序。缓存区分供应商、模型、候选数量和文档格式。请求使用原始用户问题，不改变原有融合、向量和 BM25 分数；响应索引、分数或数量无效，以及超时、鉴权、策略或服务错误时，返回 `fusion_fallback` 并禁止缓存该次降级结果。
 - `PUT /api/documents/{id}` 只替换 `ready` 文档。新原件使用 `文档ID.v版本号` 独立保存并写入新版本向量；发布事务成功前，检索仍读取旧片段。失败恢复 `ready`、保留旧原件与索引，并由清理墓碑重试删除未发布对象和向量。
 - 删除墓碑优先于替换 Worker；Worker 发布时同时核对状态、当前版本、待发布版本与 Hash。历史对象键为空的资料继续读取 `uploads/{document_id}`，不会为迁移而批量搬动对象。
 - `0011_document_hot_update` 只新增版本发布字段和清理对象键。公开列表明确选择展示字段，不返回 Hash、当前对象键或待发布对象键。
 
-重排沿用BGE／SiliconFlow端点，通过 `RERANKER_ENABLED` 控制。真实效果使用独立手动工作流验证三路检索对照、答案门禁与P95时延；普通CI使用无网络替代服务检查协议和回退。
+旧版 v0.1.13 以及未设置 `RERANKER_PROVIDER` 的部署沿用独立 HTTP 重排。升级 Agent 和 Worker 后，使用以下配置切换到 GPT 重排。该模式仅向官方 OpenAI Chat Completions 发送已授权的候选文本与原始问题，复用 `LLM_API_KEY`，忽略独立的 `RERANKER_URL` 和 `RERANKER_API_KEY`。模型须支持结构化输出和 `reasoning_effort=none`。无需重建向量索引。
+
+```dotenv
+LLM_PROVIDER=openai
+LLM_BASE_URL=https://api.openai.com/v1
+RERANKER_ENABLED=true
+RERANKER_PROVIDER=openai
+RERANKER_MODEL=gpt-6-luna
+RERANKER_TIMEOUT_SECONDS=8
+```
+
+`ALLOW_INTERNAL_MODEL_PROCESSING` 仍控制内部资料外发。`RERANKER_ENABLED=false` 关闭重排。回切独立服务时需同时恢复 `RERANKER_PROVIDER=http`、原服务模型、端点、凭据和超时。手动评测工作流比较向量检索、融合检索和 GPT 重排，检查排序效果、问答质量和 P95 延迟增量。重排降级会导致重排门禁失败。
 
 ## 验证记录
 

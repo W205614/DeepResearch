@@ -3,10 +3,10 @@ import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 
 // The parent supplies the existing sanitized report. Only reading aids are added;
 // report text, citations and the exported Markdown remain untouched.
-import type { ClaimLink } from './api'
+import type { ClaimLink, Source } from './api'
 
-const props = defineProps<{ html: string; claims?:ClaimLink[] }>()
-const emit = defineEmits<{ inspect: [event: MouseEvent]; claim: [id:string] }>()
+const props = defineProps<{ html: string; sources:Source[]; claims?:ClaimLink[] }>()
+const emit = defineEmits<{ inspect: [id: string]; claim: [id:string] }>()
 const prefix = useId().replace(/[^a-zA-Z0-9-]/g, '')
 const contents = ref<HTMLDetailsElement | null>(null)
 const reader = ref<HTMLElement | null>(null)
@@ -32,6 +32,33 @@ const documentView = computed(() => {
     button.dataset.claimSource = id
     button.textContent = '核对这条结论'
     paragraph.append(' ', button)
+  }
+  const sources = new Map(props.sources.map(item => [item.id, item.title]))
+  const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT)
+  const markers: Text[] = []
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    if (node.data.includes('[') && !node.parentElement?.closest('a,button,pre,code')) markers.push(node)
+  }
+  for (const node of markers) {
+    const parts = document.createDocumentFragment()
+    let offset = 0
+    for (const match of node.data.matchAll(/\[([WLI]-[a-f0-9]+)\]/g)) {
+      const id = match[1]
+      if (!sources.has(id)) continue
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'citation'
+      button.dataset.citation = id
+      button.textContent = match[0]
+      button.title = '查看原文 · ' + sources.get(id)
+      parts.append(node.data.slice(offset, match.index), button)
+      offset = match.index + match[0].length
+    }
+    if (offset) {
+      parts.append(node.data.slice(offset))
+      node.replaceWith(parts)
+    }
   }
   template.content.querySelectorAll('table').forEach(table => {
     const wrapper = document.createElement('div')
@@ -73,9 +100,9 @@ function focusClaim(id:string) {
 defineExpose({ focusClaim })
 
 function inspect(event:MouseEvent) {
-  const button = (event.target as HTMLElement).closest<HTMLElement>('button[data-claim-source]')
+  const button = (event.target as HTMLElement).closest<HTMLElement>('button')
   if (button?.dataset.claimSource) emit('claim', button.dataset.claimSource)
-  else emit('inspect', event)
+  else if (button?.dataset.citation) emit('inspect', button.dataset.citation)
 }
 
 function jump(index: number) {

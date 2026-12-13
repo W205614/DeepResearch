@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -9,6 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from backend.core.provider_keys import required_provider_keys  # noqa: E402
 from scripts.prepare_service_credentials import KEYS, prepare  # noqa: E402
 
 
@@ -22,7 +24,8 @@ def initialize(root: Path, env_file: Path) -> bool:
         stream.write((root / ".env.example").read_text(encoding="utf-8"))
     count = prepare(env_file)
     print(f"Created private .env and {count} service credentials; values withheld.")
-    print("Set LLM_API_KEY, EMBEDDING_API_KEY and optional RERANKER_API_KEY before starting.")
+    print("Set LLM_API_KEY and EMBEDDING_API_KEY. Set RERANKER_API_KEY for enabled HTTP reranking "
+          "and BOCHA_API_KEY when WEB_SEARCH_PROVIDER=bocha.")
     return True
 
 
@@ -34,9 +37,13 @@ def check_configuration(env_file: Path) -> None:
         match = re.match(r"^([A-Z][A-Z0-9_]*)=(.*)$", line)
         if match:
             values[match[1]] = match[2].strip().strip("\"").strip("'")
-    required = [*KEYS, "LLM_API_KEY", "EMBEDDING_API_KEY"]
-    if values.get("RERANKER_ENABLED", "true").lower() == "true":
-        required.append("RERANKER_API_KEY")
+    # Compose gives exported process variables precedence over --env-file.
+    values.update(os.environ)
+    rerank = (values.get("RERANKER_ENABLED") or "true").lower() in {"1", "on", "t", "true", "y", "yes"}
+    provider = values.get("RERANKER_PROVIDER") or "http"
+    if provider not in {"openai", "http"}:
+        raise ValueError("RERANKER_PROVIDER must be openai or http")
+    required = [*KEYS, *required_provider_keys(values.get("WEB_SEARCH_PROVIDER", "openai"), rerank, provider)]
     missing = [key for key in required if not values.get(key)]
     if missing:
         raise ValueError("Missing configuration: " + ", ".join(missing))

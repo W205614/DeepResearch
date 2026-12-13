@@ -7,7 +7,7 @@ test('data scope is explicit and failed partial results cannot masquerade as com
   await page.addInitScript(({ issuer }) => {
     const token = btoa('{}') + '.' + btoa(JSON.stringify({ sub: 'fixture', preferred_username: 'fixture', iss: issuer, exp: Math.floor(Date.now()/1000)+3600 })) + '.fixture'
     sessionStorage.setItem('dr-token', token)
-    localStorage.removeItem('dr-thread')
+    sessionStorage.removeItem('dr-thread')
   }, { issuer })
   let policy = ''
   const run = { id: 'fixture-run', thread_id: 'fixture-thread', topic: '验证故障边界', status: 'failed',

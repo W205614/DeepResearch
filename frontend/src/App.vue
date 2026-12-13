@@ -22,6 +22,7 @@ import UsageBudget from './UsageBudget.vue'
 import PlatformAdmin from './PlatformAdmin.vue'
 import DocumentCapacity from './DocumentCapacity.vue'
 import {useDocumentLibrary} from './useDocumentLibrary'
+import {useWorkspaceMembers} from './useWorkspaceMembers'
 import { coverageMismatch, reviewBlocked, evidenceLabel, verificationContract } from './lifecycle'
 const attachmentIds=ref<string[]>([]), attachmentBusy=ref(false), imagePicker=ref<InstanceType<typeof ImageAttachments>|null>(null)
 const serviceCapabilities=ref<{reasons:string[];submit_research:boolean;read_only?:boolean;new_writes?:boolean}|null>(null)
@@ -37,7 +38,7 @@ const reasonLabel=(key:string)=>({invalid_records:'部分检索字段无效，�
 
 type View = 'research'|'reports'|'documents'|'memories'|'settings'|'admin'
 const view = ref<View>('research'), navOpen = ref(false)
-const threads = ref<any[]>([]), threadId = ref(localStorage.getItem('dr-thread') || '')
+const threads = ref<any[]>([]), threadId = ref(sessionStorage.getItem('dr-thread') || '')
 const threadCursor = ref(''), runsCursor = ref(''), historyBusy = ref(false)
 const runs = ref<Run[]>([]), selected = ref<Run|null>(null), events = ref<EventItem[]>([])
 const publishedReports = ref<Publication[]>([]), pendingReports = ref<Publication[]>([]), archivedReports = ref<Publication[]>([])
@@ -104,14 +105,14 @@ function handleSourceKeys(event: KeyboardEvent) {
   }
 }
 const userId = ref('')
-const authenticated = ref(false), authMode = ref<'oidc'>('oidc'), threadSwitchId = ref(localStorage.getItem('dr-thread') || '')
+const authenticated = ref(false), authMode = ref<'oidc'>('oidc'), threadSwitchId = ref(sessionStorage.getItem('dr-thread') || '')
 const authReady = ref(false), registrationEnabled = ref(false)
 const platformOperator = ref(false)
 const connection = ref<Record<string,any>|null>(null), checking = ref(false), deadLetters = ref<any[]>([]), workspace = ref<any|null>(null), workspaces = ref<any[]>([])
-const members = ref<{subject:string;role:'admin'|'researcher'|'viewer';created_at:string;creator:boolean}[]>([])
-const memberSubject = ref(''), memberRole = ref<'admin'|'researcher'|'viewer'>('admin'), memberNotice = ref('')
-const savingMember = ref(false)
-const removingMember = ref('')
+const {
+  members, memberSubject, memberRole, memberNotice, savingMember, removingMember,
+  refreshMembers, upsertMember, removeMember,
+} = useWorkspaceMembers(workspace, safely)
 const logOpen = ref(false), rename = ref(false), newTitle = ref('')
 const {documents,selectedDocument,documentChunks,documentQuery,documentResults,documentReasons,documentSearchBusy,versionDocument,uploadBusy,uploadInput,replacementInput,replacingId,upload,deleteDocument,chooseReplacement,replaceDocument,inspectDocument,reindexDocument,searchDocuments}=useDocumentLibrary(workspace,safely)
 let controller: AbortController|null = null, poll: ReturnType<typeof setInterval>|undefined, generation = 0
@@ -128,7 +129,7 @@ watch([view, () => selectedPublication.value?.id], async ([nextView, publication
   }
 })
 const conversationHistory = computed(()=>runs.value.filter(run=>run.id!==selected.value?.id))
-function renderReport(report: string){return DOMPurify.sanitize(marked.parse(report,{async:false}) as string, {FORBID_TAGS:['img','style','iframe','form'], ADD_ATTR:['target']})}
+function renderReport(report: string){return DOMPurify.sanitize(marked.parse(report,{async:false}) as string, {FORBID_TAGS:['img','style','iframe','form','button'], FORBID_ATTR:['data-claim-source','data-citation'], ADD_ATTR:['target']})}
 function revealDetails(event: MouseEvent, selector: string) {
   const article = (event.currentTarget as HTMLElement).closest('article')
   const details = article?.querySelector<HTMLDetailsElement>(selector)
@@ -168,6 +169,11 @@ function nodeState(key: string) {
   if(latest.type==='node_start' && selected.value && !terminal(selected.value.status)) return 'running'
   return 'stopped'
 }
+const currentStage = computed(() => {
+  const running = nodes.filter(([id])=>nodeState(id)==='running')
+  return running.map(([,label])=>label).join(' · ') || (selected.value?.status==='queued'?'等待任务调度':'正在整理研究进度')
+})
+const foundSources = computed(()=>events.value.reduce((total,e)=>e.type==='sources_found'?total+e.data.count:total,0))
 const warnings = computed(()=>[...new Set(events.value.filter(e=>e.type==='warning').map(e=>e.data.message))])
 async function safely(fn: ()=>Promise<void>) { try{error.value='';await fn()}catch(e){error.value=e instanceof Error?e.message:'操作失败'} }
 async function activateUser(user: ReturnType<typeof currentUser>){
@@ -183,11 +189,11 @@ async function activateUser(user: ReturnType<typeof currentUser>){
 }
 async function beginLogin(){ await login() }
 async function beginRegistration(){ await register() }
-function signOut(){ localStorage.removeItem('dr-workspace'); logout() }
+function signOut(){ sessionStorage.removeItem('dr-workspace'); logout() }
 function handleAuthExpired(){
   platformOperator.value=false
   controller?.abort(); generation++; authenticated.value=false; userId.value=''; status.value=null
-  localStorage.removeItem('dr-workspace');workspace.value=null;workspaces.value=[]
+  sessionStorage.removeItem('dr-workspace');workspace.value=null;workspaces.value=[]
   threads.value=[]; runs.value=[]; selected.value=null; events.value=[]; threadId.value=''
   error.value='登录已过期，请重新登录；研究任务仍可在登录后查看'
 }
@@ -273,37 +279,10 @@ async function deletePublication(){if(!selectedPublication.value||!window.confir
 }
 async function refreshWorkspace(){
   workspaces.value=await api<any[]>('/api/workspaces')
-  const preferred=localStorage.getItem('dr-workspace')
+  const preferred=sessionStorage.getItem('dr-workspace')
   workspace.value=workspaces.value.find(item=>item.id===preferred)||workspaces.value[0]||null
-  if(workspace.value)localStorage.setItem('dr-workspace',workspace.value.id)
-  else localStorage.removeItem('dr-workspace')
-}
-async function refreshMembers(){
-  const current=workspace.value
-  if(current?.role!=='admin'){members.value=[];return}
-  const rows=await api<typeof members.value>(`/api/workspaces/${current.id}/members`,{headers:{'X-Workspace-ID':current.id}})
-  if(workspace.value?.id===current.id&&workspace.value?.role==='admin')members.value=rows
-}
-async function upsertMember(){
-  const subject=memberSubject.value.trim(),current=workspace.value,role=memberRole.value
-  if(!current||!subject||savingMember.value)return
-  savingMember.value=true
-  try{await safely(async()=>{
-    await api(`/api/workspaces/${current.id}/members`,{method:'PUT',headers:{'X-Workspace-ID':current.id},body:JSON.stringify({subject,role})})
-    if(workspace.value?.id!==current.id)return
-    await refreshMembers()
-    if(workspace.value?.id!==current.id)return
-    if(memberSubject.value.trim()===subject&&memberRole.value===role)memberSubject.value=''
-    memberNotice.value='成员已更新。请让对方刷新工作空间列表并选择此工作空间。'
-  })}finally{savingMember.value=false}
-}
-async function removeMember(subject:string){
-  if(!workspace.value||!window.confirm(`从当前工作空间移除 ${subject}？对方将失去访问权限，已有研究与审核记录会保留。`))return
-  removingMember.value=subject
-  try{await safely(async()=>{
-    await api(`/api/workspaces/${workspace.value!.id}/members/${encodeURIComponent(subject)}`,{method:'DELETE'})
-    await refreshMembers();memberNotice.value='成员已移除；对方刷新页面后将无法再进入此工作空间。'
-  })}finally{removingMember.value=''}
+  if(workspace.value)sessionStorage.setItem('dr-workspace',workspace.value.id)
+  else sessionStorage.removeItem('dr-workspace')
 }
 async function copyAccountId(){
   const id=currentUser()?.id
@@ -311,11 +290,13 @@ async function copyAccountId(){
   await safely(async()=>{await navigator.clipboard.writeText(id);memberNotice.value='账号 ID 已复制。'})
 }
 async function switchWorkspace(event:Event){
-  relatedRun.value='';documentReturn.value=null;scopeDraft.value=null;source.value=null
   const id=(event.target as HTMLSelectElement).value
   const target=workspaces.value.find(item=>item.id===id)
   if(!target||target.id===workspace.value?.id)return
-  localStorage.setItem('dr-workspace',id);workspace.value=target
+  documentReturn.value=null
+  dataPolicy.value='internal'
+  mode.value='auto'
+  sessionStorage.setItem('dr-workspace',id);workspace.value=target
   threads.value=[];threadCursor.value='';runsCursor.value='';documents.value=[];memories.value=[];publishedReports.value=[];pendingReports.value=[]
   archivedReports.value=[];selectedPublication.value=null;selectedDocument.value=null;versionDocument.value=null;documentChunks.value=[];documentResults.value=[];documentReasons.value=[];source.value=null;newResearch()
   await safely(async()=>{await refreshThreads();await refreshStatus()})
@@ -361,7 +342,7 @@ async function selectRun(run: Run) {
 }
 async function openThread(id: string) {
   const thread=threads.value.find(item=>item.id===id||item.thread_key===id), resolvedId=thread?.id||id
-  controller?.abort();const epoch=++generation;threadId.value=resolvedId;threadSwitchId.value=thread?.thread_key||id;localStorage.setItem('dr-thread',resolvedId)
+  controller?.abort();const epoch=++generation;threadId.value=resolvedId;threadSwitchId.value=thread?.thread_key||id;sessionStorage.setItem('dr-thread',resolvedId)
   runs.value=[];selected.value=null;events.value=[];view.value='research';navOpen.value=false
   const page=await apiPage<Run>(`/api/threads/${resolvedId}/runs`)
   if(epoch!==generation)return
@@ -369,32 +350,50 @@ async function openThread(id: string) {
   runsCursor.value=page.next;runs.value=loaded
   if(loaded.length)await selectRun(loaded[loaded.length-1])
 }
-function newResearch(){relatedRun.value='';scopeDraft.value=null;runsCursor.value='';attachmentIds.value=[];pendingRequest.value=null;controller?.abort();generation++;threadId.value='';threadSwitchId.value='';localStorage.removeItem('dr-thread');runs.value=[];selected.value=null;events.value=[];view.value='research';navOpen.value=false;topic.value='';error.value=''}
+function newResearch(){relatedRun.value='';scopeDraft.value=null;runsCursor.value='';attachmentIds.value=[];pendingRequest.value=null;controller?.abort();generation++;threadId.value='';threadSwitchId.value='';sessionStorage.removeItem('dr-thread');runs.value=[];selected.value=null;events.value=[];view.value='research';navOpen.value=false;topic.value='';error.value=''}
+function submitOnEnter(event:KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229) return
+  event.preventDefault()
+  void send()
+}
 async function send() {
   if(!canWrite.value||(!topic.value.trim()&&!attachmentIds.value.length)||attachmentBusy.value||busy.value||active.value)return
+  const workspaceId=workspace.value?.id
+  if(!workspaceId)return
+  const epoch=generation
+  const current=()=>epoch===generation && workspaceId===workspace.value?.id
   busy.value=true
-  await safely(async()=>{
+  try {
+    error.value=''
     const payload={data_policy:dataPolicy.value,topic:topic.value.trim(),mode:mode.value,thread_id:threadId.value||null,attachment_ids:[...attachmentIds.value],
       ...(relatedRun.value ? {related_run_id:relatedRun.value} : {})}
     const fingerprint=JSON.stringify(payload)
     if(pendingRequest.value?.fingerprint!==fingerprint)pendingRequest.value={fingerprint,id:crypto.randomUUID()}
     const request={...payload,client_request_id:pendingRequest.value!.id}
-    const preflight=await api<ScopeDraft & {required:boolean}>('/api/research/intakes',{method:'POST',body:JSON.stringify(request)})
+    const init={method:'POST',headers:{'X-Workspace-ID':workspaceId},body:JSON.stringify(request)}
+    const preflight=await api<ScopeDraft & {required:boolean}>('/api/research/intakes',init)
+    if(!current())return
     if(preflight.required){scopeDraft.value=preflight;return}
-    await acceptCreatedRun(await api<Run>('/api/research/runs',{method:'POST',body:JSON.stringify(request)}))
-  });busy.value=false
+    const run=await api<Run>('/api/research/runs',init)
+    if(current())await acceptCreatedRun(run)
+  } catch (cause) {
+    if(current())error.value=cause instanceof Error?cause.message:'操作失败'
+  } finally { busy.value=false }
 }
 async function acceptCreatedRun(run:Run){
+ const epoch=generation
  attachmentIds.value=[];pendingRequest.value=null;scopeDraft.value=null;relatedRun.value=''
- threadId.value=run.thread_id;localStorage.setItem('dr-thread',run.thread_id)
+ threadId.value=run.thread_id;sessionStorage.setItem('dr-thread',run.thread_id)
  if(!runs.value.some(item=>item.id===run.id))runs.value.push(run)
  topic.value=''
- await refreshThreads();threadSwitchId.value=threads.value.find(thread=>thread.id===run.thread_id)?.thread_key||run.thread_id;await selectRun(run)
+ await refreshThreads()
+ if(epoch!==generation)return
+ threadSwitchId.value=threads.value.find(thread=>thread.id===run.thread_id)?.thread_key||run.thread_id;await selectRun(run)
 }
 async function supplement(requirementId:string, query:string, url?:string, formal = false) {
   const base = formal ? selectedPublication.value : selected.value
   if (!base || supplementBusy.value) return
-  const workspaceId = workspace.value?.id
+  const workspaceId = workspace.value?.id, epoch=generation
   const fingerprint = JSON.stringify([workspaceId, base.id, requirementId, query, url])
   if (pendingSupplement?.fingerprint !== fingerprint) pendingSupplement = { fingerprint, id:crypto.randomUUID() }
   const payload = { client_request_id:pendingSupplement.id, requirement_id:requirementId, query, source_url:url }
@@ -405,10 +404,10 @@ async function supplement(requirementId:string, query:string, url?:string, forma
         const job = await api<{run_id:string}>(`/api/reports/${encodeURIComponent(base.id)}/revisions`, {method:'POST',
           body:JSON.stringify({...payload, expected_content_sha256:base.content_sha256,
             expected_corpus_revision:base.current_corpus_revision})})
-        if (workspaceId === workspace.value?.id) await openRevisionRun(job.run_id)
+        if (epoch===generation && workspaceId === workspace.value?.id) await openRevisionRun(job.run_id)
       } else {
         const run = await api<Run>(`/api/research/runs/${encodeURIComponent(base.id)}/supplements`, {method:'POST', body:JSON.stringify(payload)})
-        if (workspaceId === workspace.value?.id) await acceptCreatedRun(run)
+        if (epoch===generation && workspaceId === workspace.value?.id) await acceptCreatedRun(run)
       }
       pendingSupplement = null
     })
@@ -465,7 +464,7 @@ async function saveSettings(){await safely(async()=>{
   if(!/^[a-zA-Z0-9_-]{1,64}$/.test(userId.value))throw new Error('用户标识只能包含字母、数字、下划线和连字符')
   if(requestedThread&&!/^[a-zA-Z0-9_-]{1,32}$/.test(requestedThread))throw new Error('Thread ID 只能包含字母、数字、下划线和连字符')
   localStorage.setItem('dr-user',userId.value)
-  controller?.abort();generation++;threadId.value='';localStorage.removeItem('dr-thread');runs.value=[];selected.value=null;events.value=[];topic.value='';error.value=''
+  controller?.abort();generation++;threadId.value='';sessionStorage.removeItem('dr-thread');runs.value=[];selected.value=null;events.value=[];topic.value='';error.value=''
   await refreshStatus();await refreshThreads()
   if(requestedThread){
     const thread=threads.value.find(item=>item.id===requestedThread||item.thread_key===requestedThread)
@@ -486,6 +485,17 @@ async function downloadConversation(){if(!threadId.value)return;await safely(asy
 async function saveRunMemory(){if(!selected.value)return;await safely(async()=>{await api(`/api/research/runs/${selected.value!.id}/memory`,{method:'POST'});memories.value=await api('/api/memories')})}
 async function exportData(){await safely(async()=>{const response=await authenticatedFetch('/api/data/export');if(!response.ok)throw new Error('导出失败');downloadBlob(await response.blob(),'deepresearch-export.zip')})}
 async function purgeData(scope: string){if(!window.confirm(`确定清理${scope==='all'?'全部本地数据':'对应本地数据'}吗？此操作不可恢复。`))return;await safely(async()=>{await api(`/api/data?scope=${scope}`,{method:'DELETE',headers:{'X-Confirm-Delete':'DELETE'}});await refreshThreads();documents.value=[];memories.value=[];metrics.value=await api('/api/metrics');selected.value=null})}
+const examples = computed(() => dataPolicy.value === 'internal' ? [
+  {title:'对比两份方案', summary:'找出成本、性能和适用条件的差异。',
+    question:'请对比资料库中的两份方案，列出成本、性能和适用条件，逐条引用原文，标明无法直接比较的指标。'},
+  {title:'核对报告数据', summary:'回查关键数字，区分平均值与 P95。',
+    question:'请从已导入的报告中提取关键数字，核对统计周期、样本和单位。区分平均值与 P95，注明原文位置与缺失信息。'},
+] : [
+  {title:'技术选型', summary:'根据官网资料比较数据库的部署和备份要求。',
+    question:'根据 PostgreSQL 和 MySQL 的官方文档，比较小团队自建数据库的部署、备份与恢复要求，注明版本与来源。'},
+  {title:'交叉核实', summary:'对照独立来源，区分一致结论和争议。',
+    question:'请根据两份独立的公开研究，核实远程办公对团队协作的影响。列出样本、研究时间、一致结论和争议，并附原文。'},
+])
 function useExample(text: string){topic.value=text;void nextTick(()=>document.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus())}
 async function renameThread(){await safely(async()=>{await api(`/api/threads/${threadId.value}`,{method:'PATCH',body:JSON.stringify({title:newTitle.value})});rename.value=false;await refreshThreads()})}
 async function deleteThread(thread: any){
@@ -497,7 +507,6 @@ async function deleteThread(thread: any){
     await refreshThreads()
   })
 }
-function inspectCitation(event: MouseEvent, sources = selected.value?.sources || []){const target=event.target as HTMLElement;const text=target.textContent||'';const id=text.match(/\[(W-[a-f0-9]+|L-[a-f0-9]+|I-[a-f0-9]+)\]/)?.[1];if(id){const item=sources.find(s=>s.id===id);if(item)showSource(item)}}
 onMounted(async()=>{
   window.addEventListener('deepresearch-auth-expired', handleAuthExpired)
   await safely(async()=>{
@@ -556,10 +565,10 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
       </nav>
       <div class="history-label">最近研究 <span>{{threads.length}}</span></div>
       <div class="thread-list"><p v-if="!threads.length" class="empty-history">你的研究会保存在这里</p><div v-for="thread in threads" :key="thread.id" :class="['thread-item',{chosen:thread.id===threadId}]"><button class="thread-select" @click="safely(()=>openThread(thread.id))"><MessageSquare :size="15"/><div><span>{{thread.title}}</span></div></button><button v-if="workspace?.role==='admin'" class="thread-delete icon-button" :aria-label="`删除研究 ${thread.title}`" title="删除研究" @click.stop="deleteThread(thread)" :disabled="serviceCapabilities?.read_only"><Trash2 :size="15"/></button></div><button v-if="threadCursor" class="text-button" :disabled="historyBusy" @click="loadMoreThreads">加载更多研究</button></div>
-      <div class="sidebar-bottom"><label class="workspace-selector">工作空间<select :value="workspace?.id" aria-label="切换工作空间" @change="switchWorkspace"><option v-for="item in workspaces" :key="item.id" :value="item.id">{{item.name}} · {{item.role}}</option></select></label><div class="local-badge"><span class="status-dot"></span>本地工作空间 <ShieldCheck :size="14"/></div><button @click="navigate('settings')"><Settings2 :size="17"/>工作台设置</button><div class="profile"><div class="avatar">研</div><div>{{userId}}<small>已登录用户</small></div></div></div>
+      <div class="sidebar-bottom"><label class="workspace-selector">工作空间<select :value="workspace?.id" aria-label="切换工作空间" @change="switchWorkspace"><option v-for="item in workspaces" :key="item.id" :value="item.id">{{item.name}}</option></select></label><div class="local-badge"><span class="status-dot"></span>{{workspace?.role==='admin'?'空间管理员':workspace?.role==='researcher'?'研究成员':'只读成员'}} <ShieldCheck :size="14"/></div><button @click="navigate('settings')"><Settings2 :size="17"/>工作台设置</button><div class="profile"><div class="avatar">研</div><div>{{userId}}<small>已登录用户</small></div></div></div>
     </aside>
     <main :inert="!!source">
-      <header class="topbar"><div class="breadcrumb"><button class="mobile-menu icon-button" aria-label="打开导航" :aria-expanded="navOpen" aria-controls="workspace-navigation" @click="navOpen=true"><Menu :size="20"/></button><span>工作空间</span><ChevronRight :size="14"/><strong>{{viewTitle}}</strong></div><div class="top-status"><span :class="['status-dot',{'amber':!status||status.missing?.length}]"></span>{{status?.mode==='demo'?'测试模式':status?.missing?.length?'部分服务待配置':'已连接'}}<span class="divider"></span><span>本地工作空间</span></div><button v-if="!authenticated" class="text-button" @click="safely(beginLogin)"><LogIn :size="15"/>登录</button><button v-else class="text-button" @click="signOut"><LogOut :size="15"/><span>退出 {{userId}}</span></button></header>
+      <header class="topbar"><div class="breadcrumb"><button class="mobile-menu icon-button" aria-label="打开导航" :aria-expanded="navOpen" aria-controls="workspace-navigation" @click="navOpen=true"><Menu :size="20"/></button><span class="workspace-name">{{workspace?.name}}</span><ChevronRight :size="14"/><strong>{{viewTitle}}</strong></div><div class="top-status"><span :class="['status-dot',{'amber':!status||status.missing?.length}]"></span>{{status?.mode==='demo'?'测试模式':status?.missing?.length?'部分服务待配置':'已连接'}}</div><button v-if="!authenticated" class="text-button" @click="safely(beginLogin)"><LogIn :size="15"/>登录</button><button v-else class="text-button" @click="signOut"><LogOut :size="15"/><span>退出 {{userId}}</span></button></header>
       <div v-if="error" class="error-banner" role="alert">{{error}}<button aria-label="关闭提示" @click="error=''"><X :size="16"/></button></div>
       <div v-if="serviceCapabilities?.read_only" class="inline-warning" role="status">平台暂时处于只读状态：研究、上传及其他修改已暂停，已有资料和报告仍按当前权限提供。</div>
       <div v-if="status?.mode==='demo'" class="demo-banner">当前为固定数据测试模式，报告用于验证功能，不代表真实研究结论。</div>
@@ -567,17 +576,32 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
       <section v-if="view==='research'" class="research-view" :class="{hasRun:selected}">
         <ResearchScope v-if="authenticated&&canWrite" :key="workspace?.id" :draft="scopeDraft" :policy="dataPolicy" @created="safely(()=>acceptCreatedRun($event))" @closed="scopeDraft=null"/>
         <template v-if="!selected">
-          <div class="welcome"><h1>这次，想研究什么？</h1><p>写下问题，带着原文依据看结果。</p></div>
+          <div class="welcome">
+            <div><h1>开始一项深度研究</h1>
+              <p>从资料中提炼结论，逐条回查原文。证据不足时可定向补查，确认后提交团队审核。</p>
+            </div>
+            <a class="example-link" href="https://github.com/W205614/DeepResearch#纸桥案例从报告回到原文" target="_blank" rel="noopener noreferrer">
+              <BookOpen :size="17"/>纸桥研究案例<ArrowUpRight :size="15"/>
+            </a>
+          </div>
           <div class="start-area"><p v-if="!canWrite&&!serviceCapabilities?.read_only" class="inline-warning">当前为只读角色，请在正式报告中查看已发布内容。</p><p v-if="serviceCapabilities?.reasons.length" class="inline-warning">部分服务暂不可用：{{serviceCapabilities.reasons.map(reasonLabel).join("；")}}。已有报告仍可查看。</p>
-            <div class="composer" @paste="imagePicker?.paste($event)" @dragover.prevent @drop="imagePicker?.drop($event)"><div class="scope-bar"><label class="data-policy">资料范围<select v-model="dataPolicy" aria-label="资料范围" aria-describedby="scope-help"><option value="internal">内部资料（不搜索公开网页）</option><option value="public">公开问题（联网检索）</option></select></label><p id="scope-help" class="scope-help" aria-live="polite"><template v-if="dataPolicy==='internal'">只检索本地资料，可结合会话与研究记忆。<button class="text-button" @click="navigate('documents')">查看资料库 <ArrowUpRight :size="14"/></button></template><template v-else>联网查公开信息，不读取本地资料、私有历史与个人记忆。</template></p></div><textarea v-model="topic" aria-label="研究主题" maxlength="4000" placeholder="你想研究什么？试着描述主题、时间范围和你关心的问题…" @keydown.enter.exact.prevent="send"></textarea><ImageAttachments ref="imagePicker" v-model="attachmentIds" :disabled="!canWrite||busy||active" @busy="attachmentBusy=$event"/><ResearchPreflight v-if="canWrite" :key="workspace?.id" :policy="dataPolicy"/><div class="composer-footer"><div class="mode-picker"><Sparkles :size="15"/><select v-model="mode" aria-label="研究模式"><option value="auto">自动判断研究方式</option><option value="deep">深度研究</option><option value="quick">快速问答</option></select></div><span class="composer-hint">Enter 发送 · Shift + Enter 换行</span><button class="send-button" aria-label="开始研究" :disabled="!canWrite||busy||attachmentBusy||(!topic.trim()&&!attachmentIds.length)" @click="send"><LoaderCircle v-if="busy" class="spin" :size="20"/><ArrowUp v-else :size="18"/><span>开始研究</span></button></div></div>
-            <div class="examples-title">试试这样问 <span>点击填入问题，资料范围保持当前选择</span></div>
-            <div class="examples"><button @click="useExample('请对比线上课程和线下课程在学习时间、互动方式和适用人群上的差异，说明资料时间、依据和仍需确认的地方。')"><h3>比较两种选择<ArrowUpRight :size="16"/></h3><p>线上课还是线下课？比较差异与适用情况。</p><span>填入问题 <ArrowUpRight :size="13"/></span></button><button @click="useExample('请梳理远程办公常见的协作方式、适用场景与局限，注明资料时间和来源，区分事实与观点。')"><h3>了解一个话题<ArrowUpRight :size="16"/></h3><p>远程办公怎样协作，有哪些局限？</p><span>填入问题 <ArrowUpRight :size="13"/></span></button></div>
-            <button class="document-entry" @click="navigate('documents')"><h3>读懂自己的资料<ArrowUpRight :size="16"/></h3><p>添加文件，再围绕内容提问。</p><span>打开资料库 <ArrowUpRight :size="13"/></span></button>
+            <div class="composer" @paste="imagePicker?.paste($event)" @dragover.prevent @drop="imagePicker?.drop($event)"><div class="scope-bar" :class="{online:dataPolicy==='public'}"><label class="data-policy">资料范围<select v-model="dataPolicy" aria-label="资料范围" aria-describedby="scope-help"><option value="internal">内部资料（不搜索公开网页）</option><option value="public">公开问题（联网检索）</option></select></label><p id="scope-help" class="scope-help" aria-live="polite"><template v-if="dataPolicy==='internal'">只检索本地资料，可结合会话与研究记忆。<button class="text-button" @click="navigate('documents')">查看资料库 <ArrowUpRight :size="14"/></button></template><template v-else>联网查公开信息，不读取本地资料、私有历史与个人记忆。</template></p></div><textarea v-model="topic" aria-label="研究主题" maxlength="4000" :placeholder="dataPolicy==='internal'?'想从资料中核实什么？可以写明文档、问题和时间范围…':'想了解什么？可以指定网站、时间范围和希望对比的内容…'" @keydown.enter.exact="submitOnEnter"></textarea><ImageAttachments ref="imagePicker" v-model="attachmentIds" :disabled="!canWrite||busy||active" @busy="attachmentBusy=$event"/><ResearchPreflight v-if="canWrite" :key="workspace?.id" :policy="dataPolicy"/><div class="composer-footer"><div class="mode-picker"><Sparkles :size="15"/><select v-model="mode" aria-label="研究模式"><option value="auto">自动判断研究方式</option><option value="deep">深度研究</option><option value="quick">快速问答</option></select></div><span class="composer-hint">Enter 发送 · Shift + Enter 换行</span><button class="send-button" aria-label="开始研究" :disabled="!canWrite||busy||attachmentBusy||(!topic.trim()&&!attachmentIds.length)" @click="send"><LoaderCircle v-if="busy" class="spin" :size="20"/><ArrowUp v-else :size="18"/><span>开始研究</span></button></div></div>
+            <div class="examples-title">{{dataPolicy==='internal'?'用自己的资料研究':'用公开信息研究'}}<span>点击填入问题，资料范围保持当前选择</span></div>
+            <div class="examples">
+              <button v-for="example in examples" :key="example.title" @click="useExample(example.question)">
+                <h3>{{example.title}}<ArrowUpRight :size="16"/></h3>
+                <p>{{example.summary}}</p><span>填入问题 <ArrowUpRight :size="15"/></span>
+              </button>
+            </div>
+            <button class="document-entry" @click="navigate('documents')">
+              <h3><FolderOpen :size="17"/>读懂自己的资料</h3>
+              <p>添加 PDF、文档或图片，索引完成后即可提问。</p><span>打开资料库 <ArrowUpRight :size="15"/></span>
+            </button>
           </div>
         </template>
 
         <article v-else-if="selected.report && selected.validation.supplement?.merged === false" class="report-card">
-          <ReportReader ref="draftReader" :html="reportHtml" @inspect="inspectCitation" @claim="showClaim"/>
+          <ReportReader ref="draftReader" :html="reportHtml" :sources="selected.sources" @inspect="showReportSource" @claim="showClaim"/>
           <div class="report-actions">
             <button v-if="selected.related_run_id" class="text-button" @click="openRevisionRun(selected.related_run_id)">查看原研究</button>
             <button v-if="selected.can_resume" class="text-button" :disabled="serviceCapabilities?.read_only" @click="resume">从检查点继续</button>
@@ -588,9 +612,13 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
           <div class="run-header"><div><h2>研究结果</h2><p v-if="conversationHistory.length" class="session-note">已保留 {{conversationHistory.length}} 条历史研究；继续提问会沿用当前会话。</p></div><button v-if="threadId" class="text-button" @click="downloadConversation"><Download :size="15"/>导出全部会话</button><button v-if="threadId" class="text-button" @click="newTitle=currentTitle;rename=true">重命名会话</button></div>
           <div v-if="rename" class="inline-edit"><input v-model="newTitle" maxlength="100" aria-label="会话名称"><button class="primary" @click="renameThread" :disabled="serviceCapabilities?.read_only">保存</button><button @click="rename=false">取消</button></div>
 
-          <p v-if="terminal(selected.status)" class="result-quality" role="status">{{draftQuality(selected)}}</p><p v-if="selected.error_info?.action" class="inline-warning">{{selected.error_info.action}}</p><p class="current-turn"><strong>研究问题</strong><span>{{selected.topic}}</span></p>
+          <p v-if="terminal(selected.status)" class="result-quality" :class="{verified:selected.validation?.quality==='complete' && !coverageMismatch(selected.validation)}" role="status">{{draftQuality(selected)}}</p><p v-if="selected.error_info?.action" class="inline-warning">{{selected.error_info.action}}</p><p class="current-turn"><strong>研究问题</strong><span>{{selected.topic}}</span></p>
           <div class="attachment-previews"><AttachmentImage v-for="item in selected.attachments||[]" :key="item.id" :id="item.id" :name="item.name"/></div><p v-if="selected.validation?.reasons?.length" class="inline-warning">{{selected.validation.reasons.map(reasonLabel).join("；")}}</p><div class="run-layout"><div class="report-column">
-            <div class="progress-card"><div class="progress-heading"><div><LoaderCircle v-if="!terminal(selected.status)" class="spin" :size="18"/><Check v-else-if="selected.status==='completed'" :size="18"/><Compass v-else :size="18"/><strong>{{stateLabel(selected.status)}}</strong></div><button v-if="!terminal(selected.status)" class="text-button" @click="cancel" :disabled="serviceCapabilities?.read_only"><Square :size="12"/>停止</button><button v-else-if="selected.can_resume" class="text-button" @click="resume" :disabled="serviceCapabilities?.read_only">从检查点继续</button><button class="text-button" :aria-expanded="logOpen" @click="logOpen=!logOpen">{{logOpen?'收起研究过程':'展开研究过程'}}</button></div><div v-if="logOpen" class="node-track"><div v-for="node in nodes" :key="node[0]" :class="['node',nodeState(node[0])]"><i><Check v-if="nodeState(node[0])==='done'" :size="11"/><LoaderCircle v-else-if="nodeState(node[0])==='running'" class="spin" :size="11"/></i>{{node[1]}}</div></div><div v-if="plan&&!selected.report" class="plan-summary"><strong>{{plan.title}}</strong><p>{{plan.scope}}</p><ol><li v-for="question in plan.questions" :key="question">{{question}}</li></ol></div><div v-if="logOpen" class="event-log"><div v-for="event in events" :key="event.id"><time>{{new Date(event.created_at).toLocaleTimeString()}}</time><span v-if="event.type==='agent_start'">{{event.data.label}}启动 · 工具：{{event.data.tools.join('、')}}</span><span v-else-if="event.type==='agent_handoff'">{{nodeName(event.data.from)}}交接给{{event.data.to.map(nodeName).join('、')||'完成'}}</span><span v-else-if="event.type==='node_start'">{{nodeName(event.data.node)}}开始</span><span v-else-if="event.type==='node_end'">{{nodeName(event.data.node)}}完成 · {{event.data.duration_ms}} ms</span><span v-else-if="event.type==='retrieval_status'">{{event.data.message||reasonLabel(event.data.outcome)}}</span><span v-else-if="event.type==='vision_result'">图片理解完成 · 可读 {{event.data.readable}} / {{event.data.count}} 张</span><span v-else-if="event.type==='reflection'">补搜：{{event.data.reason}}</span><span v-else-if="event.type==='sources_found'">{{event.data.kind==='web'?'网络':'本地'}}取得 {{event.data.count}} 条来源</span><span v-else>{{event.data.message||event.type}}</span></div></div></div>
+            <div class="progress-card"><div class="progress-heading"><div><LoaderCircle v-if="!terminal(selected.status)" class="spin" :size="18"/><Check v-else-if="selected.status==='completed'" :size="18"/><Compass v-else :size="18"/><strong>{{stateLabel(selected.status)}}</strong></div><button v-if="!terminal(selected.status)" class="text-button" @click="cancel" :disabled="serviceCapabilities?.read_only"><Square :size="12"/>停止</button><button v-else-if="selected.can_resume" class="text-button" @click="resume" :disabled="serviceCapabilities?.read_only">从检查点继续</button><button class="text-button" :aria-expanded="logOpen" @click="logOpen=!logOpen">{{logOpen?'收起研究过程':'展开研究过程'}}</button></div><div v-if="!terminal(selected.status)" class="live-stage" role="status">
+              <strong>{{currentStage}}</strong>
+              <span v-if="foundSources">已检索 {{foundSources}} 条来源（含重复）</span>
+            </div>
+            <div v-if="logOpen" class="node-track"><div v-for="node in nodes" :key="node[0]" :class="['node',nodeState(node[0])]"><i><Check v-if="nodeState(node[0])==='done'" :size="11"/><LoaderCircle v-else-if="nodeState(node[0])==='running'" class="spin" :size="11"/></i>{{node[1]}}</div></div><div v-if="plan&&!selected.report" class="plan-summary"><strong>{{plan.title}}</strong><p>{{plan.scope}}</p><ol><li v-for="question in plan.questions" :key="question">{{question}}</li></ol></div><div v-if="logOpen" class="event-log"><div v-for="event in events" :key="event.id"><time>{{new Date(event.created_at).toLocaleTimeString()}}</time><span v-if="event.type==='agent_start'">{{event.data.label}}启动 · 工具：{{event.data.tools.join('、')}}</span><span v-else-if="event.type==='agent_handoff'">{{nodeName(event.data.from)}}交接给{{event.data.to.map(nodeName).join('、')||'完成'}}</span><span v-else-if="event.type==='node_start'">{{nodeName(event.data.node)}}开始</span><span v-else-if="event.type==='node_end'">{{nodeName(event.data.node)}}完成 · {{event.data.duration_ms}} ms</span><span v-else-if="event.type==='retrieval_status'">{{event.data.message||reasonLabel(event.data.outcome)}}</span><span v-else-if="event.type==='vision_result'">图片理解完成 · 可读 {{event.data.readable}} / {{event.data.count}} 张</span><span v-else-if="event.type==='reflection'">补搜：{{event.data.reason}}</span><span v-else-if="event.type==='sources_found'">{{event.data.kind==='web'?'网络':'本地'}}取得 {{event.data.count}} 条来源</span><span v-else>{{event.data.message||event.type}}</span></div></div></div>
             <details v-if="logOpen && events.some(event => event.type === 'research_tasks')" class="technical-details">
               <summary>子题取证记录</summary>
               <section v-for="event in events.filter(row => row.type === 'research_tasks')" :key="event.id">
@@ -616,13 +644,15 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
               <button class="text-button" @click="openRevisionRun(selected.related_run_id)">查看原研究</button>
               <span v-if="selected.supplement_requirement_id && selected.status === 'failed'">原结果仍可查看。该项尚未完成补查。</span>
             </div><div v-if="selected.sources.some(item=>item.kind==='web'&&item.access==='summary')" class="inline-warning">此历史报告含未取得可读正文的候选链接，可能已失效、需要登录或需要付费。请重新运行后再将结论用于决策。</div><details v-if="warnings.length" class="warnings"><summary>{{warnings.length}} 条研究提示</summary><p v-for="warning in warnings" :key="warning">{{warning}}</p></details>
-            <article v-if="selected.report" class="report-card"><div class="report-toolbar"><span><FileText :size="16"/>研究报告 · {{selected.publication?.status==='published'?'已发布':selected.publication?.status==='pending'?'待人工审核':selected.publication?.status==='rejected'?'已驳回':selected.publication?.status==='withdrawn'?'已撤回':selected.report_submitted?'审核记录已清理':'未提交审核'}}</span><button class="text-button" @click="revealDetails($event, '.report-metrics')">核验与用量 <ChevronRight :size="14"/></button></div><ReportCoverage :key="selected.id" :run-id="selected.id" :coverage="selected.validation" :policy="selected.data_policy"
+            <article v-if="selected.report" class="report-card"><div class="report-toolbar"><span><FileText :size="16"/>研究报告 · {{selected.publication?.status==='published'?'已发布':selected.publication?.status==='pending'?'待人工审核':selected.publication?.status==='rejected'?'已驳回':selected.publication?.status==='withdrawn'?'已撤回':selected.report_submitted?'审核记录已清理':'未提交审核'}}</span><button class="text-button" @click="revealDetails($event, '.report-metrics')">核验与用量 <ChevronRight :size="14"/></button></div>
+              <ReportReader ref="draftReader" :html="reportHtml" :claims="selected.validation.claim_links"
+                :sources="selected.sources" @inspect="showReportSource" @claim="showClaim"/>
+              <ReportCoverage :key="selected.id" :run-id="selected.id" :coverage="selected.validation" :policy="selected.data_policy"
                 :can-work="canWrite && !active && !supplementBusy && !selected.publication && !selected.validation.kind && selected.validation.supplement?.merged !== false"
                 @claim="jumpClaim" @source="showReportSource" @supplement="supplement" @documents="openSupplementDocuments" @adjust="adjustScope(false)"/>
               <ReportVerification :checks="selected.validation.checks" :claims="selected.validation.claim_links"
                 @claim="showClaim" @source="showReportSource"/>
-              <ReportReader ref="draftReader" :html="reportHtml" :claims="selected.validation.claim_links"
-                @inspect="inspectCitation" @claim="showClaim"/><div class="report-actions"><button v-if="selected.status==='completed'" class="text-button" @click="saveRunMemory"><Brain :size="15"/>保存到研究记忆</button><button v-if="!selected.report_submitted&&!selected.publication" class="text-button review-submit" :disabled="serviceCapabilities?.read_only||(!!reviewSubmissionReason)" @click="submitPublication">提交人工审核</button><button v-if="selected.publication" class="text-button" @click="safely(()=>openPublication(selected!.publication!.id).then(()=>{view='reports'}))">查看审核记录</button><button class="text-button" @click="downloadRun(selected)"><Download :size="15"/>导出 Markdown</button>
+              <div class="report-actions"><button v-if="selected.status==='completed'" class="text-button" @click="saveRunMemory"><Brain :size="15"/>保存到研究记忆</button><button v-if="!selected.report_submitted&&!selected.publication" class="text-button review-submit" :disabled="serviceCapabilities?.read_only||(!!reviewSubmissionReason)" @click="submitPublication">提交人工审核</button><button v-if="selected.publication" class="text-button" @click="safely(()=>openPublication(selected!.publication!.id).then(()=>{view='reports'}))">查看审核记录</button><button class="text-button" @click="downloadRun(selected)"><Download :size="15"/>导出 Markdown</button>
               <button v-if="selected.validation.claim_links?.length" class="text-button" @click="downloadDecision(selected.id, false)">下载决策摘要</button></div><p v-if="reviewSubmissionReason" class="review-guidance">{{reviewSubmissionReason}}</p><p v-else-if="selected.validation?.quality==='partial'&&!selected.report_submitted&&!selected.publication" class="review-guidance">这是一份部分结果。可以送人工审核，但未回答的问题及删除的结论会保留在正式快照中，管理员批准时须说明发布范围。</p><p v-if="selected.publication?.review_reason" class="review-guidance">{{selected.publication.status==='published'?'批准说明':'驳回原因'}}：{{selected.publication.review_reason}}</p><p v-if="selected.publication?.withdrawal_reason" class="review-guidance">撤回原因：{{selected.publication.withdrawal_reason}}</p><details class="technical-details report-metrics"><summary>核验与用量（引用、来源、调用次数）</summary><div class="metrics-grid"><span>引用检查 {{selected.validation.supported_claims||0}} / {{selected.validation.checked_claims||0}} 条结论</span><span>来源 {{selected.validation.evidence_metrics?.source_count||0}} · 域名 {{selected.validation.evidence_metrics?.unique_web_domains||0}}</span><span>模型调用 {{selected.usage.llm_calls||0}} 次</span><span>搜索 {{selected.usage.search_calls||0}} 次</span></div></details></article>
             <div v-if="!selected.report&&!terminal(selected.status)" class="working-placeholder"><div class="orb"><Search :size="26"/></div><h3>正在沿着证据展开研究</h3><p>检索、分析和核查需要一些时间。你可以离开页面，稍后继续查看。</p></div>
           </div><aside class="evidence-panel"><div class="panel-heading"><BookOpen :size="17"/><strong>研究来源</strong><span v-if="localSourceCount">本地资料 {{localSourceCount}}</span><span>{{selected.sources.length}}</span></div><p v-if="!selected.sources.length" class="muted">报告完成后，引用的资料将展示在这里。</p><button v-for="(item,index) in selected.sources" :key="item.id" class="source-card" @click="showSource(item)"><small>{{index+1}} · {{item.kind==='attachment'?'本轮图片':item.kind==='web'?'网络资料':'本地资料库'}}</small><h4>{{item.title}}</h4><p>{{item.trust_label||item.domain||item.locator||(item.access==='summary'?'仅搜索摘要':'已读取正文')}}</p><span>查看证据片段 <ArrowUpRight :size="12"/></span></button><div class="source-note"><ShieldCheck :size="17"/><p>引用可追溯<br><span>重要结论需要正文与独立来源支持。</span></p></div></aside></div>
@@ -633,13 +663,13 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
               <div class="attachment-previews"><AttachmentImage v-for="item in run.attachments||[]" :key="item.id" :id="item.id" :name="item.name"/></div><div class="conversation-response"><div class="conversation-response-heading"><FileText :size="15"/><strong>研究结果</strong><span>{{stateLabel(run.status)}}</span><span v-if="run.report">{{draftQuality(run)}}</span><button class="text-button" @click="selectRun(run)"><BookOpen :size="14"/>查看来源 {{run.sources.length}}</button><button v-if="run.report" class="text-button" @click="downloadRun(run)"><Download :size="14"/>导出</button></div><div v-if="run.report" class="conversation-markdown markdown" v-html="renderReport(run.report)"></div><p v-else class="muted">这次研究尚未生成可展示的报告。</p></div>
             </article>
           </details>
-          <div class="followup composer" @paste="imagePicker?.paste($event)" @dragover.prevent @drop="imagePicker?.drop($event)"><ImageAttachments ref="imagePicker" v-model="attachmentIds" :disabled="!canWrite||busy||active" @busy="attachmentBusy=$event"/><textarea v-model="topic" aria-label="继续追问" maxlength="4000" :placeholder="active?'研究进行中，完成后可继续追问…':'继续追问，或进一步限定研究范围…'" @keydown.enter.exact.prevent="send"></textarea><ResearchPreflight v-if="canWrite" :key="workspace?.id" :policy="dataPolicy"/><div class="composer-footer"><label class="data-policy">资料范围<select v-model="dataPolicy" aria-label="资料范围"><option value="internal">内部资料（不搜索公开网页）</option><option value="public">公开问题（联网检索）</option></select></label><div class="mode-picker"><select v-model="mode" aria-label="追问模式"><option value="auto">自动判断研究方式</option><option value="deep">深度研究</option><option value="quick">快速问答</option></select></div><span class="composer-hint">{{dataPolicy==='internal'?'结合当前会话 · 重新核查证据':'仅用公开资料 · 不读取私有历史'}}</span><button class="send-button" aria-label="发送追问" :disabled="!canWrite||active||busy||attachmentBusy||(!topic.trim()&&!attachmentIds.length)" @click="send"><ArrowUp :size="20"/></button></div></div>
+          <div class="followup composer" @paste="imagePicker?.paste($event)" @dragover.prevent @drop="imagePicker?.drop($event)"><ImageAttachments ref="imagePicker" v-model="attachmentIds" :disabled="!canWrite||busy||active" @busy="attachmentBusy=$event"/><textarea v-model="topic" aria-label="继续追问" maxlength="4000" :placeholder="active?'研究进行中，完成后可继续追问…':'继续追问，或进一步限定研究范围…'" @keydown.enter.exact="submitOnEnter"></textarea><ResearchPreflight v-if="canWrite" :key="workspace?.id" :policy="dataPolicy"/><div class="composer-footer"><label class="data-policy">资料范围<select v-model="dataPolicy" aria-label="资料范围"><option value="internal">内部资料（不搜索公开网页）</option><option value="public">公开问题（联网检索）</option></select></label><div class="mode-picker"><select v-model="mode" aria-label="追问模式"><option value="auto">自动判断研究方式</option><option value="deep">深度研究</option><option value="quick">快速问答</option></select></div><span class="composer-hint">{{dataPolicy==='internal'?'结合当前会话 · 重新核查证据':'仅用公开资料 · 不读取私有历史'}}</span><button class="send-button" aria-label="发送追问" :disabled="!canWrite||active||busy||attachmentBusy||(!topic.trim()&&!attachmentIds.length)" @click="send"><ArrowUp :size="20"/></button></div></div>
         </template>
       </section>
 
       <section v-if="view==='reports'" class="utility-view report-workflow">
         <h1>正式报告</h1>
-        <p v-if="!selectedPublication" class="intro">在这里查看已发布报告，或处理待审核的研究。正式版本保留提交时的正文和证据。</p>
+        <p v-if="!selectedPublication" class="intro">查看团队已发布的研究，或审核待发布的草稿。每个版本保留提交时的正文与证据，原文变化后可以追溯。</p>
         <div v-if="!selectedPublication" class="report-index">
         <div class="section-heading"><h3>已发布</h3><span>{{publishedReports.length}} 份</span></div>
         <p v-if="!publishedReports.length" class="muted">暂无已发布报告。</p>
@@ -678,7 +708,7 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
           <p v-if="selectedPublication.status==='pending' && reviewBlocked(selectedPublication)" class="inline-warning">资料依据或核验规则已更新，请重新研究并提交审核；当前版本不能直接批准。</p>
           <ReportReader ref="formalReader" :html="renderReport(selectedPublication.report_markdown)"
             :claims="selectedPublication.validation.claim_links"
-            @inspect="event=>inspectCitation(event, selectedPublication!.sources)" @claim="id=>showClaim(id, true)"/>
+            :sources="selectedPublication.sources" @inspect="id=>showReportSource(id, true)" @claim="id=>showClaim(id, true)"/>
           <div class="publication-evidence"><h3>这份报告依据的原文</h3><div v-for="item in selectedPublication.sources" :key="item.id" class="debug-result"><strong>{{item.title}}</strong><small>{{item.locator||item.url||item.id}}<template v-if="item.original_available===false"> · 原文当前不可访问</template><template v-else-if="item.original_available===null"> · 外部网页未持续核验</template></small><p>{{item.text}}</p></div></div>
           <details class="publication-meta technical-details"><summary>版本与审核（作者、审核人、内容指纹）</summary><div>作者 {{selectedPublication.author_subject}} · 提交 {{new Date(selectedPublication.submitted_at).toLocaleString()}}<br>内容 SHA-256：<code>{{selectedPublication.content_sha256}}</code><template v-if="selectedPublication.reviewed_by"><br>审核人 {{selectedPublication.reviewed_by}} · {{new Date(selectedPublication.reviewed_at).toLocaleString()}}</template></div></details>
           <SourceRechecks v-if="selectedPublication.sources.some(item=>item.kind==='web')" :report-id="selectedPublication.id" :can-write="canWrite" :sources="selectedPublication.sources"
@@ -700,7 +730,7 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
 
       <section v-if="view==='documents'" class="utility-view">
         <h1>把资料，变成研究的依据。</h1>
-        <p class="intro">导入你的行业报告和笔记。选择“内部资料”研究时会检索这些资料，并保留原文位置。</p>
+        <p class="intro">上传文件后，系统会解析正文并建立索引。显示「可检索」后，选择内部资料提问，即可从报告引用回到原文。</p>
         <div v-if="documentReturn" class="coverage-actions">
           <p>资料显示「可检索」后，可返回报告补查原来的未答项。</p>
           <button class="text-button" @click="returnToReport">返回待补查报告</button>
@@ -727,7 +757,7 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
         <div v-if="selectedDocument" class="settings-card chunk-view"><h3>{{selectedDocument.name}} 的分块</h3><p class="muted">{{documentChunks.length}} 个已加载片段，保留标题或页码与字符定位。</p><div v-for="(chunk,index) in documentChunks" :key="chunk.id" class="debug-result"><strong>Chunk {{index+1}}</strong><small>{{chunk.locator}}</small><span>{{chunk.text}}</span></div></div>
       </section>
 
-      <section v-if="view==='memories'" class="utility-view"><h1>让下一次研究，更懂你。</h1><p class="intro">用户偏好和个人设定按登录账号私有，会在本人的不同研究会话间共享，同一工作空间的其他成员无法读取或修改；历史研究摘要只在保存它的研究会话内用于找回上下文，不作为新事实的依据。</p><div class="memory-editor"><label for="preference">{{editingMemory?'编辑偏好':'添加一条研究偏好'}}</label><textarea id="preference" v-model="preference" maxlength="1000" placeholder="例如：优先关注中国市场，报告中明确资料年份，使用中文输出。"></textarea><button class="primary" :disabled="serviceCapabilities?.read_only||(!preference.trim())" @click="saveMemory">{{editingMemory?'保存修改':'保存偏好'}}</button><button v-if="editingMemory" class="text-button" @click="editingMemory='';preference=''">取消编辑</button></div><div v-if="!memories.length" class="empty-state"><Brain :size="28"/><p>还没有保存的记忆。</p></div><div v-for="memory in memories" :key="memory.id" class="memory-card"><div class="memory-top"><span class="pill">{{memory.kind==='preference'?'用户偏好':memory.kind==='profile'?'个人设定':'历史研究摘要'}}</span><div><button v-if="memory.kind==='preference'" class="text-button" @click="editingMemory=memory.id;preference=memory.content">编辑</button><button class="icon-button" aria-label="删除记忆" @click="deleteMemory(memory.id)" :disabled="serviceCapabilities?.read_only"><Trash2 :size="16"/></button></div></div><p>{{memory.content}}</p><small>{{new Date(memory.created_at).toLocaleString()}}</small></div></section>
+      <section v-if="view==='memories'" class="utility-view"><h1>研究记忆</h1><p class="intro">用户偏好和个人设定按登录账号私有，会在本人的不同研究会话间共享，同一工作空间的其他成员无法读取或修改；历史研究摘要只在保存它的研究会话内用于找回上下文，不作为新事实的依据。</p><div class="memory-editor"><label for="preference">{{editingMemory?'编辑偏好':'添加一条研究偏好'}}</label><textarea id="preference" v-model="preference" maxlength="1000" placeholder="例如：优先关注中国市场，报告中明确资料年份，使用中文输出。"></textarea><button class="primary" :disabled="serviceCapabilities?.read_only||(!preference.trim())" @click="saveMemory">{{editingMemory?'保存修改':'保存偏好'}}</button><button v-if="editingMemory" class="text-button" @click="editingMemory='';preference=''">取消编辑</button></div><div v-if="!memories.length" class="empty-state"><Brain :size="28"/><p>还没有保存的记忆。</p></div><div v-for="memory in memories" :key="memory.id" class="memory-card"><div class="memory-top"><span class="pill">{{memory.kind==='preference'?'用户偏好':memory.kind==='profile'?'个人设定':'历史研究摘要'}}</span><div><button v-if="memory.kind==='preference'" class="text-button" @click="editingMemory=memory.id;preference=memory.content">编辑</button><button class="icon-button" aria-label="删除记忆" @click="deleteMemory(memory.id)" :disabled="serviceCapabilities?.read_only"><Trash2 :size="16"/></button></div></div><p>{{memory.content}}</p><small>{{new Date(memory.created_at).toLocaleString()}}</small></div></section>
 
       <PlatformAdmin v-if="view==='admin'&&platformOperator"/>
       <section v-if="view==='settings'" class="utility-view"><UsageBudget v-if="authenticated" :key="workspace?.id"/><h1>你的研究工作空间。</h1><p class="intro">API 密钥在本地 .env 文件配置，网页不会接收或显示模型密钥。</p>

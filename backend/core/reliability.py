@@ -9,20 +9,10 @@ import time
 from contextvars import ContextVar
 from dataclasses import dataclass
 
+from .consistency import uid
+from .errors import ServiceError, phase
+from .governance import require_active_subject
 
-class ServiceError(Exception):
-    def __init__(self, message, *, code="service_unavailable", retryable=True,
-                 action="稍后重试或联系管理员", stage="", result_unknown=False):
-        super().__init__(message)
-        self.code, self.retryable, self.action = code, retryable, action
-        self.stage, self.result_unknown = stage, result_unknown
-
-    def detail(self):
-        return dict(code=self.code, retryable=self.retryable, action=self.action,
-                    stage=self.stage or phase.get(), result_unknown=self.result_unknown)
-
-
-phase = ContextVar("research_phase", default="")
 execution = ContextVar("research_execution", default=None)
 
 RUN_COLUMNS = {
@@ -60,7 +50,6 @@ class Execution:
             raise ServiceError("任务累计时限已耗尽，请缩小问题重新提交", code="budget_exhausted", retryable=False)
         # Offline evaluations have no memberships; deployed jobs must retain write permission.
         if not self.settings.demo_mode:
-            from .governance import require_active_subject
             await require_active_subject(self.db, row["created_by"])
             member = await self.db.membership(row["user_id"], row["created_by"])
             if not member or member["role"] not in {"admin", "researcher"}:
@@ -68,7 +57,6 @@ class Execution:
         return row
 
     async def reserve(self, tokens):
-        from .db import uid
         async with self.db.guard("execution:" + self.run_id):
             await self.check()
             changed = await self.db.execute("""UPDATE runs SET call_attempts=call_attempts+1,
