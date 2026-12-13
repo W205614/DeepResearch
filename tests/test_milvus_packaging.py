@@ -192,15 +192,26 @@ def test_hosted_milvus_native_job_handoff(tmp_path, monkeypatch, mode):
         assert not any(cmd[0] == 'docker' for cmd in calls)
 
 
-def test_ci_shares_only_the_native_build_within_one_attempt():
+def test_ci_and_security_share_verified_native_builds():
     import yaml
 
     jobs = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_bytes())['jobs']
+    action = './.github/actions/milvus-native'
     producer = jobs['milvus-native']['steps']
-    assert any('--native-only' in step.get('run', '') for step in producer)
-    pack = next(step['run'] for step in producer if step.get('id') == 'pack')
-    assert 'milvus-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT' in pack
-    assert legacy.NATIVE_IMAGE in pack and 'sha256sum' in pack
+    assert next(s['uses'] for s in producer if s.get('id') == 'pack') == action
+    security = yaml.safe_load((ROOT / '.github/workflows/security.yml').read_bytes())['jobs']
+    group = jobs['milvus-native']['concurrency']
+    lock = security['application-image-scan']['concurrency']
+    assert group == 'milvus-native-${{ github.event_name }}-${{ github.ref }}-${{ github.sha }}'
+    assert "matrix.name == 'milvus'" in lock
+    assert "format('milvus-native-{0}-{1}-{2}', github.event_name, github.ref, github.sha)" in lock
+    scan = security['application-image-scan']['steps']
+    assert next(s['uses'] for s in scan if s.get('id') == 'native') == action
+    assert any('--native-archive-sha256 "${{ steps.native.outputs.sha256 }}"' in s.get('run', '') for s in scan)
+    steps = yaml.safe_load((ROOT / action / 'action.yml').read_bytes())['runs']['steps']
+    build = next(step for step in steps if '--native-only' in step.get('run', ''))
+    assert build['if'] == "steps.restore.outputs.cache-matched-key == ''"
+    assert legacy.NATIVE_IMAGE in build['run']
     for job in ('real-components', 'enterprise-compose-smoke'):
         assert jobs[job]['needs'] == 'milvus-native'
         steps = jobs[job]['steps']
@@ -209,3 +220,43 @@ def test_ci_shares_only_the_native_build_within_one_attempt():
                            'key': '${{ needs.milvus-native.outputs.cache_key }}', 'fail-on-cache-miss': True}
         assert any('--native-archive-sha256 "${{ needs.milvus-native.outputs.sha256 }}"' in s.get('run', '')
                    for s in steps)
+
+
+def test_native_cache_rejects_wrong_inputs_or_changed_archive(tmp_path):
+    import os
+    import shutil
+    import subprocess
+
+    import yaml
+
+    action = yaml.safe_load((ROOT / '.github/actions/milvus-native/action.yml').read_bytes())
+    commands = {s['id']: s['run'] for s in action['runs']['steps'] if 'id' in s and 'run' in s}
+    bash = Path(shutil.which('git')).parents[1] / 'bin/bash.exe' if os.name == 'nt' else 'bash'
+    output = tmp_path / 'outputs'
+    env = dict(os.environ, GITHUB_OUTPUT=str(output))
+
+    def run(step, **variables):
+        output.write_bytes(b'')
+        return subprocess.run([bash, '-eo', 'pipefail', '-c', commands[step]], cwd=tmp_path,
+                              env={**env, **variables}).returncode
+
+    subprocess.run(['git', 'init', '-q'], cwd=tmp_path, check=True)
+    recipe = tmp_path / legacy.NATIVE_RECIPE.relative_to(ROOT)
+    recipe.parent.mkdir(parents=True)
+    archive = tmp_path / '.cache/eval/milvus-native.tar'
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b'original')
+
+    def prefix(content):
+        recipe.write_bytes(content)
+        subprocess.run(['git', 'add', str(recipe)], cwd=tmp_path, check=True)
+        assert run('inputs') == 0
+        return dict(line.split('=', 1) for line in output.read_text().splitlines())['prefix']
+
+    first = prefix(b'first')
+    assert run('verify', PREFIX=first, MATCH='', PREVIOUS='') == 0
+    key = dict(line.split('=', 1) for line in output.read_text().splitlines())['cache_key']
+    assert run('verify', PREFIX=first, MATCH=key, PREVIOUS='') == 0
+    assert run('verify', PREFIX=prefix(b'changed'), MATCH=key, PREVIOUS='') != 0
+    archive.write_bytes(b'changed')
+    assert run('verify', PREFIX=first, MATCH=key, PREVIOUS='') != 0

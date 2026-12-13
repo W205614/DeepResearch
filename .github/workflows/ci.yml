@@ -13,9 +13,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Keep third-party binaries out of public workflow artifacts. Each run passes
-  # only the scratch image to its consumers, bound to the producer's SHA-256.
+  # Keep third-party binaries in branch-scoped caches, outside public workflow artifacts.
   milvus-native:
+    # Security uses the same lock so a cold run compiles the libraries only once.
+    concurrency: milvus-native-${{ github.event_name }}-${{ github.ref }}-${{ github.sha }}
     runs-on: ubuntu-24.04
     permissions: { contents: read }
     outputs:
@@ -24,17 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - name: Build the pinned GCC and Milvus C++ libraries once for both integration jobs
-        run: python scripts/build_milvus_legacy.py --native-only
       - id: pack
-        run: |
-          docker image save -o .cache/eval/milvus-native.tar deepresearch-milvus-native:20261205
-          echo "sha256=$(sha256sum .cache/eval/milvus-native.tar | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
-          echo "cache_key=milvus-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/save@v5
-        with:
-          key: ${{ steps.pack.outputs.cache_key }}
-          path: .cache/eval/milvus-native.tar
+        uses: ./.github/actions/milvus-native
   real-components:
     needs: milvus-native
     runs-on: ubuntu-latest

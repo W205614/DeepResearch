@@ -170,9 +170,9 @@
         "deployment/vendors/grafana-20261110/busybox/wget-http-request-boundary.patch": "2c0e1249492901997598679ad17f381b7ca8fb1c13c0ae3872abb9da6b6c2602",
         "deployment/vendors/grafana-20261110/busybox/write_metadata.py": "1c0bf813198bf3acfaf9aff0259cacc6377c7d6863f51d38a130bc3e52966448",
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
-        ".github/workflows/ci.yml": "912f868381a008e8be363881d8db9bcf7c7d1ee5da27c97b57b69d1d56336020",
+        ".github/workflows/ci.yml": "efe0111a79d0bbf22a518469a2cd04ca716dd28fdd9da96e31688c0c99f19f94",
         ".github/workflows/rag-quality.yml": "496970161c53fdbac3bf2f0c44f8992862a3f6a29a4e51e79802d96d78d6b090",
-        ".github/workflows/security.yml": "d22b08b7b888534622c68ee87c39e093d3abfb6cd3327b7144fc1194f0cfd5e8",
+        ".github/workflows/security.yml": "dbff9475e9ac451c444631d23e6dc35fb74826b4714e9a7dae73df9b6fea42b9",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
         "deployment/compose/compose.cloud.yaml": "0f663a370db403e9262320dc0e63482036657d91b34e77cc6a2f51f64b6b3543",
         "deployment/compose/compose.verify.yaml": "7294a5f8a4c2cc97976ce3cfad79905a469dcce64483119b70e1025c4b6206aa",
@@ -468,7 +468,8 @@
         "frontend/vite.config.ts": "59401cd82a12f249bcc1d93a6ca2650391c51eb88b81fa0c0d6da675747bb257",
         "backend/research/evidence_policy.py": "f5e53c73c17744986fe89fe28df8a6162f0885e3b80482af9f105cdbed0e3e62",
         "backend/core/provider_keys.py": "68fae2ecf1e4e65fbd4ba345dd2f9965b9dfa8b2a5097497e3a756d8e19989ac",
-        "deployment/security/codeql-reviewed-findings-20261205-collector-crypto.json": "14d44b22f1be10e6d52369aea6779f868c391954f244baa01d360b9ee5a9656c"
+        "deployment/security/codeql-reviewed-findings-20261205-collector-crypto.json": "14d44b22f1be10e6d52369aea6779f868c391954f244baa01d360b9ee5a9656c",
+        ".github/actions/milvus-native/action.yml": "5dd67446c2cfe426f332356e340713d17bfb1939dedd78b13ecfe2ddaa625814"
       }
     }
   ],
@@ -1070,5 +1071,19 @@
       }
     },
     "review": "Rechecked the authorization transport: current bearer credentials still come from the explicit header, and the workspace selector is tab-local. No cookie authentication added. Rebuilt the nginx image and listed its web root. It contains only the Vite distribution and nginx error page, no SQLite evidence or deployment files. Buttons use DOM text nodes after sanitization. Verified sanitizer, workspace switching, delayed submissions, and two separate citations in Chromium. The reviewed archive has no mtimelink element. The CI preview and native source corrections do not add a public web path. No change to the four accepted identities. Initial Keycloak migration receives a longer startup period with the same health command and dependency condition. The frontend runner matches the existing Ubuntu 24.04 browser environment; the browser assertion waits for the diagnostic response without changing the application or its deployment paths."
+  },
+  "milvus_native_cache_20261213": {
+    "base": "c0d6da3",
+    "changes": {
+      ".github/workflows/ci.yml": {
+        "before": "912f868381a008e8be363881d8db9bcf7c7d1ee5da27c97b57b69d1d56336020",
+        "after": "efe0111a79d0bbf22a518469a2cd04ca716dd28fdd9da96e31688c0c99f19f94"
+      },
+      ".github/workflows/security.yml": {
+        "before": "d22b08b7b888534622c68ee87c39e093d3abfb6cd3327b7144fc1194f0cfd5e8",
+        "after": "dbff9475e9ac451c444631d23e6dc35fb74826b4714e9a7dae73df9b6fea42b9"
+      }
+    },
+    "scope": "CI and Security now share an input-scoped Milvus scratch image. The action handles no web files. The existing archive digest check still precedes Docker load, and the current security scans and integration tests remain mandatory. No change to the Nginx build, web root, or reviewed finding identities."
   }
 }
