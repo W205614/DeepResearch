@@ -1,11 +1,12 @@
 # 本机 Keycloak 登录与注册
 
-打开 `http://localhost:8080`：已有账号选择“登录并开始研究”；新用户选择“创建本地账号”。页面会跳转到本机 Keycloak，注册完成后自动回到工作台。
+打开 `http://localhost:8080`，已有账号选择「登录并开始研究」，新用户选择「创建账号」。页面会跳转到本机 Keycloak，注册完成后自动回到工作台。首次访问时，如果账号尚未加入任何工作空间，系统会自动创建一个空间并授予管理员角色。
 
 工作台右上角的“退出”会清除当前浏览器会话和 Keycloak 会话，再回到登录页；此时可使用另一账号登录或注册新账号。
 
 Keycloak 管理台位于 `http://localhost:8180/admin`。管理员可管理用户、禁用账号或重置密码；普通用户不需要进入管理台。
-默认与企业版 Compose 都使用 `keycloak-data` Docker 卷保存注册用户和管理台改动。首次切换到这个版本前，如你正在运行旧版、且需要保留旧容器里临时创建的本地账号，请先在 Keycloak 管理台导出 realm，或重新注册测试账号；不要执行 `docker compose down -v`，它会清空所有命名卷。
+
+默认 Compose 中，Keycloak 将账号和 realm 配置写入独立的 `keycloak-postgres` 服务，数据库卷为 `keycloak-postgres-data`。单独保留身份服务的 `keycloak-data` 卷无法恢复账号。工作空间成员关系和业务角色保存在应用数据库中。升级前按[备份与恢复说明](deployment-security-operations.md#现有数据升级)核对两套数据库、数据卷和配置，保留现有数据卷。
 
 前端在当前标签页的 `sessionStorage` 保存 Access Token、ID Token 和 Refresh Token，并通过 `Authorization: Bearer <token>` 调用 API。Token issuer 为 `http://localhost:8180/realms/deepresearch`，后端通过 Docker 内部的 `keycloak:8080` 读取 JWKS。
 

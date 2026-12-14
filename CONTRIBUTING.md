@@ -4,7 +4,7 @@
 
 ## 开发环境
 
-Python 使用 3.11–3.13 和 `uv`，Java 使用 JDK 21 与 Maven，前端使用与 [CI](.github/workflows/ci.yml) 一致的 Node.js 22。运行集成测试需要 Docker Linux 容器环境；测试使用独立项目和 Testcontainers 依赖。
+Python 使用 3.11.5 至 3.13 和 `uv`，Java 使用 JDK 21 与 Maven，前端使用与 [CI](.github/workflows/ci.yml) 一致的 Node.js 22。运行集成测试需要 Docker Linux 容器环境。测试使用独立项目和 Testcontainers 依赖。
 
 ```powershell
 uv sync --all-groups --frozen
@@ -19,14 +19,14 @@ cd DeepResearch-dev
 python scripts/local.py init
 # 填写该独立目录的私密 .env，再按机器实际选择端口覆盖。
 python scripts/local.py check --project-name deepresearch-dev --compose-file deployment/compose/compose.development.yaml
-python scripts/local.py start --project-name deepresearch-dev --compose-file deployment/compose/compose.development.yaml
+uv run --frozen --no-dev python scripts/local.py start --project-name deepresearch-dev --compose-file deployment/compose/compose.development.yaml
 # 暂停时保留相同参数与数据。
 python scripts/local.py stop --project-name deepresearch-dev --compose-file deployment/compose/compose.development.yaml
 ```
 
 覆盖文件只把 Python `backend/` 只读挂入 Agent／Worker，并让 Agent 使用 `--reload`；Java 和 Web 仍按正常 Docker 配方构建。新项目名不能避免宿主端口冲突，端口覆盖需显式追加，启动与停止保持同一顺序。
 
-需要观测组件时，启动和停止都追加 `--observability`。当前工程入口会先准备 MinIO，观测栈再调用固定 Grafana 源码 builder，得到本地 `deepresearch-grafana-source:20261112`；`--no-build` 仍要校验已有镜像和构建收据，不能用下载旧输入代替更新成功。新 Grafana 没有作为公开第三方 Packages 分发，具体依赖与命令见[源码启动](docs/source-release.md#运行依赖如何获取)。
+需要观测组件时，启动和停止都追加 `--observability`。源码启动器准备 MinIO 和 Milvus，观测栈还会构建本地镜像 `deepresearch-grafana-source:20261211`。使用 `--no-build` 仍要校验已有镜像和构建收据。Grafana 没有作为公开第三方 Packages 分发，具体依赖与命令见[源码启动](docs/source-release.md#运行依赖如何获取)。
 
 前端联调时先启动独立开发栈，再执行 `npm run dev --prefix frontend`，使用 `http://localhost:5173` 登录。Vite 默认通过 `http://127.0.0.1:8080` 访问 Java 业务入口。网关使用其他端口时，在运行前将环境变量 `DEEPRESEARCH_DEV_PROXY_TARGET` 设为网关的 HTTP(S) 源地址。直接连接 Python 会缺少研究预检、成员管理和审核接口。不要将开发进程指向日常数据库。
 
