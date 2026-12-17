@@ -14,6 +14,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import check_backend_busybox_20261113 as busybox  # noqa: E402
+from scripts import check_backend_runtime_20261121 as backend  # noqa: E402
 from scripts import build_minio_otel_20261115 as go_recipe  # noqa: E402
 from scripts import check_minio_otel_20261115 as minio  # noqa: E402
 from scripts import go_lock_upgrade_20261122 as go_locks  # noqa: E402
@@ -110,10 +111,10 @@ def build_go_programs(args):
 
 def receipt(output):
     go_locks.verify_locks(ROOT)
-    busybox_profile = (ROOT / busybox.PROFILE).read_bytes()
-    busybox.require(busybox.sha(busybox_profile) == busybox.RETAINED_PROFILE_SHA256,
-                    'Original reviewed BusyBox proof differs')
-    fixed_shell = json.loads(busybox_profile)['payload']['/bin/busybox']['sha256']
+    busybox_profile = backend.BUSYBOX_R34.read_bytes()
+    busybox.require(busybox.sha(busybox_profile) == backend.BUSYBOX_R34_SHA256,
+                    'Reviewed BusyBox r34 proof differs')
+    fixed_shell = json.loads(busybox_profile)['busybox']['sha256']
     expected = {**GO_PAYLOAD_SHA256,
                 'usr/bin/curl': CURL_SHA256,
                 'bin/busybox': fixed_shell, 'usr/bin/docker-entrypoint.sh': ENTRYPOINT_SHA256,

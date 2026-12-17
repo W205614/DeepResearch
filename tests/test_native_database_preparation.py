@@ -18,7 +18,7 @@ def controlled_import(tmp_path, monkeypatch):
     built = datetime(2026, 10, 26, 6, 38, 44, tzinfo=timezone.utc)
     spec = {
         "url": "https://example.invalid/fixed.tar.zst?checksum=sha256%3A" + archive_sha,
-        "archive_sha256": archive_sha, "schema": "v6.1.10",
+        "archive_sha256": archive_sha, "schema": "v6.1.10", "client_schema": "v6.1.10",
         "built": "2026-10-26T06:38:44Z", "max_snapshot_age_days": 7,
         "db_sha256": "1" * 64, "db_bytes": 3344613376,
     }
@@ -297,9 +297,11 @@ def test_fresh_publisher_snapshot_flows_through_verified_import_without_mutating
         controlled_import, monkeypatch):
     prepare, state, evidence, _, _, spec = controlled_import
     spec["distribution_url"] = "https://grype.anchore.io/databases/v6/latest.json"
+    spec["schema"] = "v6.1.11"
+    state["status_updates"]["schemaVersion"] = spec["schema"]
     original_fetch = gate.urlopen
-    published = {"status": "active", "schemaVersion": "v6.1.10", "built": "2026-11-04T06:20:59Z",
-                 "path": "vulnerability-db_v6.1.10_2026-11-04T00:19:46Z_1793773259.tar.zst",
+    published = {"status": "active", "schemaVersion": "v6.1.11", "built": "2026-11-04T06:20:59Z",
+                 "path": "vulnerability-db_v6.1.11_2026-11-04T00:19:46Z_1793773259.tar.zst",
                  "checksum": "sha256:" + spec["archive_sha256"]}
 
     class Response(io.BytesIO):

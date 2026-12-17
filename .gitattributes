@@ -136,6 +136,9 @@ deployment/vendors/loki/prometheus-query-range-infos.patch text eol=lf whitespac
 deployment/vendors/prometheus/** text eol=lf
 deployment/vendors/runtime-data/** text eol=lf
 deployment/vendors/backend-busybox-r32/** text eol=lf
+deployment/vendors/backend-busybox-r34/** text eol=lf
+deployment/vendors/backend-busybox-r34/*.patch -text -whitespace
+deployment/security/backend-busybox-r34.json text eol=lf
 deployment/security/backend-busybox-r32.json text eol=lf
 
 # Keep the exact bytes used for the native package and maintenance subject reviews.

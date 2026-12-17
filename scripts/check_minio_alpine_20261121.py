@@ -18,13 +18,13 @@ from scripts.check_native_jvm import validate_source  # noqa: E402
 
 APK_PACKAGES = {
     'alpine-baselayout': '3.7.2-r1', 'alpine-baselayout-data': '3.7.2-r1', 'alpine-keys': '2.6-r0',
-    'alpine-release': '3.24.3-r0', 'busybox': '1.37.0-r32', 'busybox-binsh': '1.37.0-r32',
+    'alpine-release': '3.24.3-r0', 'busybox': '1.37.0-r34', 'busybox-binsh': '1.37.0-r34',
     'ca-certificates-bundle': '20261020-r0', 'libcap-ng': '0.8.5-r2', 'libeconf': '0.8.3-r0',
     'musl': '1.2.6-r3', 'musl-utils': '1.2.6-r3', 'scanelf': '1.3.9-r1', 'setpriv': '2.42.3-r1',
     'tzdata': '2026f-r0',
 }
 TRIVY_INVENTORY = {
-    'os:alpine': 'ab6682fa738b117dadfe45faa270410f977e04a09d5b24a527e5a68b79ece884',
+    'os:alpine': 'b93f3e029e145f74bd4ccfa858d8c7d5613c5a7708d14b1cd516d31543356ba9',
     'usr/bin/mcli': '5fa01988ea046ec257c087242b07de7c36a765e47b421fd1fa9d7b7c792a2bff',
     'usr/bin/silo': '7fabb18fd95bf58625ceaff0d794629a87f217d048e46325924530d3bcf38cf2',
 }

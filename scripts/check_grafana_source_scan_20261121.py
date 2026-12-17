@@ -98,9 +98,9 @@ def collect(scan, receipt, original, candidate, *, raw_sha256, original_sha256,
                     'The reviewed FastAPI lock or preceding UV inventory differs')
     inventories['uv.lock'] = '67e4c98c77914f59ecbb587abef0940698a82524911ccade81f90727a43bba91'
     frontend_lock = 'frontend/package-lock.json'
-    current.require(current.digest(root / frontend_lock) == '415b4690683b59965596a9aa8ab51a01866d409fca331134977db482fc98d922',
+    current.require(current.digest(root / frontend_lock) == '3f44998276ef30b27668c8e494f2b5fb5a37248ed0e4f6aa00412bae2bc3ece7',
                     'The reviewed frontend dependency lock changed')
-    inventories[frontend_lock] = '60dde32a99909efb3c5b2c833663a1b6ff4e64c44f8294e64dc46e514f6e4adc'
+    inventories[frontend_lock] = 'f0086a2d220084c89590226a620599786ea4df85d6830d1c48802cf296bf1bf3'
     updated_go_locks = {
         'deployment/vendors/loki/push/go.mod': (
             '41feb688a493af8954223ba2642c072c93373d532df2f07b38f36c01c870579b',

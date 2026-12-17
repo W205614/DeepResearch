@@ -29,7 +29,7 @@ PACKAGES = {
 }
 LEGACY_APT = 'make libsasl2-dev=2.1.27+dfsg2-3ubuntu1.2 libzstd-dev'
 LEGACY_PERL = 'perl-base=5.34.0-3ubuntu1.10'
-JAMMY_PERL = 'perl-base=5.34.0-3ubuntu1.11'
+JAMMY_PERL = 'perl-base=5.34.0-3ubuntu1.12'
 JAMMY_GLIBC_VERSION = '2.35-0ubuntu3.18'
 JAMMY_GLIBC_PACKAGES = {
     'libc-bin': '85373cd2c5a73ff603b115cf35b4f48bcffe61077dae062934bc846b4663959b',
