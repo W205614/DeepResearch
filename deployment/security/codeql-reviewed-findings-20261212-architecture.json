@@ -87,7 +87,7 @@
         "deployment/security/agent-native-fixed-code-supplement-20261107.json": "f0960cbc117072656b5038706634e11f79281fe876f84642fa234953f25338df",
         "scripts/check_agent_native_packages.py": "f58993e9d958b39e8dad90883cd1af2ece225fcc2ee6f0f5d60ed8df92a04ac7",
         "compose.yaml": "cc053f1b8419410025a86e3fa2f4fe0f854d2f8536125400f64f0ad063203e36",
-        "frontend/Dockerfile": "1f6dc6c98645770f6cbb47e845e8cad097caeac7fae65125fda1511e5f0b334c",
+        "frontend/Dockerfile": "02665d7365c6a6985b59d9b1f406d40bf58168aaacbbc24fa9c33f5a216db9bd",
         "frontend/nginx.conf": "9dfa67b7fe4d3159b2dabf772c51a82e625b3757de35ca37bd36db297c15ccb2",
         "Dockerfile": "b16d97b72733ba471ed4a3c340c623d9fe61f648b70b85e0bdd99427ccc25a20",
         "deployment/security/codeql-continuation-review-20261111.json": "ab47a6c04b523a9f45396a04cc0199ddb83f21b07ad5677030ce1e4441488e4f",
@@ -1135,5 +1135,15 @@
       }
     },
     "scope": "The backend BusyBox recipe and its Git attributes move to Alpine r34. The source scan pins the Vite 8.2.6 lock and full npm inventory. No change to the frontend build context or files served, the offline SQLite note or the Java handlers. The four exact identities and their original evidence remain in scope. Fresh CI is required."
+  },
+  "frontend_runtime_20261217": {
+    "base": "5515569d8b35689e047380326ae99a05f0faf7bb",
+    "changes": {
+      "frontend/Dockerfile": {
+        "before": "1f6dc6c98645770f6cbb47e845e8cad097caeac7fae65125fda1511e5f0b334c",
+        "after": "02665d7365c6a6985b59d9b1f406d40bf58168aaacbbc24fa9c33f5a216db9bd"
+      }
+    },
+    "scope": "The Nginx runtime updates only the exact Alpine BusyBox and busybox-binsh pins to r34. Both install on the existing Nginx digest. All COPY directives, frontend build inputs, served content boundaries, offline notes and Java request handling remain unchanged. Existing identities and checks still apply."
   }
 }
