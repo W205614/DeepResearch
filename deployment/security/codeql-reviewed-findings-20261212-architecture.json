@@ -469,7 +469,7 @@
         "backend/research/evidence_policy.py": "f5e53c73c17744986fe89fe28df8a6162f0885e3b80482af9f105cdbed0e3e62",
         "backend/core/provider_keys.py": "68fae2ecf1e4e65fbd4ba345dd2f9965b9dfa8b2a5097497e3a756d8e19989ac",
         "deployment/security/codeql-reviewed-findings-20261205-collector-crypto.json": "14d44b22f1be10e6d52369aea6779f868c391954f244baa01d360b9ee5a9656c",
-        ".github/actions/milvus-native/action.yml": "5dd67446c2cfe426f332356e340713d17bfb1939dedd78b13ecfe2ddaa625814"
+        ".github/actions/milvus-native/action.yml": "1aa04ff3a0a4ee1281338b225408b3a1e8a3d67c8cb200414cb5b823a27a3947"
       }
     }
   ],
@@ -1155,5 +1155,18 @@
       }
     },
     "scope": "Only the native consumer digest changes. It records and checks the pinned Grype import client independently of the published database schema. No change to finding classification, the SQLite evidence file, browser build boundaries or Java behavior."
+  },
+  "milvus_legacy_pin_20261217": {
+    "source_run": 49203778507,
+    "previous_fingerprint": "937fe8e646db9da7f7b52c0d6c14f0076c4f2b5f65cda2c995e5ccce5ad7cdc5",
+    "current_fingerprint": "106becff44951b80122e15d40b9be2abd138d0092908361a06271271cc66fdd2",
+    "archive_sha256": "80f9f98ea918f704ed817a972334efaee9834b0c87c74142fc90ebdc4c4e94d8",
+    "changes": {
+      ".github/actions/milvus-native/action.yml": {
+        "before": "5dd67446c2cfe426f332356e340713d17bfb1939dedd78b13ecfe2ddaa625814",
+        "after": "1aa04ff3a0a4ee1281338b225408b3a1e8a3d67c8cb200414cb5b823a27a3947"
+      }
+    },
+    "scope": "The only changed fingerprint input is the Jammy Perl version in the legacy runtime recipe. The native Dockerfile never copies that recipe. The exact main archive must match both key and content digest. The new fingerprint and all downstream checks remain in force. No web, Java or reference document input changed."
   }
 }

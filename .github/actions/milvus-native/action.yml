@@ -20,6 +20,10 @@ runs:
         # Migrate the successful pre-cache build at 6f09a95 only for its exact inputs.
         if [[ "$fingerprint" == 937fe8e646db9da7f7b52c0d6c14f0076c4f2b5f65cda2c995e5ccce5ad7cdc5 ]]; then
           echo "previous=milvus-native-48986898531-1" >> "$GITHUB_OUTPUT"
+        # Only the legacy Jammy stage changed its Perl pin. The native C++ inputs
+        # are identical to the verified main archive from CI run 49203778507.
+        elif [[ "$fingerprint" == 106becff44951b80122e15d40b9be2abd138d0092908361a06271271cc66fdd2 ]]; then
+          echo "previous=milvus-native-v1-linux-amd64-937fe8e646db9da7f7b52c0d6c14f0076c4f2b5f65cda2c995e5ccce5ad7cdc5-80f9f98ea918f704ed817a972334efaee9834b0c87c74142fc90ebdc4c4e94d8" >> "$GITHUB_OUTPUT"
         fi
     - id: restore
       uses: actions/cache/restore@v5
@@ -46,7 +50,11 @@ runs:
         [[ -f "$archive" && ! -L "$archive" ]]
         digest=$(sha256sum "$archive" | cut -d ' ' -f1)
         if [[ -n "$MATCH" && "$MATCH" == "$PREVIOUS" ]]; then
-          [[ "$digest" == f66645ddc49159e2697f9fded8ed69a490636c6190525bda04c69c83c0c92aaf ]]
+          if [[ "$PREVIOUS" == milvus-native-48986898531-1 ]]; then
+            [[ "$digest" == f66645ddc49159e2697f9fded8ed69a490636c6190525bda04c69c83c0c92aaf ]]
+          else
+            [[ "$PREVIOUS" == "milvus-native-v1-linux-amd64-937fe8e646db9da7f7b52c0d6c14f0076c4f2b5f65cda2c995e5ccce5ad7cdc5-$digest" ]]
+          fi
         elif [[ -n "$MATCH" ]]; then
           [[ "$MATCH" == "$PREFIX$digest" ]]
         fi
