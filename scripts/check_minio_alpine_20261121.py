@@ -26,7 +26,7 @@ APK_PACKAGES = {
 TRIVY_INVENTORY = {
     'os:alpine': 'b93f3e029e145f74bd4ccfa858d8c7d5613c5a7708d14b1cd516d31543356ba9',
     'usr/bin/mcli': '5fa01988ea046ec257c087242b07de7c36a765e47b421fd1fa9d7b7c792a2bff',
-    'usr/bin/silo': '7fabb18fd95bf58625ceaff0d794629a87f217d048e46325924530d3bcf38cf2',
+    'usr/bin/silo': '8e3d350b9b87fc7fc231d682a5f6183ed443296101bfc3d6d3df630bf9d6d809',
 }
 
 
