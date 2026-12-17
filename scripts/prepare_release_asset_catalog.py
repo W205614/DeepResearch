@@ -15,7 +15,7 @@ from scripts import fetch_grafana_candidate as candidate  # noqa: E402
 from scripts import fetch_grafana_fixed_20261107 as fixed  # noqa: E402
 from scripts import grafana_image_disposition, image_disposition  # noqa: E402
 
-REPOSITORY = 'W205614/DeepResearch'
+REPOSITORY = 'WangJinyangX/DeepResearch'
 LEGACY_COMMITS = {
     'artifact-minio-fixed-20261026': '6bec3f00d883f0de0aac89b29d3a30cd7325fdf3',
     'artifact-grafana-reviewed-20261026': '6bec3f00d883f0de0aac89b29d3a30cd7325fdf3',

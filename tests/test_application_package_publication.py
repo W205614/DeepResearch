@@ -99,9 +99,9 @@ def manifest():
                 "parts": [{"name": name + ".part000", "sha256": "b" * 64, "bytes": 1024}]}
 
     return {"schema": "deepresearch-application-packages-v1", "source_sha": "c" * 40,
-            "repository": "W205614/DeepResearch", "artifact_release": "artifact-applications-v0.1.1-r1",
+            "repository": "WangJinyangX/DeepResearch", "artifact_release": "artifact-applications-v0.1.1-r1",
             "version": "v0.1.1", "verification": {"licenses": True, "security": True, "runtime": True},
-            "images": [{"service": service, "repository": "ghcr.io/w205614/deepresearch-" + service,
+            "images": [{"service": service, "repository": "ghcr.io/wangjinyangx/deepresearch-" + service,
                         "image_id": "sha256:" + "d" * 64, "platform": "linux/amd64",
                         "archive_tag": "dr-package-candidate-" + service + ":v0.1.1", **archive(service)}
                        for service in ["agent", "backend", "web"]], "sources": archive("sources")}

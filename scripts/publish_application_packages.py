@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.check_image_secrets import assess  # noqa: E402
 from scripts import check_agent_full_scope  # noqa: E402
 
-REPOSITORY = "W205614/DeepResearch"
+REPOSITORY = "WangJinyangX/DeepResearch"
 SERVICES = {"agent", "backend", "web"}
 MANIFEST_ACCEPT = ", ".join([
     "application/vnd.docker.distribution.manifest.v2+json",
@@ -238,7 +238,7 @@ def validate_manifest(data: dict, source_sha: str, release_tag: str) -> None:
         if ('security_review_profile' in image and (service != 'agent'
                 or image['security_review_profile'] not in check_agent_full_scope.PROFILE_NAMES)):
             raise ValueError('Only the exact Agent technical review can replace the raw-zero default')
-        if image.get("repository") != "ghcr.io/w205614/deepresearch-" + service:
+        if image.get("repository") != "ghcr.io/wangjinyangx/deepresearch-" + service:
             raise ValueError("Unexpected package namespace")
         if not re.fullmatch(r"sha256:[a-f0-9]{64}", image.get("image_id", "")):
             raise ValueError("Invalid accepted image identity")

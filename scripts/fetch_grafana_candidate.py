@@ -20,7 +20,7 @@ from urllib.request import Request, build_opener
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import check_grafana_candidate_exact28 as exact  # noqa: E402
-from scripts.fetch_approved_image import NoRedirect, open_asset_response  # noqa: E402
+from scripts.fetch_approved_image import LIVE_REPOSITORY, NoRedirect, open_asset_response  # noqa: E402
 from scripts.oci_artifact import canonical_path, verify_oci_archive  # noqa: E402
 
 TRANSPORT_PATH = Path('deployment/security/grafana-candidate-transport.json')
@@ -140,7 +140,7 @@ def load_transport(root, binding, *, profile=None):
 
 def verify_publication(transport, binding, *, profile=None):
     parts = validate_transport(transport, binding, **({} if profile is None else {'profile': profile}))
-    url = f"https://api.github.com/repos/{REPOSITORY}/releases/{transport['release_id']}"
+    url = f"https://api.github.com/repos/{LIVE_REPOSITORY}/releases/{transport['release_id']}"
     headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
                'User-Agent': 'DeepResearch-exact28-artifact-loader'}
     if token := os.environ.get('GITHUB_TOKEN', ''):
@@ -170,7 +170,7 @@ def verify_publication(transport, binding, *, profile=None):
         require(type(asset.get('id')) is int and asset.get('name') == part['asset_name']
                 and type(asset.get('size')) is int and asset['size'] == part['bytes']
                 and asset.get('digest') == part['remote_digest'] and asset.get('state') == 'uploaded'
-                and asset.get('url') == part['api_url'],
+                and asset.get('url') == f"https://api.github.com/repos/{LIVE_REPOSITORY}/releases/assets/{part['asset_id']}",
                 'Live candidate asset metadata differs from the published inventory')
     return {'release_id': release['id'], 'release_tag': release['tag_name'],
             'published_at': release['published_at'], 'published_verified_live': True,

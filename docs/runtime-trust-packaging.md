@@ -14,4 +14,4 @@ etcd构建固定Go 1.27.3与etcd 3.5.34的三个静态目标，使用固定摘�
 
 单元测试覆盖整树替换、包身份、路径约束与包记录一致性；需要符号链接的用例使用Linux夹具。镜像验证检查真实信任路径与数据摘要、TLS握手、移除根证书的负例、时区文件、etcd读写和Milvus查询。
 
-当前源码的[Security工作流](https://github.com/W205614/DeepResearch/actions/runs/42370035403)已通过完整镜像与原生运行时检查。2026-10-26的隔离验证保留在[历史窗口记录](evidence/optimization-20261026/runtime-trust-window-closure.json)中，使用其当时的镜像与包版本。
+当前源码的[Security工作流](https://github.com/WangJinyangX/DeepResearch/actions/runs/42370035403)已通过完整镜像与原生运行时检查。2026-10-26的隔离验证保留在[历史窗口记录](evidence/optimization-20261026/runtime-trust-window-closure.json)中，使用其当时的镜像与包版本。

@@ -8,7 +8,7 @@
 
 ### 历史镜像基线
 
-历史基线 `b8153f5` 的[CI](https://github.com/W205614/DeepResearch/actions/runs/42370035398)、[Security 22个作业](https://github.com/W205614/DeepResearch/actions/runs/42370035403)及[告警规则检查](https://github.com/W205614/DeepResearch/actions/runs/42370035381)均通过。运行镜像分别验证OS、应用依赖、解释器／JVM和原生组件。
+历史基线 `b8153f5` 的[CI](https://github.com/WangJinyangX/DeepResearch/actions/runs/42370035398)、[Security 22个作业](https://github.com/WangJinyangX/DeepResearch/actions/runs/42370035403)及[告警规则检查](https://github.com/WangJinyangX/DeepResearch/actions/runs/42370035381)均通过。运行镜像分别验证OS、应用依赖、解释器／JVM和原生组件。
 
 Python采用签名CPython 3.11.18源码构建与锁定的SQLite、zlib运行库；Java 后端采用经签名与实际文件核对的 Temurin 21.0.13.1+2；前端构建使用固定摘要的Node.js 22.23.4。运行时信任数据、JVM和Milvus的维护说明分别见[运行层打包](runtime-trust-packaging.md)、[JVM门禁](native-jvm-security-gate.md)与[Milvus打包](milvus-image-packaging.md)。
 
@@ -29,7 +29,7 @@ MinIO 当时使用独立请求与发布。该阶段的 Grafana 标签为 `deepre
 
 手动入口保留原四项评测、评分门槛、运行时校验、同提交 CI/Security 前置条件和跨重跑累计账本。手动触发不会增加获批额度；余额不足时在构建镜像和调用模型前失败，未执行结果不会记为通过。自动检查与真实模型评测分别记录；历史付费结果保留原供应商、用例和调用账本。
 
-截至 2026-10-29，提交 `ae65c828c7dd54bb57b3e3c37d7593dd6d518523` 的[付费尝试](https://github.com/W205614/DeepResearch/actions/runs/40725847694)已使用全部获批的 296 次新增调用，生命周期累计 1565 次，余额为 0。答案评测 10/10 通过；研究评测 29/30 通过，最后一题因 `evaluation_budget` 未完成；稳定性和扩展评测未运行。该次完整质量验收未完成。
+截至 2026-10-29，提交 `ae65c828c7dd54bb57b3e3c37d7593dd6d518523` 的[付费尝试](https://github.com/WangJinyangX/DeepResearch/actions/runs/40725847694)已使用全部获批的 296 次新增调用，生命周期累计 1565 次，余额为 0。答案评测 10/10 通过；研究评测 29/30 通过，最后一题因 `evaluation_budget` 未完成；稳定性和扩展评测未运行。该次完整质量验收未完成。
 
 `RAG Quality (manual)` 也是独立手动入口，默认 `prepare_only=true`：先验证固定制品的祖先源码绑定，加载批准的 MinIO 归档，构建评测镜像，在禁网容器中检查两个评测命令及输出写入权限，再构建并启动隔离的 etcd/MinIO/Milvus，结束后清理该临时项目。此模式不读取供应商密钥，不调用模型、嵌入或重排服务；通过只证明准备流程可用。容器使用 runner 的 UID/GID 写入挂载的评测目录，避免运行镜像用户无权写入结果。
 

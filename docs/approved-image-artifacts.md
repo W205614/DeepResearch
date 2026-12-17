@@ -27,7 +27,7 @@ python scripts/fetch_grafana_fixed_20261107.py
 
 完整原始 Trivy 报告中的18条和 Grype 的7条阻断记录按目标、包、版本、公告与严重级别精确核对；两条 Tempo GHSA 仅映射到其对应 CVE。Syft 的28个 `UNKNOWN` 本地模块按源码、替换路径、目标与ELF逐项识别。13个插件后端均已重编，界面显示维护者私有信任；官方原始PGP签名继续验证其余资产。
 
-截至 `b8153f5`，[Security 22个作业](https://github.com/W205614/DeepResearch/actions/runs/42370035403)全部成功，包括源码、原生运行时与当前Grafana门禁。原始报告中的其它级别和既有历史失败记录继续保留。
+截至 `b8153f5`，[Security 22个作业](https://github.com/WangJinyangX/DeepResearch/actions/runs/42370035403)全部成功，包括源码、原生运行时与当前Grafana门禁。原始报告中的其它级别和既有历史失败记录继续保留。
 
 ## 加载流程
 

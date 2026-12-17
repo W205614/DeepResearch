@@ -113,7 +113,7 @@ def test_additional_or_missing_legal_source_content_is_rejected(contract):
 
 def test_backend_build_uses_explicit_sources_and_never_runs_adversarial_regression():
     recipe = (gate.ROOT / 'business-backend/Dockerfile').read_text()
-    assert ('FROM ghcr.io/w205614/deepresearch-backend@sha256:'
+    assert ('FROM ghcr.io/wangjinyangx/deepresearch-backend@sha256:'
             'fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-busybox') in recipe
     assert 'COPY --from=retained-busybox /usr/share/deepresearch/backend-busybox/corresponding-source/*.tar.*' in recipe
     assert 'COPY deployment/vendors/backend-busybox-r32/ /recipe/r32/' in recipe

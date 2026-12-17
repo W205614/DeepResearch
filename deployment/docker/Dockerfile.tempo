@@ -40,6 +40,6 @@ FROM runtime-base
 COPY --from=build /out/tempo /tempo
 COPY --from=build /source/LICENSE /usr/share/licenses/tempo/LICENSE
 COPY --from=timezone-package /runtime-overlay/ /
-LABEL org.opencontainers.image.source="https://github.com/W205614/DeepResearch" \
+LABEL org.opencontainers.image.source="https://github.com/WangJinyangX/DeepResearch" \
       org.opencontainers.image.version="2.10.10-security-20261204" \
       org.opencontainers.image.description="Tempo 2.10.10 maintainer rebuild with locked security dependencies"

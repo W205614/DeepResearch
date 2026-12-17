@@ -9,7 +9,7 @@ from scripts.oci_artifact import verify_oci_archive
 from scripts.publish_grafana_candidate import GitHub, verify_asset
 
 PART_BYTES = 64 * 1024**2
-REPOSITORY = 'W205614/DeepResearch'
+REPOSITORY = 'WangJinyangX/DeepResearch'
 
 
 def require(value, message):

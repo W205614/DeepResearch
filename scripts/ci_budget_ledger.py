@@ -14,7 +14,7 @@ import zipfile
 from scripts.bounded_evaluation import Budget
 
 SERIES = 'deepresearch-ci-provider-20261025'
-REPOSITORY = 'W205614/DeepResearch'
+REPOSITORY = 'WangJinyangX/DeepResearch'
 WORKFLOW_ID = 354007725
 WORKFLOW_PATH = '.github/workflows/answer-quality.yml'
 FILES = {'provider-budget.sqlite3', 'provider-budget.json', 'ci-ledger-receipt.json'}

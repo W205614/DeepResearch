@@ -56,7 +56,7 @@ def test_single_minio_cache_also_requires_live_publication_and_token_stays_on_fi
     calls = live_release(monkeypatch, artifact="minio", change={"draft": True})
     with pytest.raises(fetch.DispositionError, match="not published"):
         fetch.download_archive(target, binding, transport)
-    assert calls[0].full_url == "https://api.github.com/repos/W205614/DeepResearch/releases/424228449"
+    assert calls[0].full_url == "https://api.github.com/repos/WangJinyangX/DeepResearch/releases/424228449"
     assert calls[0].get_header("Authorization") == "Bearer synthetic-token"
 
 

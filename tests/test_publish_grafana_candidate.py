@@ -22,7 +22,7 @@ def test_remote_asset_metadata_cannot_replace_exact_uploaded_bytes(field, value)
     expected = {'asset_name': 'exact.part-000', 'bytes': 42, 'sha256': 'a' * 64}
     asset = {'id': 123, 'name': expected['asset_name'], 'size': expected['bytes'],
         'digest': 'sha256:' + expected['sha256'], 'state': 'uploaded',
-        'url': 'https://api.github.com/repos/W205614/DeepResearch/releases/assets/123'}
+        'url': 'https://api.github.com/repos/WangJinyangX/DeepResearch/releases/assets/123'}
     publication.verify_asset(asset, expected)
     asset[field] = value
     with pytest.raises(ValueError):

@@ -103,7 +103,7 @@
         "deployment/security/go-stdlib-20261112-evidence/source.lock.json": "20746730bbf420fce6ed6765e79bac882c02d237f5a51cf212581840ff019dbe",
         "deployment/security/codeql-grafana-license-directory-addendum-20261112.json": "98387c241d54ca8d180e2331b6c50c63d429d0489b2f74e1760997da31aadb0d",
         ".dockerignore": "bf08274f1b2099859c085694e386a743072bc87d11772bb2cbc5d4487cef9261",
-        "business-backend/Dockerfile": "e1ecfc12ed2e11cd733920de93ee5ea5e18de6d20228ff6e5a9b2cc093aad4aa",
+        "business-backend/Dockerfile": "b7b8f4f7bc10f332fcaecbf948dc7b1c6f7b9ea06735f804a79e6fdb4b7e84ac",
         "business-backend/maven-container-settings.xml": "1acca1c25300fa7e82d4dcba4e67390d144ed49cea1e2e5cf27f9d83cd6191a1",
         "business-backend/runtime/backend_busybox_benign.py": "056c23944daff0ebbc8048e9e8c63ae8b56c0c3bca5a36d021cd7780874787fd",
         "deployment/vendors/grafana-20261110/busybox/.gitignore": "3a4e5d348c53bfc29b908a15ef2e03398a31876b54b37b2609292a6fccd043f6",
@@ -177,7 +177,7 @@
         "deployment/compose/compose.cloud.yaml": "0f663a370db403e9262320dc0e63482036657d91b34e77cc6a2f51f64b6b3543",
         "deployment/compose/compose.verify.yaml": "7294a5f8a4c2cc97976ce3cfad79905a469dcce64483119b70e1025c4b6206aa",
         "deployment/docker/Dockerfile.minio-20261112.dockerignore": "c2da2af78d20ac5746524327f5f42b0eb6dd65b0cf3ca82c388cf812f19b7e23",
-        "deployment/docker/Dockerfile.minio-20261113": "dbc788dfd0b39351781b09926f886c28c5eb1401beed677e4b2521bc5f41af7f",
+        "deployment/docker/Dockerfile.minio-20261113": "2f14dba4a996d3cf23c95eda466101b2a476b28ae0b898d82c1d9dc1e46b42a0",
         "deployment/docker/Dockerfile.minio-20261113.dockerignore": "e7924e20ac76f6d27c40d9abb4cd05141f59d58b7e4fe5d44d659fda30337d6d",
         "deployment/security/minio-os-20261113/patches/glibc-LANGUAGE.patch": "795bf9c17379d1e22266a471668724c19c2931171410b4c20568bcfac39a3513",
         "deployment/security/minio-os-20261113/patches/ncurses-save-string.patch": "4ac6a608a4ca021076316189f46f7fe9417dc6bcb1a87e6f2313d54594da4e46",
@@ -319,7 +319,7 @@
         "deployment/security/agent-glibc-20261112-evidence/glibc-binary-package-mapping.json": "3c52b793ae33ad733e7e4bb09d2f3d65d5e2fcc6ea3632f85d9dee09f03533ea",
         "deployment/security/agent-local-attribution-20261113-evidence/evidence_policy.py.txt": "9f9c9e3fccbdf06886f4f200ed3ae69345af1c273797fffd30abed8a657ff447",
         "deployment/security/agent-record-metadata-20261113-evidence/evidence_policy.py.txt": "811aa5ebb4d39944410ec45c9153d41996a243fa3c418ce32ec196a456675e14",
-        "tests/test_grafana_fixed_20261107.py": "9caa12bafa5c9990e3f3bc122f504367e80f86d44aa9d00e048dc1e4c1fc6081",
+        "tests/test_grafana_fixed_20261107.py": "bc5472ad1959cb17af205ee049542e0ff4eece9719b6c37faa388f5fddcc4836",
         "deployment/security/grafana-fixed-20261107-evidence/native/influxdb-native-buildinfo.json": "043b617615054c9f6d3403a8571c98b1b940d2cd7eae284504bdccaaab030001",
         "deployment/security/grafana-source-20261112-evidence/loki-graph.json.gz": "6f14be66054276787433819ef30731a9a232175c5f17fe4f92b29fc907cb6db2",
         "deployment/security/grafana-source-20261112-evidence/grafana-pyroscope-datasource-native.json": "86da19e27a2138eafc9ca45eb4e8e8c60e9ccf430ff999c4be0c9111cf674642",
@@ -452,7 +452,7 @@
         "deployment/security/agent-gap-coverage-20261115-evidence/base-filesystem-runtime-manifest.json.gz": "d5fcbab0e0df61c45b511454942ceec3ba6b1bdcc15715ff7915bbf19deb5256",
         "deployment/security/agent-gap-coverage-20261115-evidence/candidate-filesystem-runtime-manifest.json.gz": "7a80d7f7867bac91aab4e5272cfba59ca04639b344c8d3062e94c1c37683e988",
         "deployment/security/codeql-reviewed-findings-20261114-otel-migration.json": "2aa338ccbb610b12d4763b3efc9b7b77f3eed6ae02c48c2e210ebad9751abd1e",
-        "frontend/src/App.vue": "de5d66c500fbebc873f8fda1bd0d3d270606496c1b6bc214d32eef7b9da62967",
+        "frontend/src/App.vue": "407ed5cefe0cb311146c7ea5c07374bc9f65d6fa4c8621f185df74aa83584676",
         "frontend/src/ReportReader.vue": "aaf9ffb063967e7cbd1729905571a5d0e7e0aa52e0808c90a9b9482cb98f0bdb",
         "frontend/src/EvidenceExcerpt.vue": "7893a7f996198a8e11ad17ff4346c834de8e0553e3b185f7088389bc8b39c883",
         "deployment/security/codeql-research-flow-addendum-20261121.json": "9dd93d84e7980dab9f33d6f5c756bfa42675b3be65b16a1204cf5bb2d81e79da",
@@ -1095,5 +1095,27 @@
       }
     },
     "scope": "The Keycloak build downloads the same Maven artifact, checks its SHA-256 before accepting either endpoint and retains the final JAR verification. No change to the Keycloak runtime path, authentication flow, Nginx root or reviewed finding identities."
+  },
+  "github_owner_20261217": {
+    "base": "2a1f898",
+    "changes": {
+      "business-backend/Dockerfile": {
+        "before": "e1ecfc12ed2e11cd733920de93ee5ea5e18de6d20228ff6e5a9b2cc093aad4aa",
+        "after": "b7b8f4f7bc10f332fcaecbf948dc7b1c6f7b9ea06735f804a79e6fdb4b7e84ac"
+      },
+      "deployment/docker/Dockerfile.minio-20261113": {
+        "before": "dbc788dfd0b39351781b09926f886c28c5eb1401beed677e4b2521bc5f41af7f",
+        "after": "2f14dba4a996d3cf23c95eda466101b2a476b28ae0b898d82c1d9dc1e46b42a0"
+      },
+      "frontend/src/App.vue": {
+        "before": "de5d66c500fbebc873f8fda1bd0d3d270606496c1b6bc214d32eef7b9da62967",
+        "after": "407ed5cefe0cb311146c7ea5c07374bc9f65d6fa4c8621f185df74aa83584676"
+      },
+      "tests/test_grafana_fixed_20261107.py": {
+        "before": "9caa12bafa5c9990e3f3bc122f504367e80f86d44aa9d00e048dc1e4c1fc6081",
+        "after": "bc5472ad1959cb17af205ee049542e0ff4eece9719b6c37faa388f5fddcc4836"
+      }
+    },
+    "scope": "Only owner segments changed in a static GitHub example link, a test asset URL, the MinIO OCI label and the retained backend image reference. The original backend digest resolves under the new GHCR owner. The frontend build still copies only its own context and serves the built dist directory. The pinned SQLite note remains outside this context and has no mtimelink element. No finding identity or Java request or authentication path changed."
   }
 }

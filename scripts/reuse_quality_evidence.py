@@ -21,7 +21,7 @@ from backend.quality_gate import summarize  # noqa: E402
 from scripts.evaluate_research import summarize_repetitions  # noqa: E402
 
 SOURCE = "c764c907df7c6cc5f5cb781871dc0cf8c0fc50bb"
-REPO = "W205614/DeepResearch"
+REPO = "WangJinyangX/DeepResearch"
 RUN = 40183294157
 ARTIFACT = 12594928509
 DIGEST = "a1e5ee721e721d0ee50fb9765581bd3dbe647769e3735091bbe84f08658c345f"

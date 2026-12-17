@@ -2,7 +2,7 @@
 
 DeepResearch 帮助个人和小团队把公开网页或获准使用的内部资料整理成带引用的中文报告。你可以逐条回看原文，针对未回答的问题补查，再把草稿交给另一位工作空间管理员审核发布。
 
-[快速上手](#v100-快速上手) · [两个研究示例](#两个研究示例) · [架构与目录](#架构与目录) · [v1.0.0 发布页](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0)
+[快速上手](#v100-快速上手) · [两个研究示例](#两个研究示例) · [架构与目录](#架构与目录) · [v1.0.0 发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v1.0.0)
 
 ## 从问题到报告
 
@@ -75,7 +75,7 @@ Java 通过 Outbox 投递研究任务，Python Worker 执行研究图并保存�
 
 | 目的 | 来源与入口 | 需要的工具 |
 | --- | --- | --- |
-| 获取预构建应用镜像 | [v1.0.0 快速上手](#v100-快速上手)，应用镜像的身份见[发布页](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0) | Git、Python 3.11.5 至 3.13、uv、Docker Linux/amd64、Compose v2 |
+| 获取预构建应用镜像 | [v1.0.0 快速上手](#v100-快速上手)，应用镜像的身份见[发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v1.0.0) | Git、Python 3.11.5 至 3.13、uv、Docker Linux/amd64、Compose v2 |
 | 从固定源码构建 | 检出 `v1.0.0` 并使用[快速上手](#v100-快速上手)中的源码启动命令 | 同上，Java 和 Node 由 Docker 构建 |
 | 修改当前开发源码 | `main` + Python 容器热更新，或独立组件开发检查；[开发指南](CONTRIBUTING.md#开发环境) | 完整开发检查另需 Python／uv、JDK 21／Maven、Node.js 22／npm |
 
@@ -85,13 +85,18 @@ Java 通过 Outbox 投递研究任务，Python Worker 执行研究图并保存�
 
 **前置条件。** 以下命令面向 Windows PowerShell 和 Docker Desktop 的 Linux/amd64 引擎。准备 Git、Python 3.11.5 至 3.13、uv 和 Compose v2。首次安装需要联网下载并构建 Milvus、MinIO 等依赖。Docker 引擎需能访问镜像仓库、固定上游源码、Go 模块代理和 ClamAV 特征库。正式发布的镜像平台为 Linux/amd64。原生 arm64 和其他宿主系统的完整安装未验。已有部署请沿用原项目名和覆盖文件，先核对[升级与恢复条件](docs/deployment-security-operations.md#现有数据升级)。
 
-三个应用镜像的摘要和安装验证范围见 [v1.0.0 发布页](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0)。首次构建 Milvus 时，安装脚本还会构建 GCC 14.4.0 运行库和 Milvus 的 C++ 依赖。安装期间可通过 Docker 构建输出查看进度。
+三个应用镜像的摘要和安装验证范围见 [v1.0.0 发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v1.0.0)。首次构建 Milvus 时，安装脚本还会构建 GCC 14.4.0 运行库和 Milvus 的 C++ 依赖。安装期间可通过 Docker 构建输出查看进度。
 
 1. **配置。** 检出发布标签并初始化本机配置。
 
    ```powershell
-   git clone --config core.autocrlf=false --branch v1.0.0 https://github.com/W205614/DeepResearch.git
+   git clone --config core.autocrlf=false --branch v1.0.0 https://github.com/WangJinyangX/DeepResearch.git
    cd DeepResearch
+   # v1.0.0 发布后账号已迁移。仅在新检出的标签中替换 GHCR 路径，保留版本与摘要。
+   foreach ($path in 'deployment/compose/compose.packages.yaml','deployment/docker/Dockerfile.minio-alpine-20261121','business-backend/Dockerfile') {
+       $file = (Resolve-Path $path).Path
+       [IO.File]::WriteAllText($file, [IO.File]::ReadAllText($file).Replace('ghcr.io/w205614/', 'ghcr.io/wangjinyangx/'))
+   }
    python scripts/local.py init
    ```
 
@@ -149,7 +154,7 @@ Java 通过 Outbox 投递研究任务，Python Worker 执行研究图并保存�
 
 ## 版本、镜像与安全状态
 
-[**v1.0.0**](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0) 发布源码为 [`754cf7e`](https://github.com/W205614/DeepResearch/commit/754cf7e3a6a789961cf8d91d409fce2b94f9bd61)。[应用镜像与部署](docs/container-packages.md#v100-启动入口) · [CI](https://github.com/W205614/DeepResearch/actions/runs/49104565937) · [Security](https://github.com/W205614/DeepResearch/actions/runs/49104565940) · [镜像发布](https://github.com/W205614/DeepResearch/actions/runs/49200293184)
+[**v1.0.0**](https://github.com/WangJinyangX/DeepResearch/releases/tag/v1.0.0) 发布源码为 [`754cf7e`](https://github.com/WangJinyangX/DeepResearch/commit/754cf7e3a6a789961cf8d91d409fce2b94f9bd61)。[应用镜像与部署](docs/container-packages.md#v100-启动入口) · [CI](https://github.com/WangJinyangX/DeepResearch/actions/runs/49104565937) · [Security](https://github.com/WangJinyangX/DeepResearch/actions/runs/49104565940) · [镜像发布](https://github.com/WangJinyangX/DeepResearch/actions/runs/49200293184)
 
 | 验证范围 | 实际结果与限制 |
 | --- | --- |
@@ -185,4 +190,4 @@ npm test --prefix frontend -- --run
 
 ## 许可证与参与
 
-独立原创代码和文档采用 [MIT License](LICENSE)，Copyright (c) 2026 W205614。第三方代码、字体、模型、依赖和容器组件保留各自许可，见[第三方说明](THIRD_PARTY_NOTICES.md)。Grafana、Loki、Tempo 和 MinIO／Silo 涉及 AGPL，项目 MIT 不覆盖它们。问题与改进通过 [Issues](https://github.com/W205614/DeepResearch/issues)／[PR](https://github.com/W205614/DeepResearch/pulls)讨论；漏洞按[安全政策](SECURITY.md)私下报告。
+独立原创代码和文档采用 [MIT License](LICENSE)，Copyright (c) 2026 W205614。第三方代码、字体、模型、依赖和容器组件保留各自许可，见[第三方说明](THIRD_PARTY_NOTICES.md)。Grafana、Loki、Tempo 和 MinIO／Silo 涉及 AGPL，项目 MIT 不覆盖它们。问题与改进通过 [Issues](https://github.com/WangJinyangX/DeepResearch/issues)／[PR](https://github.com/WangJinyangX/DeepResearch/pulls)讨论；漏洞按[安全政策](SECURITY.md)私下报告。

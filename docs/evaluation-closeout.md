@@ -2,13 +2,13 @@
 
 ## 2026-12-14 v1.0.0 正式镜像
 
-[正式镜像](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0)隔离验收通过企业冒烟和 7 项 Chromium 用例，覆盖 OIDC、导出、文档权限、向量检索和 GPT 重排。双账号审核与撤回使用预置报告，见[截图说明](images/README.md)。
+[正式镜像](https://github.com/WangJinyangX/DeepResearch/releases/tag/v1.0.0)隔离验收通过企业冒烟和 7 项 Chromium 用例，覆盖 OIDC、导出、文档权限、向量检索和 GPT 重排。双账号审核与撤回使用预置报告，见[截图说明](images/README.md)。
 
 另一次真实联网任务验证取消、恢复、事件重放、报告读回和页面刷新。PostgreSQL 案例取回同一官方域名的 4 篇原文，支持 8 条候选结论中的 7 条，移除 1 条。涉及 `pg_dump` 特殊场景的表所有者问题仍有分歧，保留 `partial`。该案例没有验证跨域独立来源，也不计作完整回答。
 
 ## 2026-12-13 发布前重排评测
 
-[候选提交](https://github.com/W205614/DeepResearch/commit/c0d6da3045a9a711afc1678893274b5f45519cbb)使用 `gpt-6-luna` 重排和 3072 维嵌入。下表每行独立计量，不合并不同轮次的最优结果。
+[候选提交](https://github.com/WangJinyangX/DeepResearch/commit/c0d6da3045a9a711afc1678893274b5f45519cbb)使用 `gpt-6-luna` 重排和 3072 维嵌入。下表每行独立计量，不合并不同轮次的最优结果。
 
 | 轮次 | 观察与限制 |
 | --- | --- |

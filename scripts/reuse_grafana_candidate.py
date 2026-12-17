@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'ee370ae7841f7ae7cb85f7705d07dfb7ddd20d5e'
 ARTIFACT = 12811205583
 ARTIFACT_SHA256 = '54d72411514ffa3f0aa24e35aa8b2fbc7d47e28191819831da51f84352e51457'
-REPOSITORY = 'W205614/DeepResearch'
+REPOSITORY = 'WangJinyangX/DeepResearch'
 MAX_BYTES = 2 * 1024**3
 
 

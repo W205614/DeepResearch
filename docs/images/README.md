@@ -2,7 +2,7 @@
 
 ## v1.0.0 正式镜像
 
-2026-12-14 在[正式版](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0)隔离整栈中采集，使用临时 OIDC 测试账号。以下 PNG 保留原始画面。工作台主动切换到了公开问题，初始默认值仍为内部资料。
+2026-12-14 在[正式版](https://github.com/WangJinyangX/DeepResearch/releases/tag/v1.0.0)隔离整栈中采集，使用临时 OIDC 测试账号。以下 PNG 保留原始画面。工作台主动切换到了公开问题，初始默认值仍为内部资料。
 
 - [桌面工作台](v100-workspace.png)和[手机资料库](v100-documents-mobile.png)分别展示 1440 和 390 像素宽度下的界面。
 - [研究草稿](v100-research-report.png)和[正式版](v100-report-review.png)来自双账号审核场景，使用预置的部分结果，展示引用、未答项和批准范围。真实联网研究的结果另见[评测记录](../evaluation-closeout.md)。
@@ -42,4 +42,4 @@
 
 本轮最终累计 169 次请求、24.694389 USD 完整费用预留，包含历史失败和结果未知；这不是供应商账单。停止付费后按用户确认的范围交付，不为补截图重跑研究。版本页的实际验收与费用说明保留各阶段边界，截图不能替代完整的联网验证、Registry 拉取或日常部署验收。
 
-本地案例输入见[四份合成 Markdown](../examples/paperbridge/README.md)；[版本附件](https://github.com/W205614/DeepResearch/releases/tag/v0.1.4)给出本次结果及未完成范围，[此前候选记录](../evidence/followup-20261113/README.md)保留旧失败。图中正文由真实模型产生，仍需读者结合来源和限制判断；不把合成试验数字当作项目实测结果。
+本地案例输入见[四份合成 Markdown](../examples/paperbridge/README.md)；[版本附件](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.4)给出本次结果及未完成范围，[此前候选记录](../evidence/followup-20261113/README.md)保留旧失败。图中正文由真实模型产生，仍需读者结合来源和限制判断；不把合成试验数字当作项目实测结果。

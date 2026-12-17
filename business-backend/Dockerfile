@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     done; exit 1
 
 # The prior release carries exact upstream and statically linked dependency sources.
-FROM ghcr.io/w205614/deepresearch-backend@sha256:fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-busybox
+FROM ghcr.io/wangjinyangx/deepresearch-backend@sha256:fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-busybox
 
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS backend-busybox-fix
 RUN apk add --no-cache build-base linux-headers openssl-dev pkgconf python3 utmps-dev utmps-static skalibs-dev skalibs-static

@@ -24,7 +24,7 @@ RUN PKG_CONFIG="pkg-config --static" LDFLAGS="-static" ./configure --disable-sha
     && ! grep -E 'INTERP|NEEDED' /evidence/curl-elf.txt
 
 # The reviewed static ELF omits HTTPD. Alpine r32 fixes the separate OpenRC configuration.
-FROM ghcr.io/w205614/deepresearch-backend@sha256:fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-shell
+FROM ghcr.io/wangjinyangx/deepresearch-backend@sha256:fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-shell
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS fixed-shell
 COPY --from=retained-shell /bin/busybox /out/busybox
 COPY --from=retained-shell /usr/share/deepresearch/backend-busybox/licenses/ /out/licenses/
@@ -69,4 +69,4 @@ EXPOSE 9000 9001
 VOLUME ["/data"]
 ENTRYPOINT ["/usr/bin/docker-entrypoint.sh"]
 CMD ["silo"]
-LABEL org.opencontainers.image.source="https://github.com/W205614/DeepResearch" org.deepresearch.binary-redistribution-approved="false"
+LABEL org.opencontainers.image.source="https://github.com/WangJinyangX/DeepResearch" org.deepresearch.binary-redistribution-approved="false"

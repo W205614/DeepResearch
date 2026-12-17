@@ -71,7 +71,8 @@ def fixture(tmp_path, monkeypatch):
     release = {'id': 456, 'tag_name': fetch.RELEASE_TAG, 'draft': False,
                'published_at': '2026-10-28T08:00:00Z',
                'assets': [{'id': p['asset_id'], 'name': p['asset_name'], 'size': p['bytes'],
-                           'digest': p['remote_digest'], 'state': 'uploaded', 'url': p['api_url']}
+                           'digest': p['remote_digest'], 'state': 'uploaded',
+                           'url': f"https://api.github.com/repos/WangJinyangX/DeepResearch/releases/assets/{p['asset_id']}"}
                           for p in parts]}
     metadata_calls, download_calls = [], []
 
@@ -182,7 +183,7 @@ def test_all_parts_and_whole_hash_required_with_live_publication_on_each_cache_r
     path, publication = fetch.download_parts(f.destination, f.binding, f.transport)
     assert path.read_bytes() == f.data and publication['verified_asset_count'] == len(f.transport['parts'])
     assert f.download_calls == [p['asset_id'] for p in f.transport['parts']]
-    assert f.metadata_calls[0].full_url == f'https://api.github.com/repos/{fetch.REPOSITORY}/releases/456'
+    assert f.metadata_calls[0].full_url == 'https://api.github.com/repos/WangJinyangX/DeepResearch/releases/456'
     assert f.metadata_calls[0].get_header('Authorization') == 'Bearer synthetic-token'
     f.download_calls.clear()
     fetch.download_parts(f.destination, f.binding, f.transport)
