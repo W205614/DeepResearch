@@ -233,7 +233,7 @@
         "deployment/security/minio-os-20261113-evidence/orchestration-amendment-20261113.json": "0352d7934fcf35923b8aacea5a38aa6d3f0664a79eea8adf70e76bfbc74e3ca4",
         "backend/core/security.py": "a3e78789f9a7daf40c4414e0cf02cb8ffebee6b57a2704713459a1e953a65acf",
         "deployment/vendors/keycloak/zlib/fixed-library-evidence.json": "dc7b8a948ae0ba54a186ebf19b0cd076a2fd04491dba5665f61d07385b7dc459",
-        "scripts/check_keycloak_zlib_20261113.py": "a6e4ad7871ad68e2349b03cff98353bd162162f222d03eb739da2d9f0be40371",
+        "scripts/check_keycloak_zlib_20261113.py": "b1508bc819862662b81de1283b64f84fa326bf06ff2cc07358c310860e36d514",
         "deployment/security/codeql-current-native-gates-addendum-20261113.json": "0ca2602155b87387c862d6445db9e59df07ddf55b489bd780184f67504a01d34",
         "scripts/check_grafana_source_scan_20261112.py": "69787c6e5db381d3361a308e7d30bc4e178464e230f8b0197c85969eb6e32770",
         "deployment/vendors/keycloak/zlib/zlib.spec": "19d4ef989fd560af0d8b4df7f306cc6bac9ed161f65a035dc7c6c39378b87062",
@@ -1145,5 +1145,15 @@
       }
     },
     "scope": "The Nginx runtime updates only the exact Alpine BusyBox and busybox-binsh pins to r34. Both install on the existing Nginx digest. All COPY directives, frontend build inputs, served content boundaries, offline notes and Java request handling remain unchanged. Existing identities and checks still apply."
+  },
+  "keycloak_database_metadata_20261217": {
+    "base": "92be489d38179af9e4242810776bf7af84cfbc52",
+    "changes": {
+      "scripts/check_keycloak_zlib_20261113.py": {
+        "before": "a6e4ad7871ad68e2349b03cff98353bd162162f222d03eb739da2d9f0be40371",
+        "after": "b1508bc819862662b81de1283b64f84fa326bf06ff2cc07358c310860e36d514"
+      }
+    },
+    "scope": "Only the native consumer digest changes. It records and checks the pinned Grype import client independently of the published database schema. No change to finding classification, the SQLite evidence file, browser build boundaries or Java behavior."
   }
 }
