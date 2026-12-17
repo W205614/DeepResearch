@@ -23,8 +23,8 @@ from scripts.security_review_policy import validate_review_policy  # noqa: E402
 PREVIOUS_REVIEW_PATH = 'deployment/security/tempo-app1-technical-review.json'
 PREVIOUS_COMPILER_REVIEW_PATH = Path('deployment/security/tempo-app1-technical-review-20261204.json')
 PREVIOUS_COMPILER_REVIEW_SHA256 = '86bb5c17774ffaa49cf3f28b090c7f50bd78681d5320c90f815f8eda1220c7de'
-REVIEW_PATH = Path('deployment/security/tempo-app1-technical-review-20261211.json')
-REVIEW_SHA256 = '344abe7710aefa177a3fc4220086b79417caf5efe75ac2db07bad498068a1190'
+REVIEW_PATH = Path('deployment/security/tempo-app1-technical-review-20261217.json')
+REVIEW_SHA256 = 'cb6cc4447bf8d45c2ae50cb4c95ffb3d3c1b315d8663f1ff256e7c192e3c84ff'
 EVIDENCE = Path('deployment/security/tempo-app1-evidence/data-refresh-20261030')
 TAG = 'deepresearch-scan-tempo:ci'
 TARGET = 'tempo'

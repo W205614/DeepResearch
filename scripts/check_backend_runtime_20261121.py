@@ -22,8 +22,8 @@ BUSYBOX_R32 = ROOT / 'deployment/security/backend-busybox-r32.json'
 BUSYBOX_R32_SHA256 = '50e349cafbac298997c5a03427043964dc67c2243b5acc906153137c6ab62084'
 MAVEN_INTEGRATION_SOURCE = {
     'corresponding-source/backend-integration/Dockerfile': {
-        'bytes': 6383,
-        'sha256': 'e1ecfc12ed2e11cd733920de93ee5ea5e18de6d20228ff6e5a9b2cc093aad4aa',
+        'bytes': 6388,
+        'sha256': 'b7b8f4f7bc10f332fcaecbf948dc7b1c6f7b9ea06735f804a79e6fdb4b7e84ac',
     },
     'corresponding-source/backend-integration/maven-container-settings.xml': {
         'bytes': 355,

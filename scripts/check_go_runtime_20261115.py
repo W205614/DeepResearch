@@ -38,16 +38,16 @@ OBSERVABILITY_CONTEXTS = (
     '74f1a6cda197d506d57356301e5661cf79ecac22cb1ffdcfa0c9956f95b8b887',
 )
 REFRESHED_CONTEXTS = (
-    'deployment/security/go-runtime-contexts-20261210/contexts.json',
-    '83e8a74cc7cd7860a34af327cba213628d04fd9d8f113fc749ae21d0bef79a8e',
+    'deployment/security/go-runtime-contexts-20261210/contexts-20261217.json',
+    'c5c20f31161c0682efaf30da8d86d045bc55bca3a58afe3ce94221e0d3eabc81',
 )
 REFRESHED_COMPILERS = dict.fromkeys(
     ('storage-bootstrap', 'otel', 'alertmanager', 'amtool', 'etcd', 'etcdctl', 'etcdutl', 'prometheus', 'promtool',
      'loki', 'tempo'),
     'go1.27.5',
 )
-TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261211-proof.json'
-TEMPO_PROOF_SHA256 = 'b9455ad9de739b12f4cd9d58cefffb8c59ed8fa9c435d9af98fb3b1aaa5719e2'
+TEMPO_PROOF = 'deployment/security/tempo-all-severity-20261217-proof.json'
+TEMPO_PROOF_SHA256 = '25ab24c7407c45f3ed51d12c6cb1ec121e09cfbd7fb10bdc98e9d70c88bd9575'
 
 
 def module_identity(module):

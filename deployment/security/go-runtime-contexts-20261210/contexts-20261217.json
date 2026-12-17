@@ -1,0 +1,71 @@
+{
+  "schema": "current-source-context-index-20261115-v1",
+  "contexts": {
+    "storage-bootstrap": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/storage-bootstrap.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/storage-bootstrap.json.gz",
+      "receipt_sha256": "7562d3ebf72b27e4c377febaffc7ae8ab7ed11597085b172814dd4c46fca42e9",
+      "graph_sha256": "af5e382001e58ed3285f4ea84a5a5859ef3129921e2134b7230c62160c560510"
+    },
+    "otel": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/otel.owner-20261217.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/otel.json.gz",
+      "receipt_sha256": "a882d15234b98abe0756ea460369f0caae5fdf83974d93f0868d37ca66481246",
+      "graph_sha256": "aed93b96dacc71dc20d3ff0110b9b41167ae5e51a7da541a488755dbf2a2fa49"
+    },
+    "alertmanager": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/alertmanager.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/alertmanager.json.gz",
+      "receipt_sha256": "37954717d1f6279104864439ed94efb3833c2d2f9aeb4634ee343fe3a3264ede",
+      "graph_sha256": "166845b34e7611d3036015d7541009755d225f15a30affa7449889c0941fb2fe"
+    },
+    "amtool": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/amtool.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/amtool.json.gz",
+      "receipt_sha256": "a2b2f3abf0184e4432e7404c7df93b3402a09977744a3fd0019aefe1025ae716",
+      "graph_sha256": "89b913370e67eda589cac999194a2222b3d1582368cd8fed47684cadb34c4e32"
+    },
+    "etcd": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/etcd.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/etcd.json.gz",
+      "receipt_sha256": "bf88d26c52e4cfa8bd12f029d0c62e90830385452df31980812fdbdfababb7c5",
+      "graph_sha256": "afd833f75680eeb0189379982a6e318cc46bfbd55c0573b11245a31c3cb742b2"
+    },
+    "etcdctl": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/etcdctl.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/etcdctl.json.gz",
+      "receipt_sha256": "dca2d778ef20eb3c06d99039310b3f8daa59270c6f6464a4cc28843c595a8fce",
+      "graph_sha256": "76cf6985756264594f9b836259abecc91ee80519cf594a3973b54cbeb92f36ff"
+    },
+    "etcdutl": {
+      "receipt": "deployment/security/go-runtime-contexts-20261210/etcdutl.receipt.json",
+      "graph": "deployment/security/go-runtime-contexts-20261210/etcdutl.json.gz",
+      "receipt_sha256": "6fa9e78d9bb5a7d8d9c94b98e1a9865581c7291b5e8fa4f292dfb13f54741e95",
+      "graph_sha256": "3f66884fe9b91db8cc6b90b03191dc4d6140e2314551fdef4e642dc87561698d"
+    },
+    "prometheus": {
+      "graph": "deployment/security/go-runtime-contexts-20261210/prometheus.json.gz",
+      "graph_sha256": "5ac0ad8462ffaa072271252763877d35fc374bf4cabdc89f4ec61559b217fc20",
+      "receipt": "deployment/security/go-runtime-contexts-20261210/prometheus.receipt.json",
+      "receipt_sha256": "aa7e2d90f227abc1fe4fb6ad80d8b05e3b59212611fcae013f56c861beace659"
+    },
+    "promtool": {
+      "graph": "deployment/security/go-runtime-contexts-20261210/promtool.json.gz",
+      "graph_sha256": "504ef0526d90b07ca9fac03d9d231594d43df8fd0ff997e4b7c2715ba99cdb4c",
+      "receipt": "deployment/security/go-runtime-contexts-20261210/promtool.receipt.json",
+      "receipt_sha256": "a5089a5cc1aab827a6cb7353f9debb07ec3d178633e94daf9bf28f3a160f3eaa"
+    },
+    "loki": {
+      "graph": "deployment/security/go-runtime-contexts-20261210/loki.json.gz",
+      "graph_sha256": "4f44a07e8e2a1d6f52b113a765ef821935dfac2bf16c531c429dd3499a1e31a4",
+      "receipt": "deployment/security/go-runtime-contexts-20261210/loki.receipt.json",
+      "receipt_sha256": "493577d8061abab95bd88dd3a54cc51ae8cd311f9dcd6874fb656e33969f9907"
+    },
+    "tempo": {
+      "graph": "deployment/security/go-runtime-contexts-20261210/tempo.json.gz",
+      "graph_sha256": "1d49f5054bb12a976e7f1a21ba0af889ab0ab1a27fbe49f435f0127a58aaa1a6",
+      "receipt": "deployment/security/go-runtime-contexts-20261210/tempo.owner-20261217.receipt.json",
+      "receipt_sha256": "c8529b5bcf9ea516537dff07f77f40889913a567cb64bc113b1c32379b2e8a35"
+    }
+  }
+}
