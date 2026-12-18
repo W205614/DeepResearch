@@ -139,7 +139,7 @@
     "path": "deployment/security/tempo-all-severity-20261204-proof.json",
     "sha256": "34873a84e5f5152d07e654bea51b7a5230bdb7fce551c8bddaf93ac61ca2f6a8"
   },
-  "current_high_review_sha256": "cb6cc4447bf8d45c2ae50cb4c95ffb3d3c1b315d8663f1ff256e7c192e3c84ff",
+  "current_high_review_sha256": "bd875fddb9f5b2051ca364672cd4eb73634f548f517b42a484518d2d650278fa",
   "production_context": {
     "raw_sha256": "4bd451b29d441e35ef942b9504860886b58c075007989f7ee14e5b964488a691",
     "raw_bytes": 15401236
