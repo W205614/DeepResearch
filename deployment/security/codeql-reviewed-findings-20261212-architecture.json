@@ -469,7 +469,7 @@
         "backend/research/evidence_policy.py": "f5e53c73c17744986fe89fe28df8a6162f0885e3b80482af9f105cdbed0e3e62",
         "backend/core/provider_keys.py": "68fae2ecf1e4e65fbd4ba345dd2f9965b9dfa8b2a5097497e3a756d8e19989ac",
         "deployment/security/codeql-reviewed-findings-20261205-collector-crypto.json": "14d44b22f1be10e6d52369aea6779f868c391954f244baa01d360b9ee5a9656c",
-        ".github/actions/milvus-native/action.yml": "feeb1cdf8577932e65bb266c6b796cfa645e3750c272387dbd8d7f25401955c4"
+        ".github/actions/milvus-native/action.yml": "45dccd2e76a667fa40753219e4db0908963fddb9e4cd18a0b0ff8795cb493081"
       }
     }
   ],
@@ -1222,5 +1222,15 @@
       }
     },
     "scope": "Rechecked the reachability of the unchanged offline SQLite evidence. The legacy Jammy runtime pin moves from Perl revision .12 to .13. The CI action recognizes one additional exact cache fingerprint with the same SHA-256-verified native archive. No Web build context, Web root, serving rule, Java handler or original finding identity changed. The original note still has no mtimelink element. Existing CodeQL thresholds and raw SARIF are unchanged."
+  },
+  "milvus_legacy_curl_20261218": {
+    "assessed_head": "e433cb1cc4dd040819248b9f23bc772c94ba3743",
+    "codeql_run": 50255152012,
+    "reason": "Only the exact Milvus native cache selection changes in the bound action; archive SHA-256 and source scanning remain mandatory.",
+    "changed_binding": {
+      "path": ".github/actions/milvus-native/action.yml",
+      "before": "feeb1cdf8577932e65bb266c6b796cfa645e3750c272387dbd8d7f25401955c4",
+      "after": "45dccd2e76a667fa40753219e4db0908963fddb9e4cd18a0b0ff8795cb493081"
+    }
   }
 }

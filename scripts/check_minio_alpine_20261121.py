@@ -93,9 +93,9 @@ def assess(args):
                       if r['target'] == 'usr/bin/silo' and r['id'] == 'CVE-2026-39414']
     trivy_rows, targets = prior.trivy_rows(trivy)
     prior.common.require(targets == TRIVY_INVENTORY, 'MinIO complete Trivy inventories differ')
-    expected_grype = [{'id': 'CVE-2025-60876', 'namespace': 'nvd:cpe', 'package': p,
-                       'version': APK_PACKAGES[p], 'type': 'apk', 'severity': 'Medium',
-                       'locations': ['/lib/apk/db/installed']} for p in ('busybox', 'busybox-binsh')]
+    # Grype's 2026-12-18 feed no longer reports CVE-2025-60876 for the
+    # exact Alpine r35 APKs verified above; continue to require the full report.
+    expected_grype = []
     grype_rows = prior.grype_rows(grype)
     for scanner, actual, expected in [('Trivy', trivy_rows, expected_trivy),
                                       ('Grype', grype_rows, expected_grype)]:

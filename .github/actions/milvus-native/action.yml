@@ -23,7 +23,8 @@ runs:
         # Only the legacy Jammy stage changed its Perl pin. The native C++ inputs
         # are identical to the verified main archive from CI run 49203778507.
         elif [[ "$fingerprint" == 106becff44951b80122e15d40b9be2abd138d0092908361a06271271cc66fdd2 ||
-                 "$fingerprint" == b6866e99961a67586761461763db51c95a88e6f9e946dbc58c43c0828c1995ea ]]; then
+                 "$fingerprint" == b6866e99961a67586761461763db51c95a88e6f9e946dbc58c43c0828c1995ea ||
+                 "$fingerprint" == d03f8e80463acc55c5d517b121ac32e24ec7891a8524b11616b425a4de5d4db4 ]]; then
           echo "previous=milvus-native-v1-linux-amd64-937fe8e646db9da7f7b52c0d6c14f0076c4f2b5f65cda2c995e5ccce5ad7cdc5-80f9f98ea918f704ed817a972334efaee9834b0c87c74142fc90ebdc4c4e94d8" >> "$GITHUB_OUTPUT"
         fi
     - id: restore

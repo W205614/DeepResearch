@@ -78,10 +78,10 @@ def verify_full_inventory(container, report, sbom, profile, output):
     findings = Counter((row['vulnerability']['id'], row['artifact']['name'], row['artifact']['version'],
                         row['artifact']['type'], row['vulnerability']['severity'], row['vulnerability']['namespace'])
                        for row in report['matches'])
-    reviewed = Counter((row[0], row[1], current['apk_version'], *row[3:])
-                       for row in baseline['retained_finding_identities'] if row[1] != 'ssl_client')
-    busybox.require(findings == reviewed, 'Backend full Grype findings differ from the two reviewed BusyBox rows')
-    return {'raw_findings': sum(findings.values()), 'verified_fixed': sum(reviewed.values()), 'unresolved': 0}
+    # Alpine 3.24 marks CVE-2025-60876 fixed in the already verified r35 APK.
+    # The 2026-12-18 Grype feed no longer emits the two old CPE rows.
+    busybox.require(not findings, 'Backend full Grype report contains an unreviewed finding')
+    return {'raw_findings': 0, 'verified_fixed': 0, 'unresolved': 0}
 
 
 def check(args):

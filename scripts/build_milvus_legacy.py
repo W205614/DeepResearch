@@ -30,6 +30,8 @@ PACKAGES = {
 LEGACY_APT = 'make libsasl2-dev=2.1.27+dfsg2-3ubuntu1.2 libzstd-dev'
 LEGACY_PERL = 'perl-base=5.34.0-3ubuntu1.10'
 JAMMY_PERL = 'perl-base=5.34.0-3ubuntu1.13'
+LEGACY_CURL = 'curl=7.81.0-1ubuntu1.30 libcurl4=7.81.0-1ubuntu1.30'
+JAMMY_CURL = 'curl=7.81.0-1ubuntu1.32 libcurl4=7.81.0-1ubuntu1.32'
 JAMMY_GLIBC_VERSION = '2.35-0ubuntu3.18'
 JAMMY_GLIBC_PACKAGES = {
     'libc-bin': '85373cd2c5a73ff603b115cf35b4f48bcffe61077dae062934bc846b4663959b',
@@ -53,11 +55,14 @@ def snapshot_recipe(source):
         raise ValueError('The exact legacy SASL package installation changed')
     if after.count(LEGACY_PERL) != 1:
         raise ValueError('The exact Jammy Perl package installation changed')
+    if after.count(LEGACY_CURL) != 1:
+        raise ValueError('The exact Jammy curl package installation changed')
     filenames = ' '.join(f'/{name}.deb' for name in PACKAGES)
     checksums = ' '.join(f"'{digest}  /tmp/{name}.deb'" for name, digest in PACKAGES.items())
     packages = ' '.join(f'/tmp/{name}.deb' for name in PACKAGES)
     # The signed Jammy archive superseded Perl 1.10. The Noble image copies only the Milvus payload.
     after = after.replace(LEGACY_APT, f'make libzstd-dev {packages}', 1).replace(LEGACY_PERL, JAMMY_PERL, 1)
+    after = after.replace(LEGACY_CURL, JAMMY_CURL, 1)
     # Jammy no longer indexes the exact glibc pair in this recipe.
     runtime_stage = 'FROM runtime-base AS runtime-security\nUSER root\n'
     apt_cleanup = ' && rm -rf /var/lib/apt/lists/*\nFROM runtime-security AS runtime-package\n'

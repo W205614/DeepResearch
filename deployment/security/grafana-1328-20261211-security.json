@@ -69,28 +69,6 @@
       ]
     },
     {
-      "id": "CVE-2025-60876",
-      "namespace": "nvd:cpe",
-      "package": "busybox",
-      "version": "1.37.0-r35",
-      "type": "apk",
-      "severity": "Medium",
-      "locations": [
-        "/lib/apk/db/installed"
-      ]
-    },
-    {
-      "id": "CVE-2025-60876",
-      "namespace": "nvd:cpe",
-      "package": "busybox-binsh",
-      "version": "1.37.0-r35",
-      "type": "apk",
-      "severity": "Medium",
-      "locations": [
-        "/lib/apk/db/installed"
-      ]
-    },
-    {
       "id": "GHSA-ffqx-q65f-36jf",
       "namespace": "github:language:go",
       "package": "github.com/grafana/tempo",
@@ -1245,5 +1223,18 @@
     "previous_run": 50095639180,
     "previous_alpine_inventory_sha256": "e381c3ce6c463f3fc512f07c77ae950a4fba5cc35092e51f59a70dc5dd756d0f",
     "scope": "Only the busybox and busybox-binsh APK versions move from r34 to r35 in the expected inventory and Grype rows. The recipe restores the previously reviewed BusyBox binary. CI must verify the exact payload, both scanner reports and the full inventory."
+  },
+  "grype_feed_review_20261218": {
+    "workflow_run": 50255152012,
+    "merge_test_sha": "0b06fa66115a87c2ee9ab30a7483c2e4d35d582c",
+    "grype_db_built": "2026-12-18T06:20:06Z",
+    "fixed_apk": "busybox 1.37.0-r35",
+    "vendor": "https://security.alpinelinux.org/vuln/CVE-2025-60876",
+    "scope": "Remove only the two withdrawn BusyBox CPE rows from the exact expected Grype report; retain both reviewed Tempo findings and all payload and scanner controls.",
+    "artifacts": {
+      "grafana": 17209096569,
+      "backend": 17208945495,
+      "minio": 17208312434
+    }
   }
 }
