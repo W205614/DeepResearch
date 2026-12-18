@@ -11,7 +11,7 @@ from scripts.go_stdlib_rebuild_20261112 import require
 
 
 NOBLE_RECIPE = 'deployment/docker/Dockerfile.milvus-noble-20261122'
-NOBLE_RECIPE_SHA256 = 'f67a9de51f4dece3538ac3ab45d1dc0c48e9c6281e4aec6f23792e9cf0c81a19'
+NOBLE_RECIPE_SHA256 = '5bdbd531388f34fb57de03e6ef4a773ec3431a480cea0b55248045014781c267'
 NATIVE_RECIPE = 'deployment/docker/Dockerfile.milvus-native-20261205'
 NATIVE_RECIPE_SHA256 = 'b6623ae8fbf715da3ba1ba47a9a044fd95db8838901cf3a655aec43ee946c947'
 NATIVE_SOURCE_DIR = 'deployment/vendors/milvus/runtime-20261205'
@@ -22,7 +22,7 @@ CURL_SHA256 = '87a27363c9be038b49b6121dea98b5b6c86b2cb36ee14d3f2185ff2a840481bb'
 SIGNER = b'VALIDSIG C4493CB739F4A89F9852CBC20CBA08575F8372DF '
 OPENSSL_SIGNER = b'B146647E45A7B33947AB226B2A2C87D161692D40'
 EMPTY_LAYER = 'sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef'
-OS_INVENTORY_SHA256 = '72b5ec9e12df28706597b445ccc0f9851747aede9b3f692037c013133d010a72'
+OS_INVENTORY_SHA256 = '39e5a284fd3ecc3781c545246d9f580fa59bf47012bea9563f2ae810595582b7'
 LIB_PATH = 'usr/lib/x86_64-linux-gnu'
 GCC_RUNTIME_SHA256 = {
     f'{LIB_PATH}/libgcc_s.so.1': '6c8bc82d696fc13fa2ded74ff870ec5c650338f56797711911d120bf7ab3242c',
@@ -69,10 +69,13 @@ OS_FINDINGS = {
     ('CVE-2026-18477', 'tar', '1.35+dfsg-3ubuntu0.4', 'MEDIUM', 'fixed', '1.35+dfsg-3ubuntu0.5'): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
     ('CVE-2026-18508', 'tar', '1.35+dfsg-3ubuntu0.4', 'MEDIUM', 'fixed', '1.35+dfsg-3ubuntu0.5'): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
     ('CVE-2026-91094', 'dpkg', '1.22.6ubuntu6.6', 'MEDIUM', 'fixed', '1.22.6ubuntu6.7'): 'DPKG_SOURCE_COMPONENT_ABSENT',
-    **{(advisory, 'perl-base', '5.38.2-3.2ubuntu0.7', 'MEDIUM', 'fixed', fixed):
-       'AFFECTED_PERL_MODULE_ABSENT' for advisory, fixed in (
-           ('CVE-2026-148636', '5.38.2-3.2ubuntu0.8'),
-           ('CVE-2026-40558', '5.38.2-3.2ubuntu0.8~surge1'))},
+    # USN-9884-1 fixes these in Noble 0.9. Trivy DB 2026-12-18 still reports all six.
+    # Require the exact signed package inventory, interpreter, module and absent paths below.
+    **{(advisory, 'perl-base', '5.38.2-3.2ubuntu0.9', 'MEDIUM', 'affected', ''):
+       'FIXED_IN_VERIFIED_UBUNTU_PERL_BUILD' for advisory in (
+           'CVE-2026-139841', 'CVE-2026-139842', 'CVE-2026-139843', 'CVE-2026-139845')},
+    **{(advisory, 'perl-base', '5.38.2-3.2ubuntu0.9', 'MEDIUM', 'affected', ''):
+       'AFFECTED_PERL_MODULE_ABSENT' for advisory in ('CVE-2026-151128', 'CVE-2026-151129')},
     **{(advisory, package, '2.39-0ubuntu8.12', severity, status, fixed):
        'FIXED_IN_VERIFIED_MILVUS_GLIBC_BUILD' for package in ('libc-bin', 'libc6')
        for advisory, severity, status, fixed in (
@@ -114,9 +117,21 @@ def verify_patch_receipts(archive):
 
 def verify_absent_components(rows):
     # These source packages also ship unrelated tools. Inspect the full filesystem, including links.
-    absent = ('/dpkg-source', '/Dpkg/Source/Package/V3/Quilt.pm', '/CPAN/Meta/YAML.pm', '/Net/FTP.pm')
+    absent = ('/dpkg-source', '/Dpkg/Source/Package/V3/Quilt.pm', '/CPAN/Meta/YAML.pm', '/Net/FTP.pm',
+              '/Module/Load.pm')
     require(not any(('/' + name).endswith(absent) for name in rows),
             'An affected source package tool or Perl module is present')
+
+
+def verify_noble_perl(rows):
+    # Noble backports the File::Path fixes without changing the module's Perl version.
+    for path, digest in (
+        ('usr/bin/perl', '66a075b684cc20c6b8ce3daf539390bd1b8e15000dcf2ad575c4df762e344bc3'),
+        (f'{LIB_PATH}/perl-base/File/Path.pm', '8f8a329c4ed4f73eb55959e7eabbdabda0c5fe429ba9a4c30d0d81aa24b5c9bb'),
+    ):
+        row = rows.get(path, {})
+        require(row.get('type') == 'file' and row.get('sha256') == digest,
+                'The Ubuntu security update for perl-base differs: ' + path)
 
 
 def verify_native_libraries(archive, rows, elf_paths):
@@ -213,6 +228,7 @@ def verify(facts, scan, rootfs):
     require(Counter(legacy.finding_key(row) for row in os_result.get('Vulnerabilities', []))
             == Counter(OS_FINDINGS.keys()), 'The exact Milvus Noble advisory tuples changed')
     verify_absent_components(rows)
+    verify_noble_perl(rows)
     for name in ('dash', 'tar'):
         owned = payload['packages'][name]['owned_payload']
         live_elfs = {(path, item['resolved_path']) for path, item in owned.items()
