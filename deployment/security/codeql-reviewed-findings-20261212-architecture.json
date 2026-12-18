@@ -469,7 +469,7 @@
         "backend/research/evidence_policy.py": "f5e53c73c17744986fe89fe28df8a6162f0885e3b80482af9f105cdbed0e3e62",
         "backend/core/provider_keys.py": "68fae2ecf1e4e65fbd4ba345dd2f9965b9dfa8b2a5097497e3a756d8e19989ac",
         "deployment/security/codeql-reviewed-findings-20261205-collector-crypto.json": "14d44b22f1be10e6d52369aea6779f868c391954f244baa01d360b9ee5a9656c",
-        ".github/actions/milvus-native/action.yml": "1aa04ff3a0a4ee1281338b225408b3a1e8a3d67c8cb200414cb5b823a27a3947"
+        ".github/actions/milvus-native/action.yml": "feeb1cdf8577932e65bb266c6b796cfa645e3750c272387dbd8d7f25401955c4"
       }
     }
   ],
@@ -1197,5 +1197,30 @@
       }
     },
     "scope": "The Alpine package revisions, production-only library patches and exact Agent profile selector do not copy the offline SQLite release note into the frontend. Web build inputs and routing are unchanged. Parsed the original document again and confirmed it has no mtimelink element. No result identity or disposition changed."
+  },
+  "milvus_legacy_perl_20261218": {
+    "source_head": "f027a437eebc37ee26f7fa407aa202d8165d0f8d",
+    "workflow_merge_tree": "c32c20788aabd495530a2b4c1b1f682cddabfe0e",
+    "source_run": 50233486041,
+    "prior_profile_sha256": "8ee9e8a827ed9feaaa662583d11e804e56b3c454ed837d72b6edf298c84314b6",
+    "changed_binding": {
+      "path": ".github/actions/milvus-native/action.yml",
+      "before": "1aa04ff3a0a4ee1281338b225408b3a1e8a3d67c8cb200414cb5b823a27a3947",
+      "after": "feeb1cdf8577932e65bb266c6b796cfa645e3750c272387dbd8d7f25401955c4"
+    },
+    "application_artifact": 17199498661,
+    "scan_artifacts": {
+      "source": {
+        "id": 17199196653,
+        "blocking_findings": 1,
+        "unrecognized_findings": 0
+      },
+      "bootstrap": {
+        "id": 17198118559,
+        "blocking_findings": 0,
+        "unrecognized_findings": 0
+      }
+    },
+    "scope": "Rechecked the reachability of the unchanged offline SQLite evidence. The legacy Jammy runtime pin moves from Perl revision .12 to .13. The CI action recognizes one additional exact cache fingerprint with the same SHA-256-verified native archive. No Web build context, Web root, serving rule, Java handler or original finding identity changed. The original note still has no mtimelink element. Existing CodeQL thresholds and raw SARIF are unchanged."
   }
 }
