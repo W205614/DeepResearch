@@ -68,9 +68,11 @@ OS_FINDINGS = {
     ('CVE-2026-102474', 'dash', '0.5.12-6ubuntu5', 'MEDIUM', 'affected', ''): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
     ('CVE-2026-18477', 'tar', '1.35+dfsg-3ubuntu0.4', 'MEDIUM', 'fixed', '1.35+dfsg-3ubuntu0.5'): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
     ('CVE-2026-18508', 'tar', '1.35+dfsg-3ubuntu0.4', 'MEDIUM', 'fixed', '1.35+dfsg-3ubuntu0.5'): 'AFFECTED_RUNTIME_EXECUTABLE_REMOVED',
-    ('CVE-2026-91094', 'dpkg', '1.22.6ubuntu6.6', 'MEDIUM', 'affected', ''): 'DPKG_SOURCE_COMPONENT_ABSENT',
-    **{(advisory, 'perl-base', '5.38.2-3.2ubuntu0.7', 'MEDIUM', 'affected', ''):
-       'AFFECTED_PERL_MODULE_ABSENT' for advisory in ('CVE-2026-148636', 'CVE-2026-40558')},
+    ('CVE-2026-91094', 'dpkg', '1.22.6ubuntu6.6', 'MEDIUM', 'fixed', '1.22.6ubuntu6.7'): 'DPKG_SOURCE_COMPONENT_ABSENT',
+    **{(advisory, 'perl-base', '5.38.2-3.2ubuntu0.7', 'MEDIUM', 'fixed', fixed):
+       'AFFECTED_PERL_MODULE_ABSENT' for advisory, fixed in (
+           ('CVE-2026-148636', '5.38.2-3.2ubuntu0.8'),
+           ('CVE-2026-40558', '5.38.2-3.2ubuntu0.8~surge1'))},
     **{(advisory, package, '2.39-0ubuntu8.12', severity, status, fixed):
        'FIXED_IN_VERIFIED_MILVUS_GLIBC_BUILD' for package in ('libc-bin', 'libc6')
        for advisory, severity, status, fixed in (

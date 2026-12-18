@@ -139,6 +139,9 @@ deployment/vendors/backend-busybox-r32/** text eol=lf
 deployment/vendors/backend-busybox-r34/** text eol=lf
 deployment/vendors/backend-busybox-r34/*.patch -text -whitespace
 deployment/security/backend-busybox-r34.json text eol=lf
+deployment/vendors/backend-busybox-r35/** text eol=lf
+deployment/vendors/backend-busybox-r35/*.patch -text -whitespace
+deployment/security/backend-busybox-r35.json text eol=lf
 deployment/security/backend-busybox-r32.json text eol=lf
 
 # Keep the exact bytes used for the native package and maintenance subject reviews.
@@ -156,3 +159,5 @@ deployment/security/tempo-*-20261204.json text eol=lf
 deployment/vendors/tempo/otlp-http-metadata.patch text eol=lf -whitespace
 deployment/security/tempo-refresh-20261211-evidence/materials.json -text whitespace=cr-at-eol
 deployment/security/tempo-refresh-20261211-evidence/runtime-version.txt -text -whitespace
+deployment/vendors/sqlite-3.54.1/*.patch -text -whitespace
+deployment/security/agent-sqlite-20261218-*.json text eol=lf

@@ -19,8 +19,8 @@ RUN apk add --no-cache build-base linux-headers openssl-dev pkgconf python3 utmp
 COPY --from=retained-busybox /usr/share/deepresearch/backend-busybox/corresponding-source/*.tar.* /recipe/
 COPY --from=retained-busybox /usr/share/deepresearch/backend-busybox/licenses/ /out/licenses/
 COPY deployment/vendors/grafana-20261110/busybox/ /recipe/
-COPY deployment/vendors/backend-busybox-r34/ /recipe/r34/
-RUN --network=none sh /recipe/r34/build.sh
+COPY deployment/vendors/backend-busybox-r35/ /recipe/r35/
+RUN --network=none sh /recipe/r35/build.sh
 COPY business-backend/runtime/backend_busybox_benign.py /backend_busybox_benign.py
 RUN --network=none python3 /backend_busybox_benign.py > /out/metadata/backend-benign-regression.json
 COPY business-backend/Dockerfile /out/corresponding-source/backend-integration/Dockerfile
@@ -59,7 +59,7 @@ RUN set -eu; \
 
 FROM eclipse-temurin:21-jre-alpine@sha256:b48e02e0ea88d7bfb305335df94923bdef394905f4147dccd52e873cf17b1088
 # Java uses JSSE. Keep the signed CA bundle without native TLS and package-management tools.
-RUN apk add --no-cache --upgrade 'busybox=1.37.0-r34' 'busybox-binsh=1.37.0-r34' 'libexpat>=2.10.0-r0' 'brotli-libs>=1.2.1-r0' 'zlib=1.4-r0' \
+RUN apk add --no-cache --upgrade 'busybox=1.37.0-r35' 'busybox-binsh=1.37.0-r35' 'libexpat>=2.10.0-r0' 'brotli-libs>=1.2.1-r0' 'zlib=1.4-r0' \
       'libfontenc>=1.1.10-r0' ca-certificates-bundle \
     && apk del --no-network gnupg coreutils apk-tools ssl_client openssl libapk libssl3 libcrypto3 ca-certificates \
     && test -r /etc/ssl/certs/ca-certificates.crt \

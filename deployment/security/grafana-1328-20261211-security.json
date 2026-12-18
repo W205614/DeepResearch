@@ -23,7 +23,7 @@
   "native_build_info_sha256": "643f3b4a2699fcf6b4a4df32d1fbf60cd39df44689f5b0db5179444360fef14b",
   "rebuild_provenance_sha256": "4391388c950127028186cfa179ec8d1a30fb58aa96666020e37a859a0c3606c5",
   "trivy_inventory_sha256": {
-    "os:alpine": "e381c3ce6c463f3fc512f07c77ae950a4fba5cc35092e51f59a70dc5dd756d0f",
+    "os:alpine": "967cecc7fe2142bdc0489cc065b4008a6bf00267cde8d94e576cb4273af64a6f",
     "Node.js": "aafeb03c4cf58486623ab1a0443ee7ca10f53a4805ef9052dbfbb3991ac88bf4",
     "usr/share/grafana/bin/grafana": "0e31e2dd62b818638ebfbdedce3913aa3e61007d6988473938f8167c5c527eaf",
     "usr/share/grafana/data/plugins-bundled/elasticsearch/gpx_grafana_elasticsearch_datasource_linux_amd64": "ce18fedeec536275ef082408a7f2bb9b1f99aa0b64a5c6d42ec692b0fda5d955",
@@ -72,7 +72,7 @@
       "id": "CVE-2025-60876",
       "namespace": "nvd:cpe",
       "package": "busybox",
-      "version": "1.37.0-r34",
+      "version": "1.37.0-r35",
       "type": "apk",
       "severity": "Medium",
       "locations": [
@@ -83,7 +83,7 @@
       "id": "CVE-2025-60876",
       "namespace": "nvd:cpe",
       "package": "busybox-binsh",
-      "version": "1.37.0-r34",
+      "version": "1.37.0-r35",
       "type": "apk",
       "severity": "Medium",
       "locations": [
@@ -1240,5 +1240,10 @@
     "current_run": 50081534133,
     "previous_alpine_inventory_sha256": "70e2bc800747149b180d22efa7bf33b810548db2db880fe62ce28dadcb685052",
     "scope": "The two APK records changed from r32 to r34. The recipe restores the separately fixed BusyBox after apk upgrade. The reviewed payload hashes including /bin/busybox and all Grafana binaries are unchanged. The two Trivy rows and four Grype rows have identical IDs, locations and severity. The only Grype differences are the two installed APK versions."
+  },
+  "runtime_apk_review_20261218": {
+    "previous_run": 50095639180,
+    "previous_alpine_inventory_sha256": "e381c3ce6c463f3fc512f07c77ae950a4fba5cc35092e51f59a70dc5dd756d0f",
+    "scope": "Only the busybox and busybox-binsh APK versions move from r34 to r35 in the expected inventory and Grype rows. The recipe restores the previously reviewed BusyBox binary. CI must verify the exact payload, both scanner reports and the full inventory."
   }
 }

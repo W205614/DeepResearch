@@ -111,9 +111,9 @@ def build_go_programs(args):
 
 def receipt(output):
     go_locks.verify_locks(ROOT)
-    busybox_profile = backend.BUSYBOX_R34.read_bytes()
-    busybox.require(busybox.sha(busybox_profile) == backend.BUSYBOX_R34_SHA256,
-                    'Reviewed BusyBox r34 proof differs')
+    busybox_profile = backend.BUSYBOX_R35.read_bytes()
+    busybox.require(busybox.sha(busybox_profile) == backend.BUSYBOX_R35_SHA256,
+                    'Reviewed BusyBox r35 proof differs')
     fixed_shell = json.loads(busybox_profile)['busybox']['sha256']
     expected = {**GO_PAYLOAD_SHA256,
                 'usr/bin/curl': CURL_SHA256,
