@@ -14,6 +14,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import check_backend_busybox_20261113 as busybox  # noqa: E402
+from scripts import check_backend_runtime_20261121 as backend  # noqa: E402
 from scripts import build_minio_otel_20261115 as go_recipe  # noqa: E402
 from scripts import check_minio_otel_20261115 as minio  # noqa: E402
 from scripts import go_lock_upgrade_20261122 as go_locks  # noqa: E402
@@ -38,13 +39,13 @@ CURL_UPDATED_APKS = {
 }
 
 GRAPH_SHA256 = {
-    'silo': '964bb8b8e1a0adce73b3e8fe923505fe97e8fb28eb0384fdc5323335c3bfa8ce',
+    'silo': '8847010f24144036997f084235c0c085cbc35671a3e391f77b8a93530119b7bf',
     'mcli': 'e4d37fe8e4d04b563fc60b2f34bf64abc87a274b55d1a0169699ebdb11a171b0',
 }
 GO_PAYLOAD_SHA256 = {
-    'usr/bin/silo': '7a95cd10a52f3071d20981e90c1a39d1f9fb26d87ef464433b65c3478e962ba1',
+    'usr/bin/silo': '1e091d8cc6ffb3c5b9ccfdc49cd81e2692235215f3a68fa4236a19dbd0f286b5',
     'usr/bin/mcli': '00167d1b99f024bfc53354522e76540522a356e93876664050ddc467e7e0e844',
-    'usr/share/deepresearch-build/silo-native.json': 'edc177f38d72e2dc195e40e829ab187d162d4d3cb9073832897d5df1606ff1ea',
+    'usr/share/deepresearch-build/silo-native.json': 'ea328bc39cd75401967175ea19a8115dd4d9268fa81e52673e0dd50f1603dd1b',
     'usr/share/deepresearch-build/mcli-native.json': '2890766590f819d5b4d3cec0c11bb4b6291c62ca72f22740fe4558e88226e6f1',
 }
 
@@ -110,10 +111,10 @@ def build_go_programs(args):
 
 def receipt(output):
     go_locks.verify_locks(ROOT)
-    busybox_profile = (ROOT / busybox.PROFILE).read_bytes()
-    busybox.require(busybox.sha(busybox_profile) == busybox.RETAINED_PROFILE_SHA256,
-                    'Original reviewed BusyBox proof differs')
-    fixed_shell = json.loads(busybox_profile)['payload']['/bin/busybox']['sha256']
+    busybox_profile = backend.BUSYBOX_R35.read_bytes()
+    busybox.require(busybox.sha(busybox_profile) == backend.BUSYBOX_R35_SHA256,
+                    'Reviewed BusyBox r35 proof differs')
+    fixed_shell = json.loads(busybox_profile)['busybox']['sha256']
     expected = {**GO_PAYLOAD_SHA256,
                 'usr/bin/curl': CURL_SHA256,
                 'bin/busybox': fixed_shell, 'usr/bin/docker-entrypoint.sh': ENTRYPOINT_SHA256,

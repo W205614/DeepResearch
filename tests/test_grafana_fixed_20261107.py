@@ -378,7 +378,7 @@ class ReleaseClient:
             data = file.read_bytes()
             asset = {'id': len(self.assets) + 1, 'name': name, 'size': len(data), 'state': 'uploaded',
                 'digest': 'sha256:' + hashlib.sha256(data).hexdigest(),
-                'url': f'https://api.github.com/repos/W205614/DeepResearch/releases/assets/{len(self.assets) + 1}'}
+                'url': f'https://api.github.com/repos/WangJinyangX/DeepResearch/releases/assets/{len(self.assets) + 1}'}
             self.assets.append(asset)
             if self.revoke is not None:
                 self.revoke['accepted'] = False

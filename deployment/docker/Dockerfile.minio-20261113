@@ -92,7 +92,7 @@ RUN chmod 0755 /minio-root/usr/lib64/libc.so.6 /minio-root/usr/lib64/ld-linux-x8
 RUN mkdir -p /evidence/runtime-build-artifacts && for path in var/cache/ldconfig/aux-cache var/lib/dnf/history.sqlite var/lib/dnf/history.sqlite-shm var/lib/dnf/history.sqlite-wal var/log/dnf.librepo.log var/log/dnf.log var/log/dnf.rpm.log var/log/hawkey.log; do test -f /minio-root/$path && test ! -L /minio-root/$path && sha256sum /minio-root/$path >> /evidence/runtime-build-artifacts-before.sha256 && mkdir -p /evidence/runtime-build-artifacts/$(dirname "$path") && mv /minio-root/$path /evidence/runtime-build-artifacts/$path || exit 1; done && tar -cf /evidence/runtime-build-artifacts.tar -C /evidence/runtime-build-artifacts .
 FROM scratch AS candidate
 ARG PROJECT_SOURCE_REVISION
-LABEL org.opencontainers.image.source="https://github.com/W205614/DeepResearch" org.opencontainers.image.revision=$PROJECT_SOURCE_REVISION org.deepresearch.binary-redistribution-approved="false"
+LABEL org.opencontainers.image.source="https://github.com/WangJinyangX/DeepResearch" org.opencontainers.image.revision=$PROJECT_SOURCE_REVISION org.deepresearch.binary-redistribution-approved="false"
 COPY --from=candidate-payload /minio-root/ /
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin MINIO_ACCESS_KEY_FILE=access_key MINIO_SECRET_KEY_FILE=secret_key MINIO_ROOT_USER_FILE=access_key MINIO_ROOT_PASSWORD_FILE=secret_key MINIO_KMS_SECRET_KEY_FILE=kms_master_key MINIO_CONFIG_ENV_FILE=config.env HOME=/tmp MC_CONFIG_DIR=/tmp/.mc
 WORKDIR /

@@ -28,7 +28,9 @@ from scripts.image_disposition import (  # noqa: E402
     verify_archive,
 )
 
+# The pinned transport inventories keep their original URLs. Only contact the current owner.
 REPOSITORY = "W205614/DeepResearch"
+LIVE_REPOSITORY = "WangJinyangX/DeepResearch"
 SOURCE_TAG = "dr-opt-minio-go1273-compat:20261026"
 APPROVED_TAG = "deepresearch-approved-minio:20261026"
 SCAN_TAG = "deepresearch-scan-minio:ci"
@@ -65,7 +67,7 @@ def verify_release_publication(transport, artifact, *, allow_unpublished_verific
             or type(transport.get("release_id")) is not int or transport["release_id"] != spec["release_id"]
             or transport.get("release_tag", transport.get("tag")) != spec["release_tag"]):
         raise DispositionError("Artifact release identity differs from its fixed repository/release")
-    url = f"https://api.github.com/repos/{REPOSITORY}/releases/{spec['release_id']}"
+    url = f"https://api.github.com/repos/{LIVE_REPOSITORY}/releases/{spec['release_id']}"
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     if token := os.environ.get("GITHUB_TOKEN", ""):
         headers["Authorization"] = "Bearer " + token
@@ -100,7 +102,7 @@ def verify_release_publication(transport, artifact, *, allow_unpublished_verific
 
 
 def open_asset_response(asset_id, storage_hosts):
-    url = f"https://api.github.com/repos/{REPOSITORY}/releases/assets/{asset_id}"
+    url = f"https://api.github.com/repos/{LIVE_REPOSITORY}/releases/assets/{asset_id}"
     headers = {"Accept": "application/octet-stream", "X-GitHub-Api-Version": "2022-11-28"}
     token = os.environ.get("GITHUB_TOKEN", "")
     if token:

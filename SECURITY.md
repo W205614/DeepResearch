@@ -1,6 +1,6 @@
 # 安全问题报告
 
-账号、权限、资料泄漏、提示注入、外部调用与供应链问题请通过 GitHub 的[私有漏洞报告入口](https://github.com/W205614/DeepResearch/security/advisories/new)提交；仓库已启用该功能。普通功能缺陷使用公开 Issue；漏洞利用细节和敏感材料留在私有报告中。
+账号、权限、资料泄漏、提示注入、外部调用与供应链问题请通过 GitHub 的[私有漏洞报告入口](https://github.com/WangJinyangX/DeepResearch/security/advisories/new)提交；仓库已启用该功能。普通功能缺陷使用公开 Issue；漏洞利用细节和敏感材料留在私有报告中。
 
 ## 报告内容
 

@@ -16,7 +16,7 @@ Backend 镜像从 v0.1.8 的固定镜像摘要取得 BusyBox 和静态库的源�
 
 输出包括原生JVM和完整镜像两套SBOM／Grype报告。原生结果要求唯一JVM、正确版本、来源、ABI、路径和OpenJDK CPE；完整报告保留包清单和所有严重级别，HIGH／CRITICAL／UNKNOWN及忽略记录按门禁处理。
 
-CI分别上传Trivy、原生SBOM、完整SBOM、配置和摘要。当前 `b8153f5` 的[Security 22个作业](https://github.com/W205614/DeepResearch/actions/runs/42370035403)已成功；早期验证见[历史记录](evidence/optimization-20261026/native-jvm-ci.json)。
+CI分别上传Trivy、原生SBOM、完整SBOM、配置和摘要。当前 `b8153f5` 的[Security 22个作业](https://github.com/WangJinyangX/DeepResearch/actions/runs/42370035403)已成功；早期验证见[历史记录](evidence/optimization-20261026/native-jvm-ci.json)。
 
 ## 本地运行
 

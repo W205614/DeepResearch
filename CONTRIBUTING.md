@@ -14,7 +14,7 @@ npm ci --prefix frontend
 完整应用开发可先在独立克隆和私密配置中沿用 Docker 编排。`main` 是开发分支，已发布源码 Tag 和镜像分发 Tag 的来源见[版本表](README.md#版本镜像与安全状态)。Python 容器热更新使用已有覆盖：
 
 ```powershell
-git clone --config core.autocrlf=false --branch main https://github.com/W205614/DeepResearch.git DeepResearch-dev
+git clone --config core.autocrlf=false --branch main https://github.com/WangJinyangX/DeepResearch.git DeepResearch-dev
 cd DeepResearch-dev
 python scripts/local.py init
 # 填写该独立目录的私密 .env，再按机器实际选择端口覆盖。
@@ -55,7 +55,7 @@ Python、Java 和前端由三个独立作业执行。完整自动检查由 [CI](
 
 历史镜像测试使用完整 Git 历史回放对应审查提交。修改 Dockerfile、原生补丁或应用代码后，须用当前检出和新镜像执行 Security 工作流中的制品核验。若绑定的输入发生变化，保留原始报告并重新审查。不要将历史测试快照用作新制品的放行依据。
 
-历史正式 `v0.1.3` 工程提交 `78a19df9dfa6f072af6ebe40ff99cf164d0c4ff8` 的 [CI](https://github.com/W205614/DeepResearch/actions/runs/42968387539)4 项与 [Security](https://github.com/W205614/DeepResearch/actions/runs/42968387608)22 项成功，[三个 Packages](https://github.com/W205614/DeepResearch/actions/runs/42977626649)发布、实际匿名拉取和日常验收均完成。四个隔离浏览器用例及资料研究引用检查通过，模型使用固定夹具；其 Windows TCP relay 与日常普通端口验收分别记录。另复用 2026-11-10 从同一未变化 Agent 制品执行的两次官方 API 契约探针（JSON、3072 维嵌入，0 重试、原预算上限 1 USD）；本次没有追加调用，不为文档或重测重置账本。版本与组件来源见[镜像说明](docs/container-packages.md)。
+历史正式 `v0.1.3` 工程提交 `78a19df9dfa6f072af6ebe40ff99cf164d0c4ff8` 的 [CI](https://github.com/WangJinyangX/DeepResearch/actions/runs/42968387539)4 项与 [Security](https://github.com/WangJinyangX/DeepResearch/actions/runs/42968387608)22 项成功，[三个 Packages](https://github.com/WangJinyangX/DeepResearch/actions/runs/42977626649)发布、实际匿名拉取和日常验收均完成。四个隔离浏览器用例及资料研究引用检查通过，模型使用固定夹具；其 Windows TCP relay 与日常普通端口验收分别记录。另复用 2026-11-10 从同一未变化 Agent 制品执行的两次官方 API 契约探针（JSON、3072 维嵌入，0 重试、原预算上限 1 USD）；本次没有追加调用，不为文档或重测重置账本。版本与组件来源见[镜像说明](docs/container-packages.md)。
 
 正式版安装步骤和镜像来源见 [README 版本表](README.md#版本镜像与安全状态)。历史验收和豁免只适用于对应提交。
 

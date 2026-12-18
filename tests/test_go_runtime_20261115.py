@@ -5,6 +5,10 @@ import pytest
 from scripts import check_go_runtime_20261115 as gate
 
 
+def test_tempo_supplement_matches_current_review():
+    gate.load_tempo_proof()
+
+
 @pytest.fixture
 def compiled_context():
     module = {'Path': 'example.test/app', 'Version': '(devel)'}

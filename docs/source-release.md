@@ -1,14 +1,19 @@
 # 源码发布与本地运行
 
-本页启动命令面向 [`v1.0.0`](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0)。对应源码提交、Linux/amd64 镜像摘要和验收结果以版本页为准。检出标签可获得同版本的 Dockerfile、Compose 和构建脚本。
+本页启动命令面向 [`v1.0.0`](https://github.com/WangJinyangX/DeepResearch/releases/tag/v1.0.0)。对应源码提交、Linux/amd64 镜像摘要和验收结果以版本页为准。检出标签可获得同版本的 Dockerfile、Compose 和构建脚本。
 
 ## 克隆后启动
 
 需要 Git、Python 3.11.5 至 3.13、uv 和 Linux/amd64 Docker Engine（含 Compose v2）。Windows 使用 Docker Desktop 的 Linux 容器。Java、Node.js 与应用依赖由 Docker 构建；首次构建仍需下载上游镜像、源码和依赖，不能视为离线安装。
 
 ```powershell
-git clone --config core.autocrlf=false --branch v1.0.0 https://github.com/W205614/DeepResearch.git
+git clone --config core.autocrlf=false --branch v1.0.0 https://github.com/WangJinyangX/DeepResearch.git
 cd DeepResearch
+# v1.0.0 发布后账号已迁移。仅在新检出的标签中替换 GHCR 路径，保留版本与摘要。
+foreach ($path in 'deployment/compose/compose.packages.yaml','deployment/docker/Dockerfile.minio-alpine-20261121','business-backend/Dockerfile') {
+    $file = (Resolve-Path $path).Path
+    [IO.File]::WriteAllText($file, [IO.File]::ReadAllText($file).Replace('ghcr.io/w205614/', 'ghcr.io/wangjinyangx/'))
+}
 python scripts/local.py init
 ```
 

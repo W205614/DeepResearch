@@ -21,9 +21,14 @@ def contracts():
     return catalog.legacy_contracts(ROOT)
 
 
+def migrated_urls(data):
+    # Retain the original fixtures and model the URLs GitHub returns after the account rename.
+    return data.replace(b'/W205614/DeepResearch/', b'/WangJinyangX/DeepResearch/')
+
+
 @pytest.fixture
 def metadata():
-    return (json.loads(gzip.decompress((FIXTURES / 'legacy-releases.json.gz').read_bytes())),
+    return (json.loads(migrated_urls(gzip.decompress((FIXTURES / 'legacy-releases.json.gz').read_bytes()))),
             json.loads(gzip.decompress((FIXTURES / 'resolved-tags.json.gz').read_bytes())))
 
 
@@ -45,7 +50,7 @@ def test_complete_real_legacy_asset_catalog_keeps_order_bytes_and_compatibility(
 def test_generated_public_catalog_matches_every_actual_legacy_fixture_identity(metadata, contracts):
     releases, tags = metadata
     observed = catalog.prepare_catalog(releases, tags, contracts)
-    public = catalog.read(ROOT / 'deployment/security/legacy-source-assets-catalog-20261113.json')
+    public = json.loads(migrated_urls((ROOT / 'deployment/security/legacy-source-assets-catalog-20261113.json').read_bytes()))
     for frozen, current in zip(public['legacy_releases'], observed['legacy_releases'], strict=True):
         # Remote asset identity is immutable. The source catalog also retains
         # the policy bytes used when it was recorded, before later reviews.
@@ -61,7 +66,7 @@ def test_generated_public_catalog_matches_every_actual_legacy_fixture_identity(m
 
 
 @pytest.mark.parametrize('change', ['release-id', 'release-missing', 'tag-missing', 'moved-tag', 'draft',
-                                    'asset-missing', 'asset-id', 'asset-bytes', 'asset-digest', 'asset-api', 'asset-browser'])
+                                    'asset-missing', 'asset-id', 'asset-bytes', 'asset-digest', 'asset-api', 'old-asset-api', 'asset-browser'])
 def test_changed_legacy_release_ref_or_asset_cannot_be_a_migration_success(metadata, contracts, change):
     releases, tags = metadata
     release = releases[0]
@@ -76,6 +81,8 @@ def test_changed_legacy_release_ref_or_asset_cannot_be_a_migration_success(metad
         next(r for r in tags['tags'] if r['ref'] == 'refs/tags/' + release['tag_name'])['peeled_commit'] = '0' * 40
     elif change == 'draft':
         release['draft'] = True
+    elif change == 'old-asset-api':
+        asset['url'] = asset['url'].replace('/WangJinyangX/', '/W205614/')
     elif change == 'asset-missing':
         release['assets'].pop()
     else:

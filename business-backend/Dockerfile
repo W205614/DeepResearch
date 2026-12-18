@@ -12,15 +12,15 @@ RUN --mount=type=cache,target=/root/.m2 \
     done; exit 1
 
 # The prior release carries exact upstream and statically linked dependency sources.
-FROM ghcr.io/w205614/deepresearch-backend@sha256:fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-busybox
+FROM ghcr.io/wangjinyangx/deepresearch-backend@sha256:fe346ee5898f918e94de0a4aa6ea7e0935966bf7c6af8478dc17c65b2d89bdf8 AS retained-busybox
 
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS backend-busybox-fix
 RUN apk add --no-cache build-base linux-headers openssl-dev pkgconf python3 utmps-dev utmps-static skalibs-dev skalibs-static
 COPY --from=retained-busybox /usr/share/deepresearch/backend-busybox/corresponding-source/*.tar.* /recipe/
 COPY --from=retained-busybox /usr/share/deepresearch/backend-busybox/licenses/ /out/licenses/
 COPY deployment/vendors/grafana-20261110/busybox/ /recipe/
-COPY deployment/vendors/backend-busybox-r32/ /recipe/r32/
-RUN --network=none sh /recipe/r32/build.sh
+COPY deployment/vendors/backend-busybox-r35/ /recipe/r35/
+RUN --network=none sh /recipe/r35/build.sh
 COPY business-backend/runtime/backend_busybox_benign.py /backend_busybox_benign.py
 RUN --network=none python3 /backend_busybox_benign.py > /out/metadata/backend-benign-regression.json
 COPY business-backend/Dockerfile /out/corresponding-source/backend-integration/Dockerfile
@@ -59,7 +59,7 @@ RUN set -eu; \
 
 FROM eclipse-temurin:21-jre-alpine@sha256:b48e02e0ea88d7bfb305335df94923bdef394905f4147dccd52e873cf17b1088
 # Java uses JSSE. Keep the signed CA bundle without native TLS and package-management tools.
-RUN apk add --no-cache --upgrade 'busybox=1.37.0-r32' 'busybox-binsh=1.37.0-r32' 'libexpat>=2.10.0-r0' 'brotli-libs>=1.2.1-r0' 'zlib=1.4-r0' \
+RUN apk add --no-cache --upgrade 'busybox=1.37.0-r35' 'busybox-binsh=1.37.0-r35' 'libexpat>=2.10.0-r0' 'brotli-libs>=1.2.1-r0' 'zlib=1.4-r0' \
       'libfontenc>=1.1.10-r0' ca-certificates-bundle \
     && apk del --no-network gnupg coreutils apk-tools ssl_client openssl libapk libssl3 libcrypto3 ca-certificates \
     && test -r /etc/ssl/certs/ca-certificates.crt \

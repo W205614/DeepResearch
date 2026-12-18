@@ -265,7 +265,7 @@ def prepare_database(grype, spec, cache_root, output_dir, env, evidence, *, now=
         if "distribution_url" in spec:
             spec = current_database_snapshot(spec, output_dir, evidence, now=now)
         evidence.update(stage="validate-snapshot",
-                        snapshot={k: spec[k] for k in ("url", "archive_sha256", "schema", "built", "max_snapshot_age_days")},
+                        snapshot={k: spec[k] for k in ("url", "archive_sha256", "schema", "client_schema", "built", "max_snapshot_age_days")},
                         historical_hydrated_reference={"sha256": spec["db_sha256"], "bytes": spec["db_bytes"],
                                                        "role": "historical observation, not the derived-byte gate"})
         validate_snapshot_age(spec, now=now)
@@ -303,7 +303,7 @@ def prepare_database(grype, spec, cache_root, output_dir, env, evidence, *, now=
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"), object_pairs_hook=_unique_pairs)
         evidence["import_metadata"] = metadata
         if (set(metadata) != {"digest", "source", "client_version"}
-                or metadata.get("source") != "manual import" or metadata.get("client_version") != spec["schema"]
+                or metadata.get("source") != "manual import" or metadata.get("client_version") != spec["client_schema"]
                 or not re.fullmatch(r"xxh64:[0-9a-f]{16}", metadata.get("digest", ""))):
             raise NativeGateError("Controlled import metadata differs from the pinned client/schema")
         prepared = PreparedDatabase(db, spec, active_env, evidence, output_dir, now=now)

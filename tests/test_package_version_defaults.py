@@ -21,7 +21,7 @@ def test_all_package_roles_keep_the_overlay_default_and_allow_override():
     overlay = (ROOT / "deployment/compose/compose.packages.yaml").read_text(encoding="utf-8")
     images = re.findall(r"^    image: (.+)$", overlay, re.MULTILINE)
     assert len(images) == 9
-    reference = "ghcr.io/w205614/deepresearch-{}:${{DEEPRESEARCH_PACKAGE_VERSION:-" + documented_version() + "}}"
+    reference = "ghcr.io/wangjinyangx/deepresearch-{}:${{DEEPRESEARCH_PACKAGE_VERSION:-" + documented_version() + "}}"
     assert images.count(reference.format("agent")) == 7
     assert reference.format("backend") in images
     assert reference.format("web") in images
@@ -45,7 +45,7 @@ def test_new_install_uses_exact_release_and_explicit_package_version():
     assert f"DEEPRESEARCH_PACKAGE_VERSION={version}" in install
 
     source = (ROOT / "docs/source-release.md").read_text(encoding="utf-8")
-    assert f"[`{version}`](https://github.com/W205614/DeepResearch/releases/tag/{version})" in source
+    assert f"[`{version}`](https://github.com/WangJinyangX/DeepResearch/releases/tag/{version})" in source
     source_install = source.split("## 克隆后启动", 1)[1].split("\n## ", 1)[0]
     assert f"--branch {version}" in source_install
 
@@ -61,7 +61,7 @@ def test_release_check_rejects_stale_startup_references(tmp_path, monkeypatch, m
 ## {heading} 快速上手
 
 ```powershell
-git clone --branch {branch} https://github.com/W205614/DeepResearch.git
+git clone --branch {branch} https://github.com/WangJinyangX/DeepResearch.git
 $env:DEEPRESEARCH_PACKAGE_VERSION = '{package_version}'
 $composeFiles = @('-f', 'compose.yaml', '-f', 'deployment/compose/compose.packages.yaml')
 ```
@@ -75,13 +75,13 @@ $composeFiles = @('-f', 'compose.yaml', '-f', 'deployment/compose/compose.packag
         explicit = kwargs["env"].get("DEEPRESEARCH_PACKAGE_VERSION")
         assert explicit in {None, version}
         services = dict.fromkeys(("agent", "migrate", "bootstrap-db", "document-worker", "alert-relay", "ops-exporter"),
-                                 {"image": f"ghcr.io/w205614/deepresearch-agent:{version}"})
+                                 {"image": f"ghcr.io/wangjinyangx/deepresearch-agent:{version}"})
         stale_worker = (mismatch == "worker-image" and explicit is not None
                         or mismatch == "worker-default" and explicit is None)
         worker_version = old_version if stale_worker else version
-        services["worker"] = {"image": f"ghcr.io/w205614/deepresearch-agent:{worker_version}"}
-        services["backend"] = {"image": f"ghcr.io/w205614/deepresearch-backend:{version}"}
-        services["web"] = {"image": f"ghcr.io/w205614/deepresearch-web:{version}"}
+        services["worker"] = {"image": f"ghcr.io/wangjinyangx/deepresearch-agent:{worker_version}"}
+        services["backend"] = {"image": f"ghcr.io/wangjinyangx/deepresearch-backend:{version}"}
+        services["web"] = {"image": f"ghcr.io/wangjinyangx/deepresearch-web:{version}"}
         return json.dumps({"services": services})
 
     monkeypatch.setattr(check_release_startup.subprocess, "check_output", render_compose)

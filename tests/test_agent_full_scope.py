@@ -41,6 +41,12 @@ def retained_research_root(tmp_path_factory):
                            "4eeb4bbc105c6cfd18c0ffe666a17b9da8aee1e7")
 
 
+@pytest.fixture(scope="session")
+def retained_v100_root(tmp_path_factory):
+    return retained_review(tmp_path_factory, gate.RESEARCH_V100_PROFILE_NAME,
+                           "866fa26267a0ab4cb25c34e75193697223293543")
+
+
 @pytest.fixture(params=[name for name in gate.PROFILE_NAMES if name != gate.PREVIOUS_SOUP_PROFILE_NAME])
 def reviewed_inputs(request, monkeypatch, retained_agent_record_root):
     if request.param == gate.SOUP_PROFILE_NAME:
@@ -49,6 +55,8 @@ def reviewed_inputs(request, monkeypatch, retained_agent_record_root):
         monkeypatch.setattr(gate, "ROOT", request.getfixturevalue("retained_native_backport_root"))
     elif request.param == gate.RESEARCH_V0113_PROFILE_NAME:
         monkeypatch.setattr(gate, "ROOT", request.getfixturevalue("retained_research_root"))
+    elif request.param == gate.RESEARCH_V100_PROFILE_NAME:
+        monkeypatch.setattr(gate, "ROOT", request.getfixturevalue("retained_v100_root"))
     profile = gate.load_profile(request.param)
     now = datetime(2026, 11, 10, 12, tzinfo=timezone.utc)
     config = copy.deepcopy(profile["runtime_config"])
@@ -160,6 +168,7 @@ def test_exact_review_keeps_original_findings_and_is_not_raw_zero(reviewed_input
         gate.NATIVE_BACKPORT_PROFILE_NAME: 89,
         gate.RESEARCH_V0113_PROFILE_NAME: 89,
         gate.RESEARCH_V100_PROFILE_NAME: 85,
+        gate.SQLITE_PROFILE_NAME: 87,
     }.get(reviewed_inputs[3]['name'], 92)
     assert verdict["passed"] and verdict["raw_findings"] == expected_count
     assert verdict["unresolved_applicable_findings"] == 0

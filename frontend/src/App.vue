@@ -580,7 +580,7 @@ onUnmounted(()=>{controller?.abort();generation++;clearInterval(poll);window.rem
             <div><h1>开始一项深度研究</h1>
               <p>从资料中提炼结论，逐条回查原文。证据不足时可定向补查，确认后提交团队审核。</p>
             </div>
-            <a class="example-link" href="https://github.com/W205614/DeepResearch#纸桥案例从报告回到原文" target="_blank" rel="noopener noreferrer">
+            <a class="example-link" href="https://github.com/WangJinyangX/DeepResearch#纸桥案例从报告回到原文" target="_blank" rel="noopener noreferrer">
               <BookOpen :size="17"/>纸桥研究案例<ArrowUpRight :size="15"/>
             </a>
           </div>

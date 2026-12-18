@@ -99,13 +99,30 @@ def test_unreviewed_package_consumer_or_entry_shadow_blocks(reviewed_unit_image,
 
 
 @pytest.mark.parametrize("path", ["usr/bin/dpkg-source", "usr/share/perl5/Dpkg/Source/Package/V3/Quilt.pm",
-                                  "usr/lib/perl/CPAN/Meta/YAML.pm", "opt/extra/Net/FTP.pm"])
+                                  "usr/lib/perl/CPAN/Meta/YAML.pm", "opt/extra/Net/FTP.pm",
+                                  "usr/share/perl5/Module/Load.pm"])
 def test_noble_checks_all_paths_for_excluded_components(path):
     from scripts import check_milvus_noble_20261122 as noble
 
     noble.verify_absent_components({"usr/bin/dpkg", "usr/bin/perl"})
     with pytest.raises(ValueError, match="Perl module"):
         noble.verify_absent_components({path})
+
+
+@pytest.mark.parametrize("path", ["usr/bin/perl", "usr/lib/x86_64-linux-gnu/perl-base/File/Path.pm"])
+def test_noble_requires_updated_perl_and_file_path_bytes(path):
+    from scripts import check_milvus_noble_20261122 as noble
+
+    rows = {
+        "usr/bin/perl": {"type": "file", "sha256": "66a075b684cc20c6b8ce3daf539390bd1b8e15000dcf2ad575c4df762e344bc3"},
+        "usr/lib/x86_64-linux-gnu/perl-base/File/Path.pm": {
+            "type": "file", "sha256": "8f8a329c4ed4f73eb55959e7eabbdabda0c5fe429ba9a4c30d0d81aa24b5c9bb",
+        },
+    }
+    noble.verify_noble_perl(rows)
+    for change in ({"type": "symlink"}, {"sha256": "0" * 64}):
+        with pytest.raises(ValueError, match="perl-base"):
+            noble.verify_noble_perl({**rows, path: {**rows[path], **change}})
 
 
 @pytest.mark.parametrize("library", ["glibc", "openssl"])

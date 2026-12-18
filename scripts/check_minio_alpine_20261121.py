@@ -18,15 +18,15 @@ from scripts.check_native_jvm import validate_source  # noqa: E402
 
 APK_PACKAGES = {
     'alpine-baselayout': '3.7.2-r1', 'alpine-baselayout-data': '3.7.2-r1', 'alpine-keys': '2.6-r0',
-    'alpine-release': '3.24.3-r0', 'busybox': '1.37.0-r32', 'busybox-binsh': '1.37.0-r32',
+    'alpine-release': '3.24.3-r0', 'busybox': '1.37.0-r35', 'busybox-binsh': '1.37.0-r35',
     'ca-certificates-bundle': '20261020-r0', 'libcap-ng': '0.8.5-r2', 'libeconf': '0.8.3-r0',
     'musl': '1.2.6-r3', 'musl-utils': '1.2.6-r3', 'scanelf': '1.3.9-r1', 'setpriv': '2.42.3-r1',
     'tzdata': '2026f-r0',
 }
 TRIVY_INVENTORY = {
-    'os:alpine': 'ab6682fa738b117dadfe45faa270410f977e04a09d5b24a527e5a68b79ece884',
+    'os:alpine': 'd9896ff998b5a163c0401ea01b746eb1c4459f7fd1ee3d9917d200843ada194d',
     'usr/bin/mcli': '5fa01988ea046ec257c087242b07de7c36a765e47b421fd1fa9d7b7c792a2bff',
-    'usr/bin/silo': '7fabb18fd95bf58625ceaff0d794629a87f217d048e46325924530d3bcf38cf2',
+    'usr/bin/silo': '8e3d350b9b87fc7fc231d682a5f6183ed443296101bfc3d6d3df630bf9d6d809',
 }
 
 
@@ -93,9 +93,9 @@ def assess(args):
                       if r['target'] == 'usr/bin/silo' and r['id'] == 'CVE-2026-39414']
     trivy_rows, targets = prior.trivy_rows(trivy)
     prior.common.require(targets == TRIVY_INVENTORY, 'MinIO complete Trivy inventories differ')
-    expected_grype = [{'id': 'CVE-2025-60876', 'namespace': 'nvd:cpe', 'package': p,
-                       'version': APK_PACKAGES[p], 'type': 'apk', 'severity': 'Medium',
-                       'locations': ['/lib/apk/db/installed']} for p in ('busybox', 'busybox-binsh')]
+    # Grype's 2026-12-18 feed no longer reports CVE-2025-60876 for the
+    # exact Alpine r35 APKs verified above; continue to require the full report.
+    expected_grype = []
     grype_rows = prior.grype_rows(grype)
     for scanner, actual, expected in [('Trivy', trivy_rows, expected_trivy),
                                       ('Grype', grype_rows, expected_grype)]:

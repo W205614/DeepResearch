@@ -16,7 +16,7 @@ from scripts import check_grafana_candidate_exact28 as gate  # noqa: E402
 from scripts import reuse_grafana_candidate as ancestor  # noqa: E402
 from scripts.oci_artifact import verify_oci_archive  # noqa: E402
 
-REPOSITORY = 'W205614/DeepResearch'
+REPOSITORY = 'WangJinyangX/DeepResearch'
 RELEASE_TAG = 'artifact-grafana-exact28-20261028'
 RELEASE_ID = 426729499
 ASSET_NAME = 'grafana-849d3d86.oci.tar'

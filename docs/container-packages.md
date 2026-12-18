@@ -4,45 +4,45 @@
 
 ## v1.0.0 启动入口
 
-按 [v1.0.0 快速上手](../README.md#v100-快速上手)启动。三个公开 Linux/amd64 应用镜像、不可变摘要与验收状态见 [v1.0.0 发布页](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0)。该版本的 Compose 默认值和快速上手的显式设置均为 v1.0.0。
+按 [v1.0.0 快速上手](../README.md#v100-快速上手)启动。三个公开 Linux/amd64 应用镜像、不可变摘要与验收状态见 [v1.0.0 发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v1.0.0)。该版本的 Compose 默认值和快速上手的显式设置均为 v1.0.0。
 
 ## 历史 v0.1.13
 
-[v0.1.13 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.13)保留该版制品身份和验收范围。[旧版快速上手](https://github.com/W205614/DeepResearch/blob/v0.1.13/README.md#v0113-快速上手)仍可查阅。
+[v0.1.13 发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.13)保留该版制品身份和验收范围。[旧版快速上手](https://github.com/WangJinyangX/DeepResearch/blob/v0.1.13/README.md#v0113-快速上手)仍可查阅。
 
 ## 历史 v0.1.12
 
-[v0.1.12 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.12)保留该版本镜像摘要、对应源码和验收范围。[该版本的快速上手](https://github.com/W205614/DeepResearch/blob/v0.1.12/README.md#v0112-快速上手)仍可使用。
+[v0.1.12 发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.12)保留该版本镜像摘要、对应源码和验收范围。[该版本的快速上手](https://github.com/WangJinyangX/DeepResearch/blob/v0.1.12/README.md#v0112-快速上手)仍可使用。
 
 ## 历史 v0.1.10
 
-[v0.1.10 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.10)保留该版本镜像摘要、对应源码和已单独验证的下载修复入口。
+[v0.1.10 发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.10)保留该版本镜像摘要、对应源码和已单独验证的下载修复入口。
 
 ## 历史 v0.1.8
 
-[v0.1.8 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.8)保留该版本的三个应用镜像摘要及对应源码。复现旧版可按[原标签的快速上手](https://github.com/W205614/DeepResearch/blob/v0.1.8/README.md#v018-快速上手)执行。
+[v0.1.8 发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.8)保留该版本的三个应用镜像摘要及对应源码。复现旧版可按[原标签的快速上手](https://github.com/WangJinyangX/DeepResearch/blob/v0.1.8/README.md#v018-快速上手)执行。
 
 ## 历史 v0.1.7
 
-[v0.1.7 发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.7)记录的源码与镜像分发提交为 `28ae8767b18a4c4d8329cb5c38f3e0fa5d310e55`。三个应用镜像均完成 Linux/amd64 匿名拉取，OCI 配置和有序镜像层摘要与发布清单一致。
+[v0.1.7 发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.7)记录的源码与镜像分发提交为 `28ae8767b18a4c4d8329cb5c38f3e0fa5d310e55`。三个应用镜像均完成 Linux/amd64 匿名拉取，OCI 配置和有序镜像层摘要与发布清单一致。
 
 | 公开应用 | 固定镜像引用 |
 | --- | --- |
-| [Agent](https://github.com/users/W205614/packages/container/package/deepresearch-agent) | `ghcr.io/w205614/deepresearch-agent@sha256:71cfa7852f61029abd4219941f2d44b90ee6c76d5eaf644620a2592326dc6d2a` |
-| [Backend](https://github.com/users/W205614/packages/container/package/deepresearch-backend) | `ghcr.io/w205614/deepresearch-backend@sha256:b91f22243572d997d86edce553a344d02c69a0234a8c4b5db0b2ce2c2248c7c4` |
-| [Web](https://github.com/users/W205614/packages/container/package/deepresearch-web) | `ghcr.io/w205614/deepresearch-web@sha256:28dcaf46e8cb3c50f35e7f458267855c1b2c49a86b5b52e60bcf0eef507f9557` |
+| [Agent](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-agent) | `ghcr.io/wangjinyangx/deepresearch-agent@sha256:71cfa7852f61029abd4219941f2d44b90ee6c76d5eaf644620a2592326dc6d2a` |
+| [Backend](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-backend) | `ghcr.io/wangjinyangx/deepresearch-backend@sha256:b91f22243572d997d86edce553a344d02c69a0234a8c4b5db0b2ce2c2248c7c4` |
+| [Web](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-web) | `ghcr.io/wangjinyangx/deepresearch-web@sha256:28dcaf46e8cb3c50f35e7f458267855c1b2c49a86b5b52e60bcf0eef507f9557` |
 
-新安装请使用 [v1.0.0 启动入口](#v100-启动入口)。本节的 `v0.1.7` 制品身份、对应源码和验收范围见 [发布清单](https://github.com/W205614/DeepResearch/releases/download/v0.1.7/publication-manifest.json)、[源码收据](https://github.com/W205614/DeepResearch/releases/download/v0.1.7/source-receipt.json)和[验收记录](https://github.com/W205614/DeepResearch/releases/download/v0.1.7/acceptance-v017.json)。
+新安装请使用 [v1.0.0 启动入口](#v100-启动入口)。本节的 `v0.1.7` 制品身份、对应源码和验收范围见 [发布清单](https://github.com/WangJinyangX/DeepResearch/releases/download/v0.1.7/publication-manifest.json)、[源码收据](https://github.com/WangJinyangX/DeepResearch/releases/download/v0.1.7/source-receipt.json)和[验收记录](https://github.com/WangJinyangX/DeepResearch/releases/download/v0.1.7/acceptance-v017.json)。
 
 ## 正式 v0.1.6
 
-本节记录 v0.1.6 的历史发布。[发布页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.6)固定源码及应用镜像分发提交为 `758b48f0a6e1111d6703a86f7dd206d6f07261ba`。发布时三份 Linux/amd64 镜像均已匿名拉取并核对 OCI 配置与各层摘要，拉取后的镜像通过四项隔离浏览器测试，覆盖登录、权限、工作区导出和 Java 业务流程。
+本节记录 v0.1.6 的历史发布。[发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.6)固定源码及应用镜像分发提交为 `758b48f0a6e1111d6703a86f7dd206d6f07261ba`。发布时三份 Linux/amd64 镜像均已匿名拉取并核对 OCI 配置与各层摘要，拉取后的镜像通过四项隔离浏览器测试，覆盖登录、权限、工作区导出和 Java 业务流程。
 
 | 公开应用 | 固定镜像引用 |
 | --- | --- |
-| [Agent](https://github.com/users/W205614/packages/container/package/deepresearch-agent) | `ghcr.io/w205614/deepresearch-agent@sha256:a72e03acbb5b10ab2453a53e46f364b55bb5552f17ceb3df42b89636a4a4285b` |
-| [Backend](https://github.com/users/W205614/packages/container/package/deepresearch-backend) | `ghcr.io/w205614/deepresearch-backend@sha256:e329231eca2d324a03f92ee8204680f199b7e6415bc94c20253815a96ebbe423` |
-| [Web](https://github.com/users/W205614/packages/container/package/deepresearch-web) | `ghcr.io/w205614/deepresearch-web@sha256:debae702274ea775a17673877282b1d97b7f5ed8ee5e9129ceb7cfe6b0a5d4d9` |
+| [Agent](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-agent) | `ghcr.io/wangjinyangx/deepresearch-agent@sha256:a72e03acbb5b10ab2453a53e46f364b55bb5552f17ceb3df42b89636a4a4285b` |
+| [Backend](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-backend) | `ghcr.io/wangjinyangx/deepresearch-backend@sha256:e329231eca2d324a03f92ee8204680f199b7e6415bc94c20253815a96ebbe423` |
+| [Web](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-web) | `ghcr.io/wangjinyangx/deepresearch-web@sha256:debae702274ea775a17673877282b1d97b7f5ed8ee5e9129ceb7cfe6b0a5d4d9` |
 
 ### 2026-11-23 隔离回归
 
@@ -54,15 +54,15 @@
 
 ## 正式 v0.1.4
 
-[Packages 推广作业](https://github.com/W205614/DeepResearch/actions/runs/43457488665)已成功，复用同一批已核验归档，没有重新构建。发布时明确豁免 CI 门槛：[原 CI](https://github.com/W205614/DeepResearch/actions/runs/43437807833)失败／取消保留；[同提交 Security](https://github.com/W205614/DeepResearch/actions/runs/43437807857)22 项成功。这不是 CI 全通过或零漏洞声明。
+[Packages 推广作业](https://github.com/WangJinyangX/DeepResearch/actions/runs/43457488665)已成功，复用同一批已核验归档，没有重新构建。发布时明确豁免 CI 门槛：[原 CI](https://github.com/WangJinyangX/DeepResearch/actions/runs/43437807833)失败／取消保留；[同提交 Security](https://github.com/WangJinyangX/DeepResearch/actions/runs/43437807857)22 项成功。这不是 CI 全通过或零漏洞声明。
 
 | 公开包（版本均为 `v0.1.4`） | Linux/amd64 平台 manifest digest | Portable config digest |
 | --- | --- | --- |
-| [Agent](https://github.com/users/W205614/packages/container/package/deepresearch-agent) | `sha256:298b2a25e3e22f8a482e6d00a6262717204570aecc6cbbc26a70d24b7dc0fadf` | `sha256:c22727159cfa4ebeda1a81c24f25caf1accfa426e7367bb6fe0a09d101ae8a9b` |
-| [Backend](https://github.com/users/W205614/packages/container/package/deepresearch-backend) | `sha256:ec7efa7d1207c848ba46cc35a91ae3bfc14df436570125093daaf0a7f6a786aa` | `sha256:fd19ebef10f0e7af26f105921a29979212459c236d41cb039f3289792bfe17bb` |
-| [Web](https://github.com/users/W205614/packages/container/package/deepresearch-web) | `sha256:013ba5daedc8d2d082f0b99ac88937781c8222c9321f28fdb8cd04ad253009e3` | `sha256:9ae657f7ba92e582275d1d472496d8e73009335dd645576ee752e774f5a84892` |
+| [Agent](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-agent) | `sha256:298b2a25e3e22f8a482e6d00a6262717204570aecc6cbbc26a70d24b7dc0fadf` | `sha256:c22727159cfa4ebeda1a81c24f25caf1accfa426e7367bb6fe0a09d101ae8a9b` |
+| [Backend](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-backend) | `sha256:ec7efa7d1207c848ba46cc35a91ae3bfc14df436570125093daaf0a7f6a786aa` | `sha256:fd19ebef10f0e7af26f105921a29979212459c236d41cb039f3289792bfe17bb` |
+| [Web](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-web) | `sha256:013ba5daedc8d2d082f0b99ac88937781c8222c9321f28fdb8cd04ad253009e3` | `sha256:9ae657f7ba92e582275d1d472496d8e73009335dd645576ee752e774f5a84892` |
 
-Agent／Backend 版本 Tag 是 OCI index，完整 Tag digest 分别为 `sha256:fb5ee66cec06d55ce01e0f43243048f2104423fe9a4ed5cef9b1c2312f75fcd1` 和 `sha256:95174a3b42279aafa8530a6eabd9068c1cbabb42bdf7c4e93796f4eafa2844ba`，不同于上表平台 manifest。Web Tag 与平台 manifest 相同。不可变拉取地址使用 `ghcr.io/w205614/deepresearch-<service>@sha256:…` 平台摘要；config digest 不能作为镜像拉取地址。精确发布收据见版本附件 `actual-registry-publication.json`。
+Agent／Backend 版本 Tag 是 OCI index，完整 Tag digest 分别为 `sha256:fb5ee66cec06d55ce01e0f43243048f2104423fe9a4ed5cef9b1c2312f75fcd1` 和 `sha256:95174a3b42279aafa8530a6eabd9068c1cbabb42bdf7c4e93796f4eafa2844ba`，不同于上表平台 manifest。Web Tag 与平台 manifest 相同。不可变拉取地址使用 `ghcr.io/wangjinyangx/deepresearch-<service>@sha256:…` 平台摘要；config digest 不能作为镜像拉取地址。精确发布收据见版本附件 `actual-registry-publication.json`。
 
 发布阶段只完成匿名 manifest/config 与有序层身份核对，未完整拉取 Registry 镜像、运行日常迁移或业务／恢复验收；本机仅创建／替换后保持停止。`v0.1.3` 的拉取与运行结果不自动延伸至本版。后续独立验收必须另记实际日期、制品和范围，不能改写原发布结果。
 
@@ -74,15 +74,15 @@ MinIO／Silo 使用 `scripts/build_minio_os_20261113.py` 的固定原生依赖�
 
 本节记录历史版本。当前启动说明见 [v1.0.0 启动入口](#v100-启动入口)。
 
-正式 [v0.1.3](https://github.com/W205614/DeepResearch/releases/tag/v0.1.3) 的源码与分发提交为 `78a19df9dfa6f072af6ebe40ff99cf164d0c4ff8`，[CI](https://github.com/W205614/DeepResearch/actions/runs/42968387539)全部 4 项、[Security](https://github.com/W205614/DeepResearch/actions/runs/42968387608)全部 22 项成功。[Packages 工作流](https://github.com/W205614/DeepResearch/actions/runs/42977626649)实际发布成功，三个原有 GHCR 目标保持公开，版本名和不可变 digest 均已实际匿名获取、拉取及运行核验。
+正式 [v0.1.3](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.3) 的源码与分发提交为 `78a19df9dfa6f072af6ebe40ff99cf164d0c4ff8`，[CI](https://github.com/WangJinyangX/DeepResearch/actions/runs/42968387539)全部 4 项、[Security](https://github.com/WangJinyangX/DeepResearch/actions/runs/42968387608)全部 22 项成功。[Packages 工作流](https://github.com/WangJinyangX/DeepResearch/actions/runs/42977626649)实际发布成功，三个原有 GHCR 目标保持公开，版本名和不可变 digest 均已实际匿名获取、拉取及运行核验。
 
 | 公开包（版本均为 `v0.1.3`） | Registry manifest digest | Portable config digest |
 | --- | --- | --- |
-| [Agent](https://github.com/users/W205614/packages/container/package/deepresearch-agent) | `sha256:dd0ff5e0be21cf1ce7aed5f064752994d00dd2b11cb458e700372854e84d7c54` | `sha256:fbde5203f64cf35014e27a93717462506384e7b9afdb89b69ede5d2706d326bf` |
-| [Backend](https://github.com/users/W205614/packages/container/package/deepresearch-backend) | `sha256:c63727c9a3ecbce4b5d4964e6a483a4535798bfa190e0b0b72b932c451459149` | `sha256:bef9e516a8daeaba7515ea24d4e6468d71ad3557694cbc91fe46349ecd1d5e89` |
-| [Web](https://github.com/users/W205614/packages/container/package/deepresearch-web) | `sha256:013ba5daedc8d2d082f0b99ac88937781c8222c9321f28fdb8cd04ad253009e3` | `sha256:9ae657f7ba92e582275d1d472496d8e73009335dd645576ee752e774f5a84892` |
+| [Agent](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-agent) | `sha256:dd0ff5e0be21cf1ce7aed5f064752994d00dd2b11cb458e700372854e84d7c54` | `sha256:fbde5203f64cf35014e27a93717462506384e7b9afdb89b69ede5d2706d326bf` |
+| [Backend](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-backend) | `sha256:c63727c9a3ecbce4b5d4964e6a483a4535798bfa190e0b0b72b932c451459149` | `sha256:bef9e516a8daeaba7515ea24d4e6468d71ad3557694cbc91fe46349ecd1d5e89` |
+| [Web](https://github.com/users/WangJinyangX/packages/container/package/deepresearch-web) | `sha256:013ba5daedc8d2d082f0b99ac88937781c8222c9321f28fdb8cd04ad253009e3` | `sha256:9ae657f7ba92e582275d1d472496d8e73009335dd645576ee752e774f5a84892` |
 
-Manifest digest 用于 `docker pull ghcr.io/w205614/deepresearch-<service>@sha256:…`；portable config digest 是配置内容身份，不能代替 Registry 拉取地址。Agent／Backend 保留已经验收的 `v0.1.2` 完整 config、实际层、原内置 OCI 标签和 NOTICE（组件打包来源 `488550e`），没有伪造为重新编译。Web 真实修复官方 libxslt `1.1.43-r4`，最终扁平化移除旧层并更新法律与源码材料；整体版本和分发来源为上述 `78a19df`。
+Manifest digest 用于 `docker pull ghcr.io/wangjinyangx/deepresearch-<service>@sha256:…`；portable config digest 是配置内容身份，不能代替 Registry 拉取地址。Agent／Backend 保留已经验收的 `v0.1.2` 完整 config、实际层、原内置 OCI 标签和 NOTICE（组件打包来源 `488550e`），没有伪造为重新编译。Web 真实修复官方 libxslt `1.1.43-r4`，最终扁平化移除旧层并更新法律与源码材料；整体版本和分发来源为上述 `78a19df`。
 
 实际最终归档、云端发布加载制品和匿名拉取制品均执行安全复核：Agent 原始 88 条（3 HIGH、57 MEDIUM、23 LOW、5 UNKNOWN）逐项技术处置，适用未解决 0；Backend／Web 全部级别原始发现 0，三个制品 secret 均为 0。Agent 默认 raw-zero 失败及全部原始报告保留，精确门槛还核对完整 ELF／Python 闭包、官方 glibc 文件、SQLite、locale、运行配置与新增 OpenSSL 当前路径，具体边界见[安全复核](application-security-status-20261110.md)。
 
@@ -96,9 +96,9 @@ Manifest digest 用于 `docker pull ghcr.io/w205614/deepresearch-<service>@sha25
 
 | 应用 | 固定版本示例 |
 | --- | --- |
-| Python Agent | `ghcr.io/w205614/deepresearch-agent:v0.1.1` |
-| Java 业务后端 | `ghcr.io/w205614/deepresearch-backend:v0.1.1` |
-| Web | `ghcr.io/w205614/deepresearch-web:v0.1.1` |
+| Python Agent | `ghcr.io/wangjinyangx/deepresearch-agent:v0.1.1` |
+| Java 业务后端 | `ghcr.io/wangjinyangx/deepresearch-backend:v0.1.1` |
+| Web | `ghcr.io/wangjinyangx/deepresearch-web:v0.1.1` |
 
 应用包与第三方服务分开维护。PostgreSQL、Keycloak、Milvus、MinIO／Silo、观测组件等继续采用原固定来源；三个应用包不是离线、自包含的完整环境。首次安装仍需取得这些依赖及供应商凭据。
 
@@ -118,23 +118,23 @@ Manifest digest 用于 `docker pull ghcr.io/w205614/deepresearch-<service>@sha25
 
 首次安装按 [v1.0.0 快速上手](../README.md#v100-快速上手)执行。检出 v1.0.0 后，在同一终端显式设置 `DEEPRESEARCH_PACKAGE_VERSION=v1.0.0`。MinIO、Milvus 等依赖按[源码与运行依赖指引](source-release.md#运行依赖如何获取)准备。
 
-已有部署应保留项目名、`.env`、端口和网络覆盖、账号以及业务卷。升级前核对[现有数据升级与恢复条件](deployment-security-operations.md#现有数据升级)。如需固定部署，将对应应用角色绑定到 [v1.0.0 发布页](https://github.com/W205614/DeepResearch/releases/tag/v1.0.0)列出的镜像摘要，查看状态、日志或暂停时沿用启动时的 Compose 参数。
+已有部署应保留项目名、`.env`、端口和网络覆盖、账号以及业务卷。升级前核对[现有数据升级与恢复条件](deployment-security-operations.md#现有数据升级)。如需固定部署，将对应应用角色绑定到 [v1.0.0 发布页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v1.0.0)列出的镜像摘要，查看状态、日志或暂停时沿用启动时的 Compose 参数。
 
 ## 制品来源与许可材料
 
-历史 [v0.1.4 Release](https://github.com/W205614/DeepResearch/releases/tag/v0.1.4)提供 42 个附件，包括发布清单、原应用归档／对应源码、11 份 MinIO 来源输入、原始安全与模型边界、实际推广收据和补充说明。发布清单 SHA-256 为 `860ef31e44be39bfcc0941b125414e42a364c763c7bccd43fa7e2e58dca8715e`。依清单核验分片长度、SHA-256 和重组结果，遵循其对应源码索引；历史来源 Release 仍可能是固定输入，不能因已有新版本而删除。源码包准备期说明的更正见该版本补充 JSON，不能据旧阶段说明否认已发生的发布。
+历史 [v0.1.4 Release](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.4)提供 42 个附件，包括发布清单、原应用归档／对应源码、11 份 MinIO 来源输入、原始安全与模型边界、实际推广收据和补充说明。发布清单 SHA-256 为 `860ef31e44be39bfcc0941b125414e42a364c763c7bccd43fa7e2e58dca8715e`。依清单核验分片长度、SHA-256 和重组结果，遵循其对应源码索引；历史来源 Release 仍可能是固定输入，不能因已有新版本而删除。源码包准备期说明的更正见该版本补充 JSON，不能据旧阶段说明否认已发生的发布。
 
 以下保留 `v0.1.3` 及更早版本的材料身份，不能当作 `v0.1.4` 的清单或源码获取完成证明。
 
 镜像内 `/usr/share/deepresearch-distribution/` 提供原创 MIT LICENSE、第三方声明、实际依赖／许可清单、保留的版权与许可文本，以及对应源码的准确获取说明。整个镜像不统一改为 MIT；第三方组件保留自身许可。
 
-历史 [v0.1.3 Release](https://github.com/W205614/DeepResearch/releases/tag/v0.1.3) 的原 24 个附件继续保留：发布清单、验收摘要、17 个应用镜像分片和 5 个新对应源码分片；2026-11-12 另追加该阶段 CI 补充收据，合计 25 个附件。原发布清单 SHA-256 仍为 `a783597268a3d48f2154554e8517b8a2e9341d655822bdecc14fa117ec9e2ce8`。
+历史 [v0.1.3 Release](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.3) 的原 24 个附件继续保留：发布清单、验收摘要、17 个应用镜像分片和 5 个新对应源码分片；2026-11-12 另追加该阶段 CI 补充收据，合计 25 个附件。原发布清单 SHA-256 仍为 `a783597268a3d48f2154554e8517b8a2e9341d655822bdecc14fa117ec9e2ce8`。
 
-对应源码采用 reference-v3，**不是自包含包**。先按该清单长度／摘要合并五个 `sources.tar.gz.partNNN`，得到 `distribution-source-reference.tar.gz`（82,413,180 字节，SHA-256 `4ace5acbf322d7f152d3f22aebc8f2cb1ff6423cabfd711bed2cf8d23f92ed5b`），解包阅读索引；其中包括工程归档、准确 libxslt r4 完整源码补充和重建配方。还必须取得固定 [v0.1.2 Release](https://github.com/W205614/DeepResearch/releases/tag/v0.1.2) 的 74 个源码分片并按其清单合并：旧清单 SHA-256 `890685dde617ffe3b8afbade8aa3cab61eb77e4c731b98e467cc11fd409ce9fd`，完整源码归档 1,227,806,395 字节，SHA-256 `5f87eea184278c15d621971cec53774d4177a1ca60a128d148d04888f2bcd88a`。合并按分片编号排序，以二进制方式拼接，先验证每个分片，再验证整包与索引成员，不能用文本拼接。新五分片及旧七十四分片的实际匿名完整获取和成员验证均已完成，曾发生的下载断流和范围恢复记录保留。
+对应源码采用 reference-v3，**不是自包含包**。先按该清单长度／摘要合并五个 `sources.tar.gz.partNNN`，得到 `distribution-source-reference.tar.gz`（82,413,180 字节，SHA-256 `4ace5acbf322d7f152d3f22aebc8f2cb1ff6423cabfd711bed2cf8d23f92ed5b`），解包阅读索引；其中包括工程归档、准确 libxslt r4 完整源码补充和重建配方。还必须取得固定 [v0.1.2 Release](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.2) 的 74 个源码分片并按其清单合并：旧清单 SHA-256 `890685dde617ffe3b8afbade8aa3cab61eb77e4c731b98e467cc11fd409ce9fd`，完整源码归档 1,227,806,395 字节，SHA-256 `5f87eea184278c15d621971cec53774d4177a1ca60a128d148d04888f2bcd88a`。合并按分片编号排序，以二进制方式拼接，先验证每个分片，再验证整包与索引成员，不能用文本拼接。新五分片及旧七十四分片的实际匿名完整获取和成员验证均已完成，曾发生的下载断流和范围恢复记录保留。
 
 `v0.1.2` 源码 Tag 仍为 `488550ecb61e7f369dd4967c7fa35e4c64369e75`，正常 Release 的 93 个附件继续保留，承担上述对应源码职责。其旧 Packages 作业因新漏洞库发现被门槛阻断，失败发生在 Registry 推送前；不将它写作已发布的 `v0.1.2` Packages。`v0.1.3` 是真实 libxslt／工程修复版本，不为验证轮次重复创建版本。
 
-历史 [v0.1.1 版本页](https://github.com/W205614/DeepResearch/releases/tag/v0.1.1) 自 2026-11-12 起集中提供源码说明及原应用制品 Release 的完整 88 个附件。原 Release ID `439279902`、全部 asset ID 和字节保持，只有版本页及浏览器下载路径迁移；源码 Tag 保持 `b2da9da7`，应用分发提交仍为 `0005df53`。它提供下列历史材料，不以当前源码身份替换：
+历史 [v0.1.1 版本页](https://github.com/WangJinyangX/DeepResearch/releases/tag/v0.1.1) 自 2026-11-12 起集中提供源码说明及原应用制品 Release 的完整 88 个附件。原 Release ID `439279902`、全部 asset ID 和字节保持，只有版本页及浏览器下载路径迁移；源码 Tag 保持 `b2da9da7`，应用分发提交仍为 `0005df53`。它提供下列历史材料，不以当前源码身份替换：
 
 - `publication-manifest.json`：最终源码、三个实际 image ID、分片长度／SHA-256、归档 SHA-256 和本地验收状态。
 - 应用镜像归档分片：由经过验收的同一候选生成，发布工作流只校验、加载和推送，不重新构建。

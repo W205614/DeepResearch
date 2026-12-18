@@ -15,6 +15,32 @@ RUN apt-get update \
     && test "$(gcc -dumpfullversion)" = 14.2.0 && rm -rf /var/lib/apt/lists/*
 ENV SOURCE_DATE_EPOCH=1794873600 TZ=UTC LC_ALL=C
 
+# Build only the shared library with Debian flags and the two pinned production changes.
+FROM debian:trixie-slim@sha256:38a76d01668772e381ad2826d876627c89e7133e2f8a0f5d567306798b0f2a16 AS sqlite-security
+ENV SOURCE_DATE_EPOCH=1794873600 TZ=UTC LC_ALL=C
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential tcl8.6-dev pkg-config patch xz-utils \
+    && test "$(gcc -dumpfullversion)" = 14.2.0
+WORKDIR /src
+ADD --checksum=sha256:faeff7682200b3dd58c8f0f229892a7271c73c1fdabc86e7315eb31eb7cb6e83 https://snapshot.debian.org/file/c49acf244fe87e12aa11698a792dd6090c1b4eb9 /inputs/source.tar.xz
+ADD --checksum=sha256:ec8e9bb58db16bd661c6f44426855536831f3a004ac1aa8292d24db2ac504999 https://snapshot.debian.org/file/a9330165caaaf099235672346ba4a0069119eb64 /inputs/sqlite3_3.54.1-2.debian.tar.xz
+COPY deployment/vendors/sqlite-3.54.1/*.patch /inputs/
+RUN tar -xf /inputs/source.tar.xz --strip-components=1 \
+    && tar -xf /inputs/sqlite3_3.54.1-2.debian.tar.xz \
+    && for p in $(grep '^[^#]' debian/patches/series); do patch --fuzz=0 -p1 < "debian/patches/$p" || exit 1; done \
+    && echo '6ec1fd53c3412a1e28c474107201106ad176689953cb641cee7fa82ea00e943f  /inputs/recover-production.patch' | sha256sum -c - \
+    && patch --fuzz=0 -p1 < /inputs/recover-production.patch \
+    && echo '02c7d87dd48d7c3de4309d27a03ceec3657ff1de6519d82b4715d45ced92e9fc  /inputs/fts5-production.patch' | sha256sum -c - \
+    && patch --fuzz=0 -p1 < /inputs/fts5-production.patch \
+    && echo '4dc5df4ae341b7c39bb7d26d7748ddc09a43ccd6771d9268ace166d9046ca63b  ext/recover/sqlite3recover.c' | sha256sum -c - \
+    && echo '06467de73577360e9d19684aa60d7ba091c3175eb71e3c2ede7ee4ea7db280c3  ext/fts5/fts5_main.c' | sha256sum -c -
+RUN sed '/^\s*dh_testdir$/d' debian/rules > /tmp/library.mk \
+    && printf '\nshared: configure\n\t$(MAKE) -C debian/8.6 -j2 libsqlite3.so\n' >> /tmp/library.mk \
+    && make -f /tmp/library.mk TCLV_SECONDARY= shared \
+    && install -D -m 0644 debian/8.6/libsqlite3.so /out/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1 \
+    && strip --strip-unneeded /out/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1 \
+    && echo 'ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d  /out/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1' | sha256sum -c -
+
 FROM native-toolchain AS glibc-security
 COPY --from=agent-native-sources /glibc_2.43-7.dsc /glibc_2.43.orig.tar.xz /glibc_2.43-7.debian.tar.xz /inputs/
 COPY deployment/vendors/agent-native-20261122/glibc-local-production-only.patch deployment/vendors/agent-native-20261122/glibc-iso2022-production-only.patch /patches/
@@ -145,7 +171,9 @@ FROM scratch
 COPY --from=runtime-package /runtime-root/ /
 COPY --from=builder /usr/local /usr/local
 COPY --from=builder /opt/venv /opt/venv
+# Keep Debian package metadata and SONAME links. Replace the payload after staging.
 COPY --from=builder /runtime/ /
+COPY --from=sqlite-security /out/ /
 COPY --from=builder /usr/share/doc/liblzma5/copyright /usr/share/doc/liblzma5/copyright
 COPY deployment/security/agent-glibc-runtime-20261110.json /usr/local/share/deepresearch-glibc-source.json
 COPY deployment/vendors/agent-native-20261122/source.lock.json /usr/local/share/deepresearch-agent-native-source.json
