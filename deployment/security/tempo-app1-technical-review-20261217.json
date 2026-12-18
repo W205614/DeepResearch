@@ -48,7 +48,7 @@
       "WorkingDir": "/",
       "Labels": {
         "org.opencontainers.image.description": "Tempo 2.10.10 maintainer rebuild with locked security dependencies",
-        "org.opencontainers.image.source": "https://github.com/W205614/DeepResearch",
+        "org.opencontainers.image.source": "https://github.com/WangJinyangX/DeepResearch",
         "org.opencontainers.image.version": "2.10.10-security-20261204"
       }
     },

@@ -87,9 +87,9 @@
         "deployment/security/agent-native-fixed-code-supplement-20261107.json": "f0960cbc117072656b5038706634e11f79281fe876f84642fa234953f25338df",
         "scripts/check_agent_native_packages.py": "f58993e9d958b39e8dad90883cd1af2ece225fcc2ee6f0f5d60ed8df92a04ac7",
         "compose.yaml": "cc053f1b8419410025a86e3fa2f4fe0f854d2f8536125400f64f0ad063203e36",
-        "frontend/Dockerfile": "1f6dc6c98645770f6cbb47e845e8cad097caeac7fae65125fda1511e5f0b334c",
+        "frontend/Dockerfile": "8715f9ee403d18ebc23640fd590570654043f99f89a021194a6f35cd341c802e",
         "frontend/nginx.conf": "9dfa67b7fe4d3159b2dabf772c51a82e625b3757de35ca37bd36db297c15ccb2",
-        "Dockerfile": "b16d97b72733ba471ed4a3c340c623d9fe61f648b70b85e0bdd99427ccc25a20",
+        "Dockerfile": "93581e2e2899200694cb148d3d7953b3ffa1a781fc9f5f70988c8bab4b1e3671",
         "deployment/security/codeql-continuation-review-20261111.json": "ab47a6c04b523a9f45396a04cc0199ddb83f21b07ad5677030ce1e4441488e4f",
         "deployment/security/codeql-continuation-review-20261112.json": "25a5f0bde760347ea4367d0dfaf0df3ebe1b53a12607d484a85e1a876121bb82",
         "deployment/docker/Dockerfile.minio-20261112": "aa37214feaadb223f727c83bbf42726a887800ce37f89e5e5f741877c1f36635",
@@ -103,7 +103,7 @@
         "deployment/security/go-stdlib-20261112-evidence/source.lock.json": "20746730bbf420fce6ed6765e79bac882c02d237f5a51cf212581840ff019dbe",
         "deployment/security/codeql-grafana-license-directory-addendum-20261112.json": "98387c241d54ca8d180e2331b6c50c63d429d0489b2f74e1760997da31aadb0d",
         ".dockerignore": "bf08274f1b2099859c085694e386a743072bc87d11772bb2cbc5d4487cef9261",
-        "business-backend/Dockerfile": "b7b8f4f7bc10f332fcaecbf948dc7b1c6f7b9ea06735f804a79e6fdb4b7e84ac",
+        "business-backend/Dockerfile": "2ef9463a6be4728bb1d3165ac5035e6baaa935e3b0c6c51ade2ecdd72dd74671",
         "business-backend/maven-container-settings.xml": "1acca1c25300fa7e82d4dcba4e67390d144ed49cea1e2e5cf27f9d83cd6191a1",
         "business-backend/runtime/backend_busybox_benign.py": "056c23944daff0ebbc8048e9e8c63ae8b56c0c3bca5a36d021cd7780874787fd",
         "deployment/vendors/grafana-20261110/busybox/.gitignore": "3a4e5d348c53bfc29b908a15ef2e03398a31876b54b37b2609292a6fccd043f6",
@@ -172,7 +172,7 @@
         "deployment/security/codeql-backend-busybox-addendum-20261113.json": "ca5e0acfd4223d764f934be226a5e5de8e6ebb36efaae3cdafd1a087e3ffa396",
         ".github/workflows/ci.yml": "efe0111a79d0bbf22a518469a2cd04ca716dd28fdd9da96e31688c0c99f19f94",
         ".github/workflows/rag-quality.yml": "496970161c53fdbac3bf2f0c44f8992862a3f6a29a4e51e79802d96d78d6b090",
-        ".github/workflows/security.yml": "dbff9475e9ac451c444631d23e6dc35fb74826b4714e9a7dae73df9b6fea42b9",
+        ".github/workflows/security.yml": "a9800134c7d097408dbc4a97f0eafe8bff7f76541715c5e7389d5e8e9fc65ebb",
         "deployment/compose/compose.cloud.backend-build.yaml": "712ddd2d0a6c7d7e719e5f1ebfba99cec1d0d6250eaadde6aef9bf250ada5a9e",
         "deployment/compose/compose.cloud.yaml": "0f663a370db403e9262320dc0e63482036657d91b34e77cc6a2f51f64b6b3543",
         "deployment/compose/compose.verify.yaml": "7294a5f8a4c2cc97976ce3cfad79905a469dcce64483119b70e1025c4b6206aa",
@@ -221,7 +221,7 @@
         "deployment/security/grafana-source-20261112-evidence/historical-source-bridge-20261113.json": "144ae827c66236a369b7b7b7f64875f8698f8ecce0ccb08c1e9fb586b8aba877",
         "deployment/security/grafana-source-20261112-evidence/source-python-scope-20261113.json": "34acad929e59d408d97e5fc9686aa497a53936984655ef548e55001649f936f3",
         "deployment/security/minio-os-20261113-evidence/review-advisory-provenance.json": "7a8bf1d7f18776704b9938e4440acb960b980d46634495fa4305ce1cd331da00",
-        "scripts/check_agent_full_scope.py": "aa1781a9b99639df2ee453e829f5c08f1a1b1e0b26e37c139c7405f44fd0875b",
+        "scripts/check_agent_full_scope.py": "50e9cdac18db9696aaa9da7824c798ade779929789bd2881f111fff58d49b56d",
         "deployment/security/agent-soupsieve-paths-20261113-evidence/actual-source-import-scope.json": "d79549662b069559d287d9d2e564750e5e72dd2a48252f5dc0b2ff437f11345e",
         "deployment/security/agent-soupsieve-paths-evidence-20261113.json": "2b2dd46f4d9ea2480ce627b83ae04202c67209e9a4f35ea697da0b4fb0d1e228",
         "deployment/security/agent-soupsieve-paths-profile-20261113.json": "b4fb5109ddaaa15acd93ea9cbcd5c4003a6c4d95c3f478371cd928f2d7574e6b",
@@ -233,7 +233,7 @@
         "deployment/security/minio-os-20261113-evidence/orchestration-amendment-20261113.json": "0352d7934fcf35923b8aacea5a38aa6d3f0664a79eea8adf70e76bfbc74e3ca4",
         "backend/core/security.py": "a3e78789f9a7daf40c4414e0cf02cb8ffebee6b57a2704713459a1e953a65acf",
         "deployment/vendors/keycloak/zlib/fixed-library-evidence.json": "dc7b8a948ae0ba54a186ebf19b0cd076a2fd04491dba5665f61d07385b7dc459",
-        "scripts/check_keycloak_zlib_20261113.py": "a6e4ad7871ad68e2349b03cff98353bd162162f222d03eb739da2d9f0be40371",
+        "scripts/check_keycloak_zlib_20261113.py": "b1508bc819862662b81de1283b64f84fa326bf06ff2cc07358c310860e36d514",
         "deployment/security/codeql-current-native-gates-addendum-20261113.json": "0ca2602155b87387c862d6445db9e59df07ddf55b489bd780184f67504a01d34",
         "scripts/check_grafana_source_scan_20261112.py": "69787c6e5db381d3361a308e7d30bc4e178464e230f8b0197c85969eb6e32770",
         "deployment/vendors/keycloak/zlib/zlib.spec": "19d4ef989fd560af0d8b4df7f306cc6bac9ed161f65a035dc7c6c39378b87062",
@@ -411,7 +411,7 @@
         "tests/test_ci_compose_build.py": "0ba51e48b7e423702f383f1acf2471c6ca09c2e219c581b08aa7a3d4605e2999",
         "tests/test_fs_workflow_gate.py": "13e71e151d03e2afb9c81e05a9aad7ce9483fafd6643c5d7655b1bc513bc654a",
         "scripts/build_codeql_ci_disk_review_20261114.py": "c3957cb702e9d93b1d0b276277c71d21b95266daa7bd7dab9acd4926879379a7",
-        ".gitattributes": "7b669cd2c7dc1189293469b892e8b1d1ea10b200fa86503d7768c9057b4d2fb3",
+        ".gitattributes": "15289156730346a613b50aa0420dc8b8157d20edf37b9d1054954bdb5b7ebe64",
         "deployment/security/codeql-reviewed-findings-20261113-exact-image-cache.json": "1648a79bd36430717a266da278afe733711d28ec183893335d01f140cc4bdb78",
         "deployment/security/codeql-ci-disk-addendum-20261114.json": "f6bab1cb29d50ce0e664bd39960aeb7ee9c9f012fc1574f72722f871a04b7aee",
         "scripts/.gitattributes": "f7a9218293e8ad763661f4bf871725525c05760a303036345bc6bd5b63227d26",
@@ -462,14 +462,14 @@
         "deployment/vendors/agent-native-20261122/CVE-2026-84785.patch": "7b6bdb5946612d7a0f6e6a920a92af3fab3ba625c91f205dacd55aa6e3233298",
         "deployment/vendors/busybox-20261127/archives.lock": "db96ee99d576fab4873dd9988b1d563861d95caa35df35c2ac7e28c33374c8f1",
         "deployment/vendors/busybox-20261127/source.lock.json": "179019e43a9123c20ee14546dd33cabca3644164537c23c58d4223d760ab62e6",
-        "scripts/check_grafana_source_scan_20261121.py": "6649bbc6e1b6bea0bcf7bdebd1b7deb2f44f01a6ccabd0d9b95f9c89a3737477",
+        "scripts/check_grafana_source_scan_20261121.py": "4910e67c67430568e4dd361d75417ac42de74ecbe470cb8edafad9f58b3ce2c3",
         "deployment/security/backend-jetty-source-inventory-20261127.json": "568958dc206ba8065080cb38fb7c6721232d19ab8c4653c55afe6822dd0839d9",
         "frontend/src/useWorkspaceMembers.ts": "557bb598f6ad2b126e22afda69b004b3644ae42ac11cf9f8c85cad29ac6a997f",
         "frontend/vite.config.ts": "59401cd82a12f249bcc1d93a6ca2650391c51eb88b81fa0c0d6da675747bb257",
         "backend/research/evidence_policy.py": "f5e53c73c17744986fe89fe28df8a6162f0885e3b80482af9f105cdbed0e3e62",
         "backend/core/provider_keys.py": "68fae2ecf1e4e65fbd4ba345dd2f9965b9dfa8b2a5097497e3a756d8e19989ac",
         "deployment/security/codeql-reviewed-findings-20261205-collector-crypto.json": "14d44b22f1be10e6d52369aea6779f868c391954f244baa01d360b9ee5a9656c",
-        ".github/actions/milvus-native/action.yml": "5dd67446c2cfe426f332356e340713d17bfb1939dedd78b13ecfe2ddaa625814"
+        ".github/actions/milvus-native/action.yml": "feeb1cdf8577932e65bb266c6b796cfa645e3750c272387dbd8d7f25401955c4"
       }
     }
   ],
@@ -1117,5 +1117,110 @@
       }
     },
     "scope": "Only owner segments changed in a static GitHub example link, a test asset URL, the MinIO OCI label and the retained backend image reference. The original backend digest resolves under the new GHCR owner. The frontend build still copies only its own context and serves the built dist directory. The pinned SQLite note remains outside this context and has no mtimelink element. No finding identity or Java request or authentication path changed."
+  },
+  "build_inputs_20261217": {
+    "base": "1e82c7d",
+    "changes": {
+      "business-backend/Dockerfile": {
+        "before": "b7b8f4f7bc10f332fcaecbf948dc7b1c6f7b9ea06735f804a79e6fdb4b7e84ac",
+        "after": "2afca17388d16669ba70f6ce88ddc28dea167bab3cf5f66862f6b7416a27d0a6"
+      },
+      ".gitattributes": {
+        "before": "7b669cd2c7dc1189293469b892e8b1d1ea10b200fa86503d7768c9057b4d2fb3",
+        "after": "68390ba99c07278a6251d7c0a34dc837a012b5fcadeabc779ee55400694b9cff"
+      },
+      "scripts/check_grafana_source_scan_20261121.py": {
+        "before": "6649bbc6e1b6bea0bcf7bdebd1b7deb2f44f01a6ccabd0d9b95f9c89a3737477",
+        "after": "4910e67c67430568e4dd361d75417ac42de74ecbe470cb8edafad9f58b3ce2c3"
+      }
+    },
+    "scope": "The backend BusyBox recipe and its Git attributes move to Alpine r34. The source scan pins the Vite 8.2.6 lock and full npm inventory. No change to the frontend build context or files served, the offline SQLite note or the Java handlers. The four exact identities and their original evidence remain in scope. Fresh CI is required."
+  },
+  "frontend_runtime_20261217": {
+    "base": "5515569d8b35689e047380326ae99a05f0faf7bb",
+    "changes": {
+      "frontend/Dockerfile": {
+        "before": "1f6dc6c98645770f6cbb47e845e8cad097caeac7fae65125fda1511e5f0b334c",
+        "after": "02665d7365c6a6985b59d9b1f406d40bf58168aaacbbc24fa9c33f5a216db9bd"
+      }
+    },
+    "scope": "The Nginx runtime updates only the exact Alpine BusyBox and busybox-binsh pins to r34. Both install on the existing Nginx digest. All COPY directives, frontend build inputs, served content boundaries, offline notes and Java request handling remain unchanged. Existing identities and checks still apply."
+  },
+  "keycloak_database_metadata_20261217": {
+    "base": "92be489d38179af9e4242810776bf7af84cfbc52",
+    "changes": {
+      "scripts/check_keycloak_zlib_20261113.py": {
+        "before": "a6e4ad7871ad68e2349b03cff98353bd162162f222d03eb739da2d9f0be40371",
+        "after": "b1508bc819862662b81de1283b64f84fa326bf06ff2cc07358c310860e36d514"
+      }
+    },
+    "scope": "Only the native consumer digest changes. It records and checks the pinned Grype import client independently of the published database schema. No change to finding classification, the SQLite evidence file, browser build boundaries or Java behavior."
+  },
+  "milvus_legacy_pin_20261217": {
+    "source_run": 49203778507,
+    "previous_fingerprint": "937fe8e646db9da7f7b52c0d6c14f0076c4f2b5f65cda2c995e5ccce5ad7cdc5",
+    "current_fingerprint": "106becff44951b80122e15d40b9be2abd138d0092908361a06271271cc66fdd2",
+    "archive_sha256": "80f9f98ea918f704ed817a972334efaee9834b0c87c74142fc90ebdc4c4e94d8",
+    "changes": {
+      ".github/actions/milvus-native/action.yml": {
+        "before": "5dd67446c2cfe426f332356e340713d17bfb1939dedd78b13ecfe2ddaa625814",
+        "after": "1aa04ff3a0a4ee1281338b225408b3a1e8a3d67c8cb200414cb5b823a27a3947"
+      }
+    },
+    "scope": "The only changed fingerprint input is the Jammy Perl version in the legacy runtime recipe. The native Dockerfile never copies that recipe. The exact main archive must match both key and content digest. The new fingerprint and all downstream checks remain in force. No web, Java or reference document input changed."
+  },
+  "runtime_library_review_20261218": {
+    "changes": {
+      "frontend/Dockerfile": {
+        "before": "02665d7365c6a6985b59d9b1f406d40bf58168aaacbbc24fa9c33f5a216db9bd",
+        "after": "8715f9ee403d18ebc23640fd590570654043f99f89a021194a6f35cd341c802e"
+      },
+      "Dockerfile": {
+        "before": "b16d97b72733ba471ed4a3c340c623d9fe61f648b70b85e0bdd99427ccc25a20",
+        "after": "93581e2e2899200694cb148d3d7953b3ffa1a781fc9f5f70988c8bab4b1e3671"
+      },
+      "business-backend/Dockerfile": {
+        "before": "2afca17388d16669ba70f6ce88ddc28dea167bab3cf5f66862f6b7416a27d0a6",
+        "after": "2ef9463a6be4728bb1d3165ac5035e6baaa935e3b0c6c51ade2ecdd72dd74671"
+      },
+      ".github/workflows/security.yml": {
+        "before": "dbff9475e9ac451c444631d23e6dc35fb74826b4714e9a7dae73df9b6fea42b9",
+        "after": "a9800134c7d097408dbc4a97f0eafe8bff7f76541715c5e7389d5e8e9fc65ebb"
+      },
+      "scripts/check_agent_full_scope.py": {
+        "before": "aa1781a9b99639df2ee453e829f5c08f1a1b1e0b26e37c139c7405f44fd0875b",
+        "after": "50e9cdac18db9696aaa9da7824c798ade779929789bd2881f111fff58d49b56d"
+      },
+      ".gitattributes": {
+        "before": "68390ba99c07278a6251d7c0a34dc837a012b5fcadeabc779ee55400694b9cff",
+        "after": "15289156730346a613b50aa0420dc8b8157d20edf37b9d1054954bdb5b7ebe64"
+      }
+    },
+    "scope": "The Alpine package revisions, production-only library patches and exact Agent profile selector do not copy the offline SQLite release note into the frontend. Web build inputs and routing are unchanged. Parsed the original document again and confirmed it has no mtimelink element. No result identity or disposition changed."
+  },
+  "milvus_legacy_perl_20261218": {
+    "source_head": "f027a437eebc37ee26f7fa407aa202d8165d0f8d",
+    "workflow_merge_tree": "c32c20788aabd495530a2b4c1b1f682cddabfe0e",
+    "source_run": 50233486041,
+    "prior_profile_sha256": "8ee9e8a827ed9feaaa662583d11e804e56b3c454ed837d72b6edf298c84314b6",
+    "changed_binding": {
+      "path": ".github/actions/milvus-native/action.yml",
+      "before": "1aa04ff3a0a4ee1281338b225408b3a1e8a3d67c8cb200414cb5b823a27a3947",
+      "after": "feeb1cdf8577932e65bb266c6b796cfa645e3750c272387dbd8d7f25401955c4"
+    },
+    "application_artifact": 17199498661,
+    "scan_artifacts": {
+      "source": {
+        "id": 17199196653,
+        "blocking_findings": 1,
+        "unrecognized_findings": 0
+      },
+      "bootstrap": {
+        "id": 17198118559,
+        "blocking_findings": 0,
+        "unrecognized_findings": 0
+      }
+    },
+    "scope": "Rechecked the reachability of the unchanged offline SQLite evidence. The legacy Jammy runtime pin moves from Perl revision .12 to .13. The CI action recognizes one additional exact cache fingerprint with the same SHA-256-verified native archive. No Web build context, Web root, serving rule, Java handler or original finding identity changed. The original note still has no mtimelink element. Existing CodeQL thresholds and raw SARIF are unchanged."
   }
 }

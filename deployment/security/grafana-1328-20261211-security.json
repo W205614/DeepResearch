@@ -23,7 +23,7 @@
   "native_build_info_sha256": "643f3b4a2699fcf6b4a4df32d1fbf60cd39df44689f5b0db5179444360fef14b",
   "rebuild_provenance_sha256": "4391388c950127028186cfa179ec8d1a30fb58aa96666020e37a859a0c3606c5",
   "trivy_inventory_sha256": {
-    "os:alpine": "70e2bc800747149b180d22efa7bf33b810548db2db880fe62ce28dadcb685052",
+    "os:alpine": "967cecc7fe2142bdc0489cc065b4008a6bf00267cde8d94e576cb4273af64a6f",
     "Node.js": "aafeb03c4cf58486623ab1a0443ee7ca10f53a4805ef9052dbfbb3991ac88bf4",
     "usr/share/grafana/bin/grafana": "0e31e2dd62b818638ebfbdedce3913aa3e61007d6988473938f8167c5c527eaf",
     "usr/share/grafana/data/plugins-bundled/elasticsearch/gpx_grafana_elasticsearch_datasource_linux_amd64": "ce18fedeec536275ef082408a7f2bb9b1f99aa0b64a5c6d42ec692b0fda5d955",
@@ -72,7 +72,7 @@
       "id": "CVE-2025-60876",
       "namespace": "nvd:cpe",
       "package": "busybox",
-      "version": "1.37.0-r32",
+      "version": "1.37.0-r35",
       "type": "apk",
       "severity": "Medium",
       "locations": [
@@ -83,7 +83,7 @@
       "id": "CVE-2025-60876",
       "namespace": "nvd:cpe",
       "package": "busybox-binsh",
-      "version": "1.37.0-r32",
+      "version": "1.37.0-r35",
       "type": "apk",
       "severity": "Medium",
       "locations": [
@@ -528,703 +528,722 @@
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/main/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/elasticsearch/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/grafana-postgresql-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/grafana-pyroscope-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/influxdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/jaeger/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/loki/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/mssql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/mysql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/opentsdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/prometheus/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/prometheus/pkg/promlib/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/stackdriver/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/tempo/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/zipkin/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/security/grafana-source-20261110-evidence/main/locks/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/elasticsearch/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/grafana-postgresql-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/grafana-pyroscope-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/influxdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/jaeger/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/loki/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/mssql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/mysql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/opentsdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/prometheus/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/prometheus/pkg/promlib/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/stackdriver/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/tempo/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261107/plugins/zipkin/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-20261110/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-security/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-security/plugins/grafana-postgresql-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-security/plugins/grafana-pyroscope-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-security/plugins/influxdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-security/plugins/jaeger/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-security/plugins/loki/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-security/plugins/mssql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-security/plugins/mysql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana-security/plugins/opentsdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana/plugins/grafana-postgresql-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana/plugins/grafana-pyroscope-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana/plugins/influxdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana/plugins/jaeger/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana/plugins/loki/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana/plugins/mssql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana/plugins/mysql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97044",
         "target": "deployment/vendors/grafana/plugins/opentsdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/main/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/elasticsearch/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/grafana-postgresql-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/grafana-pyroscope-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/influxdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/jaeger/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/loki/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/mssql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/mysql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/opentsdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/prometheus/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/prometheus/pkg/promlib/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/stackdriver/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/tempo/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-fixed-20261107-evidence/native/build-evidence/actual-locks/plugins/zipkin/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/security/grafana-source-20261110-evidence/main/locks/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/elasticsearch/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/grafana-postgresql-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/grafana-pyroscope-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/influxdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/jaeger/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/loki/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/mssql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/mysql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/opentsdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/prometheus/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/prometheus/pkg/promlib/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/stackdriver/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/tempo/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261107/plugins/zipkin/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-20261110/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-security/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-security/plugins/grafana-postgresql-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-security/plugins/grafana-pyroscope-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-security/plugins/influxdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-security/plugins/jaeger/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-security/plugins/loki/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-security/plugins/mssql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-security/plugins/mysql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana-security/plugins/opentsdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.62.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana/main/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana/plugins/grafana-postgresql-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana/plugins/grafana-pyroscope-datasource/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana/plugins/influxdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana/plugins/jaeger/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana/plugins/loki/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana/plugins/mssql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana/plugins/mysql/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       },
       {
         "id": "CVE-2026-97047",
         "target": "deployment/vendors/grafana/plugins/opentsdb/go.mod",
         "package": "golang.org/x/net",
         "version": "v0.60.0",
-        "severity": "UNKNOWN"
+        "severity": "HIGH"
       }
     ],
-    "scope": "Immutable prior build and review inputs. Only verified assets and the fixed BusyBox cross into the refreshed runtime. All 14 actual Grafana ELF files have new measured source builds."
+    "scope": "Immutable prior build and review inputs. Only verified assets and the fixed BusyBox cross into the refreshed runtime. All 14 actual Grafana ELF files have new measured source builds.",
+    "severity_review_20261217": {
+      "scope": "The same 100 x/net rows on 50 retained historical go.mod files moved from UNKNOWN to HIGH. No identity, target, module version or count changed across the 212 source findings. The 15 active Grafana build locks require x/net v0.64.0, the scanner-reported fix. Keep the exact runtime graph, ELF and image scans mandatory.",
+      "prior_profile_sha256": "2ebf5d96de9ff9f743f43085c4008956cb099b740f4b6d0b2e70bc7010230e3a",
+      "prior_run": 49104565940,
+      "prior_raw_sha256": "7b045710f2bc25481f5e6ffcdd4efcf557e2ec7fab83560291c3ab8cc6b4baef",
+      "current_run": 50078628743,
+      "current_raw_sha256": "f81fd7896a0dfb28b1c2113b05a8cbc34accbe3864d20c61927c3a562b4a9f83"
+    }
   },
-  "graph_identity_sha256": "2cf5ebb00e4c9e7bb2e4d944f6050a3993b5cfded0a1255fe7fd6f9ef972be92"
+  "graph_identity_sha256": "2cf5ebb00e4c9e7bb2e4d944f6050a3993b5cfded0a1255fe7fd6f9ef972be92",
+  "runtime_apk_review_20261217": {
+    "previous_run": 49104565940,
+    "current_run": 50081534133,
+    "previous_alpine_inventory_sha256": "70e2bc800747149b180d22efa7bf33b810548db2db880fe62ce28dadcb685052",
+    "scope": "The two APK records changed from r32 to r34. The recipe restores the separately fixed BusyBox after apk upgrade. The reviewed payload hashes including /bin/busybox and all Grafana binaries are unchanged. The two Trivy rows and four Grype rows have identical IDs, locations and severity. The only Grype differences are the two installed APK versions."
+  },
+  "runtime_apk_review_20261218": {
+    "previous_run": 50095639180,
+    "previous_alpine_inventory_sha256": "e381c3ce6c463f3fc512f07c77ae950a4fba5cc35092e51f59a70dc5dd756d0f",
+    "scope": "Only the busybox and busybox-binsh APK versions move from r34 to r35 in the expected inventory and Grype rows. The recipe restores the previously reviewed BusyBox binary. CI must verify the exact payload, both scanner reports and the full inventory."
+  }
 }

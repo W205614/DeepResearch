@@ -258,5 +258,8 @@ def test_native_cache_rejects_wrong_inputs_or_changed_archive(tmp_path):
     key = dict(line.split('=', 1) for line in output.read_text().splitlines())['cache_key']
     assert run('verify', PREFIX=first, MATCH=key, PREVIOUS='') == 0
     assert run('verify', PREFIX=prefix(b'changed'), MATCH=key, PREVIOUS='') != 0
+    previous = re.search(r'previous=(milvus-native-v1-linux-amd64-[0-9a-f]{64}-[0-9a-f]{64})"', commands['inputs'])[1]
+    assert run('verify', PREFIX=first, MATCH=previous, PREVIOUS=previous) != 0
+    assert run('verify', PREFIX=first, MATCH=key, PREVIOUS=key) != 0
     archive.write_bytes(b'changed')
     assert run('verify', PREFIX=first, MATCH=key, PREVIOUS='') != 0

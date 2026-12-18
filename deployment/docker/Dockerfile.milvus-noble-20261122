@@ -99,11 +99,16 @@ RUN ./configure --prefix=/opt/milvus-krb5 --without-system-verto --disable-stati
       /out/opt/milvus-krb5/lib/libcom_err.so.3* /runtime/ \
     && cp /build/NOTICE /tmp/kerberos-signature.txt /runtime/
 
+# Newer signed Noble security update, independent of the retained base indexes.
+FROM scratch AS noble-perl
+ADD --checksum=sha256:ce5c683479917ff4b70b0b2f772820a80cbe4ac6860a84091d05a4cf5921eba7 https://snapshot.ubuntu.com/ubuntu/20261218T030000Z/pool/main/p/perl/perl-base_5.38.2-3.2ubuntu0.9_amd64.deb /perl-base.deb
+
 FROM ubuntu:24.04@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a AS noble-runtime
 SHELL ["/bin/bash", "-e", "-c"]
 COPY --from=native-toolchain /etc/ssl/certs/ca-certificates.crt /tmp/ubuntu-archive-ca.pem
 # Seed APT with the original signed indexes to keep package selection reproducible during snapshot outages.
 RUN --mount=type=bind,source=deployment/vendors/milvus/runtime-20261202/noble-indexes,target=/tmp/milvus-indexes,ro \
+    --mount=type=bind,from=noble-perl,source=/perl-base.deb,target=/tmp/perl-base.deb,ro \
     snapshot=https://snapshot.ubuntu.com/ubuntu/20261202T020000Z \
     && archive_key=/usr/share/keyrings/ubuntu-archive-keyring.gpg \
     && printf '%s\n' 'Types: deb' "URIs: $snapshot/" \
@@ -149,6 +154,8 @@ RUN --mount=type=bind,source=deployment/vendors/milvus/runtime-20261202/noble-in
          libzstd1=1.5.5+dfsg2-2build1.1 liblzma5 perl-base "${runtime_packages[@]}" \
     && fetch_mirrored libc6=2.39-0ubuntu8.12 libc-bin=2.39-0ubuntu8.12 \
     && apt_snapshot install -y --only-upgrade libc6=2.39-0ubuntu8.12 libc-bin=2.39-0ubuntu8.12 \
+    && dpkg -i /tmp/perl-base.deb \
+    && test "$(dpkg-query -W -f='${Version}' perl-base)" = 5.38.2-3.2ubuntu0.9 \
     && groupadd -g 999 milvus && useradd -M -u 999 -g 999 -d /milvus -s /usr/sbin/nologin milvus \
     && apt-get purge -y --allow-remove-essential apt gpgv bsdutils login passwd mount util-linux e2fsprogs \
       libblkid1 libmount1 libsmartcols1 libuuid1 libsystemd0 libudev1 libgnutls30t64 \
